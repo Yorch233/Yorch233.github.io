@@ -1,7 +1,7 @@
 {
 	"name": "yorch233-github-io",
 	"private": true,
-	"version": "26.1015.1",
+	"version": "26.1015.3",
 	"type": "module",
 	"scripts": {
 		"dev": "astro dev",
@@ -27,6 +27,7 @@
 		"@astrojs/check": "^0.9.4",
 		"@eslint/js": "^9.39.5",
 		"@playwright/test": "^1.64.0",
+		"@types/node": "^24.19.2",
 		"eslint": "^9.39.4",
 		"eslint-plugin-astro": "^1.7.0",
 		"eslint-plugin-react-hooks": "^7.1.1",
