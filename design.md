@@ -21,24 +21,32 @@ Use the established background `#f7faff`, ink `#25364d`, muted `#5e6e84`,
 accent `#2f68c4`, and white surfaces. Buttons and navigation are capsules;
 reading cards have 28–32px corners; nested surfaces have 12–20px corners.
 Spacing follows 4/8/12/16/20/24/32px. Give controls a restrained blue-tinted
-underside and press response. The canvas uses the author-selected soft-focus blue-sky direction:
-a locally generated cloud photograph, overlapping cloud banks and a calm reading veil.
-Two overlapping sky copies crossfade half a cycle apart, while thin cloud banks
-and foreground mist travel at different speeds on 26–42 second linear loops.
-Clouds flow continuously in one direction and reset only while transparent;
-keep enough travel to see the cloud silhouettes changing within a few seconds. Animate transforms and opacity only; do not
-regenerate textures or filters per frame. Hidden tabs pause their current pose;
-reduced motion keeps static clouds. Keep blue intervals and soft cloud shadows
-visible behind floating glass headers, with a pale low-contrast center for prose.
-Use opacity and a translucent reading veil, without spatial blur, so cloud contours and shadow pockets
-remain visible; keep foreground mist thin rather than washing the sky white.
-On phones use a wider cloud crop, softer detail and a slightly stronger reading veil.
-Dark mode uses a separate dusk-cloud image: heavy charcoal/navy cloud banks
-and restrained amber afterglow, softened over navy. Keep the center dark for
-white prose, while cloud silhouettes and warm gaps remain visible. Backgrounds are fixed, decorative and inert;
-keep every section naturally scrollable and body buttons in translucent tinted glass. Production background assets live under `public/`. Glass
+underside and press response. Light mode uses a daytime sky and dark mode uses
+a night sky, controlled by the single theme switch. Apply a saved theme before
+first paint. Each sky is displayed as a two-viewport-wide panorama, mirrored into
+a continuously scrolling track. About Me adds an upper cloud layer above it: the
+complete texture repeats end to end and drifts left by one texture width every
+15 seconds, and each repeat dissolves into the next along the clouds' own light,
+so no joint reads as a line. The track and cloud layers pause in hidden tabs.
+The loader uses the same cloud texture as About Me; the extra cloud layer fades
+when a reading section opens while the sky remains visible. Reduced motion
+uses a still sky. Cards maintain readable contrast over each background. Backgrounds
+are fixed, decorative and inert. Production assets live under `public/`. Glass
 capsules use the optical treatment described below. Avoid decorative badges
 and repeated heavy shadows.
+
+### Expand and collapse
+
+Every height disclosure — publication abstracts, the older News items, phone
+method panels, the phone player's visualization panel and the desktop Show All
+sample stack — uses one shared motion so opening and closing feel like the same
+material: the panel animates its own measured height over 500ms with
+`cubic-bezier(0.34, 1.56, 0.64, 1)`, clips while it moves, then settles into its
+natural height. Closed content is inert and `aria-hidden`, never entering the
+reading order. Reduced motion snaps open and closed instantly. Menus, popovers
+and dialogs are not height disclosures and keep their own entrance behavior.
+Section switches still change the reading card immediately; do not animate a
+whole card's height on navigation.
 
 ## Icon system
 
@@ -65,6 +73,9 @@ preview the active color, while inactive controls remain restrained gray. Do
 not change the silhouette between states, and do not use color alone to convey
 meaning when a text label or control state is available.
 
+The five homepage destinations use a coordinated 24px icon family. The
+monochrome outline switches directly to a blue two-tone icon on selection.
+
 Resource icons use the same system: PDF is a folded document, arXiv is an
 academic document with an abstract crossed mark, GitHub and Hugging Face retain their standard Simple Icons brand silhouettes
 with pale secondary detail planes, and
@@ -90,7 +101,7 @@ The shared resource IDs are `pdf`, `arxiv`, `github`, `huggingface` and
 `dereverberation` for WSJ0+REVERB. Appearance uses `sun` and `moon`. General controls reuse
 `copy`, `arrow-up`, `arrow-down`, `arrow-left`, `menu`, `home`, `refresh`
 and `loading`. Loading uses an open outline arc when quiet and a static
-two-plane ring when active, available to actual pending operations; the page splash keeps its existing linear indicator. All new icons
+two-plane ring when active, available to actual pending operations; the page splash uses a white spinner. All new icons
 include paired SVG downloads in `/icons/` and work in Astro and Preact.
 
 Research uses the concept-specific `speech-enhancement`, `diffusion-models`
@@ -98,13 +109,19 @@ and `masked-diffusion` icons: a clear wave with receding noise, particles
 merging into a coherent form, and a tile grid with its returning tile. Their
 blue, violet and warm orange two-tone planes follow the research colors.
 Generic `wave`, `cube` and `layers` remain available as utility icons.
+In the Hero biography, the three marked research terms instead use compact
+single-color filled waveform, spectrogram and token silhouettes in the term color.
+A marked term keeps the term color from end to end, so one direction reads as a
+single unit; its head phrases carry the bold weight and the first head the
+silhouette, and a head keeps to one line wherever the column allows (below
+350px the lead sentence's head may wrap, with the icon and first word together).
 
 ## Greeting and reading
 
 On a first desktop visit to the welcome page, a dismissible native dialog introduces
 Yo using the same animated Fluffy artwork. He is the focus of this brief hello;
 the small floating instance stays hidden and quiet until it closes. The dialog
-lives in the browser's top layer, so it opens only after the white splash has
+lives in the browser's top layer, so it opens only after the cloud splash has
 faded (the `page:ready` handoff) and never covers the page loader. The greeting
 expression settles after 1.8 seconds; petting gives a bounded happy response.
 The homepage title is “Qing Yao - Generative Speech Enhancement”. Keep the greeting brief:
@@ -117,48 +134,77 @@ animation, including when dismissed mid-entrance. Keep the modal and scroll
 lock active until it leaves, then restore focus. Reduced motion dismisses
 immediately; a hidden tab finishes the motion. Remember dismissal locally.
 
-The homepage, RSB and CoF share the same footer component. Pair its copyright with
-“Yo has the final say.” and a small decorative gray Yo icon before his name.
-Center the two footer notes as a quiet group with 65% opacity; the icon is
-one em square, matching the text size. Let the notes wrap on narrow screens.
+The RSB and CoF demos keep a centered black copyright footer. The homepage uses
+the same centered copyright with black ink in light mode and pale ink in dark mode.
 Direct links to reading sections bypass the welcome dialog. Preserve focus
 containment, restore focus after dismissal, and fit short and narrow screens
 with a scrollable dialog interior when needed. The homepage itself retains
 normal document scrolling.
 
-The header places a personal identity capsule on the left and three separate
-capsules on the right: five navigation entries in one, CV in its own capsule,
-and the theme switch in another. The entire CV and theme capsules are clickable.
-Keep visible gaps between them and leave the center clear. About Me
-leads the navigation, followed by News, Publications, Awards and Contact.
+The desktop header combines the personal identity and five navigation entries
+in a content-sized glass capsule aligned to the left. On the right, the single
+theme control sits inside a glass capsule: a round icon button, 52px on desktop
+and 44px on compact screens, bare at rest, with a soft plate on hover and focus.
+From 1440px wide, both capsules and
+the footer sit on the reading column on the welcome page and on every reading
+page, so they hold one position when a section opens. Each icon button has its own
+accessible label, hit area and focus outline. About Me leads the navigation,
+followed by News, Publications, Awards and Contact. The hover highlight is
+quieter than the selected capsule and keeps the theme-colored label.
 About Me is the welcome page; its legacy hash returns to that page rather
 than opening a duplicate reading card. At widths up to 960px, the five sections
 stay visible in a bottom glass navigation capsule, with 20px icons above complete
-9px navigation labels. Reserve safe-area and document
+10px labels on the narrowest phones and 11px on wider compact screens. Reserve safe-area and document
 space below content. The homepage Yo companion is hidden and inert, with its
 motion stopped; fresh visits skip the automatic welcome dialog on these screens.
 Skipping it does not consume the desktop introduction. Each destination retains a
-50px-high touch target that fills its equal-width cell. Identity, CV and theme
-controls stay in the top header.
-CV opens a dedicated native dialog with the welcome card’s surface, backdrop
-and entrance/reversed exit animation. It identifies Qing’s curriculum vitae and
-provides Download CV (with a download icon) and Close. While profile.cv is null,
-the download button is disabled and the message reads “Temporarily missing.”
-Closing via Close, Escape or the backdrop restores focus to CV without changing
-the current section or scroll position.
+50px-high touch target that fills its equal-width cell. Identity and appearance
+controls stay in the sticky top header. On desktop the header is persistent on
+every page, About Me included: the brand and all five links stay in the sticky
+glass capsule from the first paint, with About Me current on the welcome page.
+On compact screens the hero portrait and
+heading scroll away normally, and the compact brand appears directly once they
+leave the viewport. The Biography recedes beneath the capsules without changing
+the document height. A deliberate gesture crossing the downward threshold settles
+at the compact capsule; crossing the upward threshold returns to the top of the
+hero. A new gesture can interrupt either movement. Reduced motion
+switches the identity directly when the portrait reaches the header.
+Homepage reading surfaces borrow the floating capsules' angled sheen and fine
+meniscus rim. A dense ice-blue fill (deep navy in dark mode) keeps the text
+legible against changing skies. The broader panels use a soft lower reflection
+and shadow instead of optical background blur. Preview links use standalone
+arrow icons with accessible destination names and no resting shell.
 
-The greeting pairs Qing’s portrait, name, profile links and first-person
-complete About Me content: full biography and all research
-interests, using the shared AboutCard source. On desktop the biography spans
-the story column with natural left alignment; at 960px and below it spans the
-full width beneath the portrait and identity row. The welcome page is a reading
-surface; it does not require an About Me button to reveal that content.
-The four further-reading buttons sit below the complete introduction: Publications
-is a compact blue capsule in the same action group; News, Awards and Contact use
-quieter capsules that wrap naturally on phones. Yo is a small, low-contrast
+About Me opens with the identity on a viewport-width liquid-glass surface flush
+with the top edge. On desktop the introduction is centered in the available
+first-screen space when it fits and grows naturally on shorter screens. Its angled
+sheen, upper highlight and lower reflection fade into the sky below.
+The light surface is translucent white, with a soft cloud layer beneath it that
+fades into the sky. The layer drifts in 15-second loops; dark mode uses the dusk
+cloud texture from the GitHub Pages design.
+On desktop the portrait floats in a column at the left, centered beside the
+identity and biography, with its upper silhouette extending beyond a circular backdrop.
+The name, academic role, contact links and Biography share one text edge
+beside it, so the eye travels straight from the name into the prose; the
+contact links share one row. The name is the only display-size line; the
+contact links sit at metadata size. Biography follows beneath as a single
+reading column without a heading of its own, and its opening paragraph leads at
+lead size as a standfirst without changing a word. Narrow screens stack the
+portrait, name and role above the contact links, which wrap in reading order,
+and keep navigation in the bottom bar. Biography
+shares the hero surface and shows the full original text directly. It is the
+only place the welcome page names the research directions; there is no separate
+research panel.
+The portrait responds with a small, brief motion. Real links
+give press feedback and keep a visible keyboard focus outline. Reduced motion
+keeps the same state cues without moving the artwork or controls.
+News, Publications, Awards and Contact are accessible through the navigation,
+without summary panels beneath the introduction. Keep the footer close to the end of the page while reserving
+clearance for the fixed bottom navigation on narrow screens.
+Yo is a small, low-contrast
 companion floating at the bottom-right of the desktop viewport. Show narration only on
 hover, focus or explicit feedback. Meaningful content and controls across all five
-sections carry contextual Yo hints, including header links, research interests,
+sections carry contextual Yo hints, including header links, biography terms,
 publication resources, news, awards and contact. Hover hints take priority over
 section and idle narration, except that once Yo is awake his own hover and
 focus show the current state's line instead of the pat invitation; bounded
@@ -173,14 +219,18 @@ reading order; the floating companion comes after the content in the DOM.
 
 Further-reading links exclude About Me, since Home and the header already
 return to the introduction. A topic opens a centered reading card with a heading and Home control.
-Publications, News, Awards and Contact share the same 960px maximum width,
-near-white with a faint cool-blue tint (#f7faff) surface that separates white glass buttons, rounded frame, shadow, blue Qing Yao eyebrow, page-title size,
-inset header divider and Home button. Shared styles live in `home-cards.css`:
+About Me and all four section pages share the same 960px maximum reading width.
+Publications, News, Awards and Contact also share a rounded frame, page-title
+size, inset header divider and Home button. The frame keeps its content's
+natural height: a short section such as Contact ends with its content instead of
+stretching to the viewport, and the further-reading links follow directly below.
+Publications, News, Awards and Contact share the same reading surface as About Me.
+Shared styles live in `home-cards.css`:
 36px horizontal insets on desktop, 20px on phones and 16px on narrow phones.
-On phones the eyebrow and Home control share a row above the full-width title.
+On phones the title and Home control share a row.
 Content entries use fine separators and 32px spacing.
-Publications show the opening three lines of each full abstract by default.
-Each paper has an independent Show full abstract / Show less button with an
+Publications show each paper's TLDR by default and keep its full abstract hidden
+until its inline Expand control is activated.
 expanded state and an associated text region. Keep abstract text left-aligned
 at a comfortable reading measure on desktop and phones. Keep every abstract in
 `src/data/publications.js`, with no shortened synopsis substituted for it.
@@ -195,19 +245,25 @@ place each date above its text beside the rail. Keep the supplied dates and
 newest-first order, without inventing months for year-only entries. News and Awards use
 the same soft-blue, 44px expansion controls. Each section keeps its own
 content structure and natural height.
-Contact keeps one large rounded reading card, with an open two-column interior:
-the invitation, visible email, blue glass Email Qing action and location lead on the left;
-GitHub, Hugging Face and ORCID follow as full-width rows on the right, with
-gray/blue brand icons, concise destination descriptions and fine separators.
-A vertical rule divides the groups on desktop. On phones the groups stack,
-with a horizontal separator and natural document scrolling. Keep the existing
-header capsules and avoid individual cards around profile links.
+Contact shares the reading-card heading and Home control. A pale blue panel groups
+the email address and mail action on a sky-blue gradient that drifts slowly
+and rests under reduced motion; the research profiles sit below it on all screens.
+The panel shows no location line. A restrained waveform frames the centered
+email address and mail action. The panel is tall enough to give them room on
+desktop, with a compact height on phones. The email address leads at 24–26px,
+above the profile heading. Beneath it sits the 52px mail pill.
+The pill reveals an amber circle from its left edge on hover or keyboard focus
+(0.42s `cubic-bezier(.16, 1, .3, 1)`) and returns to blue when the state ends;
+reduced motion switches the fill instantly. GitHub, Hugging Face and ORCID are stacked
+glass rows of equal height with their platform icons and arrows; each names the
+platform and shows its handle or identifier beside it on one line. Keep readable contrast and
+natural document scrolling in both themes.
 All content uses normal document scrolling; neither the welcome area nor
 the card body has an independent vertical scroll pane or a viewport height
 limit. The header capsules stay reachable while scrolling. Yo becomes a
 quiet, smaller companion in the bottom-right corner. No simulated loading state is
-needed for bundled content. Preserve `#about`, `#news`, `#papers`, `#awards`,
-`#contact`, and normalize `#publications` to `#papers`. The skip link targets
+needed for bundled content. Preserve `#about`, `#news`, `#publications`, `#awards`
+and `#contact`; do not reintroduce the removed `#papers` alias. The skip link targets
 `#main-content`, not a content topic. History navigation restores meaningful
 focus. Ordinary anchor behavior remains available for modified clicks.
 
@@ -228,7 +284,7 @@ covering the farthest viewport corner. Reduced motion switches immediately;
 unsupported browsers also apply the palette immediately. Preserve the open
 section, URL, scroll and mascot form. Theme styling stays on the homepage.
 
-`profile.json` and `publications.js` own facts and links. Card prose uses
+`profile.js` and `publications.js` own facts and links. Card prose uses
 Qing’s first-person voice; Yo’s short narration uses third person. Do not
 invent response-time promises or publication claims. The first Publications
 resource button is labeled “Demo” for both RSB and CoF, preserving their URLs. News links also use “Demo”; both page kickers read “Paper Demo”. CoF is not labeled a paper overview.
@@ -306,22 +362,21 @@ announcements, so screen readers never receive a stream of partial words.
 Fluffy with round glasses and a small satin-blue bow tie is the fixed public mascot.
 The bow sits below the glasses and shares geometry and colors across live
 and static artwork. There is no appearance
-switch, and legacy `yo-form.v1` preferences are ignored. `yo-logo.js` owns
-native static artwork for demo watermarks. The loader shows Qing’s 80px cartoon avatar, floating vertically by ±4px over
-1.6 seconds, above the small gray “Loading” word on the white splash, with a
-five-bar blue wave rising and falling below it — no track, no percentage.
-Keep the loader visible for at least 777ms after its initial
-paint opportunity, then wait for fonts to settle (with a 1500ms deadline).
-During the second phase, fade the white splash away while page content enters
-in horizontal rows from top to bottom, each row rising slightly as it fades in.
-On the RSB and CoF demos, each major block (hero and paper section) instead
-fades in once when it first enters the viewport, through an
-IntersectionObserver in `PaperLayout` that pre-reveals slightly before the
-block arrives; the splash row reveal skips those blocks. Reduced motion and
-non-JS visitors see everything immediately.
-Reduced motion retains the same minimum, a static avatar and a still five-bar
-wave, and immediate page entrances. Local section switches keep their immediate content
-behavior. No loader artwork is generated at build time.
+switch, and legacy `yo-form.v1` preferences are ignored.
+The homepage loader uses a small frosted-glass spinning ring with a transparent
+center over a gradually frosted version of the homepage sky. The two Demos use a theme-blue ring on white.
+Keep the splash visible for at least 777ms after its initial paint opportunity
+and wait for fonts, with a 1500ms deadline. After the homepage splash fades, the
+visible controls and reading blocks rise 12px and fade in, staggered by their
+vertical position in the viewport. The live sky stays in place. The Demos
+crossfade over 520ms and their sections keep their scroll fade. Reduced motion
+retains the same minimum with a static indicator and an immediate handoff.
+Local section switches show their content immediately while the incoming reading
+card fades and rises 6px over 280ms without scaling. The initial visible rows rise
+6px and fade in over 360ms. Disclosures use a shared 280ms ease without overshoot;
+welcome and theme transitions use 420ms. Reduced motion skips these transitions.
+The distant sky panorama and the About Me upper cloud layer drift continuously;
+the low cloud bank and other foreground textures stay still.
 `site-logo.js` uses Qing's existing transparent cartoon portrait for the homepage
 brand avatar and browser favicons on every page. All icons share one circular
 crop with transparent corners. The favicon embeds a resized PNG in a
@@ -336,23 +391,17 @@ sprites, image icons or Unicode action symbols. Original imagegen-directed
 drawings use a native 24px grid, restrained rounding and consistent optical padding; keep 16 / 20 / 24px display
 sizes, with semantic labels on the enclosing controls. Navigation and action
 icons use blue #3189f5 with pale blue #bfdfff, inactive icons use gray #8591a3 (dark mode adjusts both).
-Research interests retain blue, violet and warm orange accents. Their
-transparent PNG artwork follows Yo's rounded, softly shaded toy material:
-clear waveform with receding noise (speech enhancement), particles merging
-into a coherent form (diffusion generation), and an incomplete tile grid with its returning
-tile (masked diffusion). These are visual metaphors, not scientific diagrams.
-Render at 42px on desktop, using 128px PNG derivatives.
-Keep full-size artwork in `public/research-icons/v1/`.
-Research interests display Speech Enhancement, Diffusion Generative Modeling
-and Masked Diffusion Models. Retain the labels and contextual Yo hints.
-Below 960px, show three text-only tags in one row and hide their artwork.
-Use light blue, violet and warm neutral tints, subtle borders, 12px corners
-and centered 13px labels. The compact phone labels are Speech Enhancement,
-Generative Diffusion and Masked Diffusion, each arranged in two lines.
-Retain the complete research names for assistive technology and desktop.
+The research-direction artwork for Speech Enhancement, Diffusion Generative
+Modeling and Neural Audio Coding is kept but not displayed, because the welcome
+page has no research panel: the biography names the directions with compact
+inline glyphs instead. Its transparent glass artwork uses blue, violet and
+amber accents: a waveform emerging from noise, dispersed particles gathering into
+a coherent shape, and two short audio pulses separated by four codec tokens.
+The decorative 192 × 128px WebP assets live in `public/research-icons/v2/`.
 
 Offer two states: active two-tone fill and inactive gray outline. Use meaningful
 body/detail planes for the second color; no decorative backplates or cloud crowns.
+The `cloud` outline is one closed silhouette.
 The Yo mascot glyph retains Fluffy's round glasses and bow tie; other original
 interface symbols have no faces. Cloud silhouettes belong only to Yo, Cloud and the download tray.
 Selection follows real `aria-current`, `aria-pressed` or
@@ -373,41 +422,30 @@ and runtime checks must pass. Keep screenshots out of the production bundle.
 
 ## Glass surfaces
 
-At the page top, desktop floating header capsules use a 16% translucent white
-fill in light mode,
-rounded meniscus refraction, 1px backdrop blur, soft highlights and shadows.
-All four header capsules share the same clear glass shell, moving soft highlights and
-size-aware refraction. CV has no separate solid backing inside the utility capsule.
-Pointer presses and focus on nested controls activate their containing capsule;
-labels stay sharp and keyboard focus remains visible. Keep a single 1px rounded
-meniscus outline, with white highlights and subtle neutral shade varying around
-the edge. Mask its center so the underlying color refraction stays visible.
-Do not stack uniform gray borders or duplicate outline layers. Preserve keyboard
-focus outlines. The shared rim also applies to demo capsules and the optical
-playground; dark mode reduces highlight intensity. Size-aware SVG
-lenses follow Vaso’s quartic convex surface and Snell refraction profile: IOR 1.5,
-bezel ratio .8 on header capsules and .6 elsewhere, refraction factor .35,
-depth 1 and specular .5. Header refraction extends across 80% of the corner
-radius to make its edge bending broader. The SVG lenses apply displacement
-only; desktop header surfaces add CSS `blur(1px)` on the backdrop layer,
-keeping labels and icons sharp.
-When reading content scrolls beneath the desktop header, its neutral fill becomes
-stronger in the selected theme so text and portraits do not compete with capsule
-labels. Returning to the top restores the clear fill. Refraction, rims and the
-existing blur levels stay intact; compact frosted shells and the tinted bottom-nav
-selection keep their existing treatment.
-Strength scales with capsule height; ordinary capsule interaction changes depth by at most 20%.
-The desktop homepage header uses the original segmented glass selection,
-12px taller than the navigation shell and centered with a 6px overhang above
-and below. The navigation shell has 5px backdrop blur; the selected pill remains clear and uses
-depth 1.4, the shared optical rim and size-aware refraction. It extends
-8px beyond the active link on each side. Restore the original spring (tension
-300, friction 17), with travel-based stretch capped at 36px and a brief optical
-depth change. Resize stretches the cached lens during travel and regenerates
-it after settling. Reduced motion snaps immediately; hidden pages stop the spring.
-Below 961px use native frosted glass for demo floating capsules:
+Homepage reading panels use a nearly opaque, softly tinted surface that keeps
+text readable over every sky. The header, dialogs and Yo menu retain translucent
+glass. Above 960px the desktop glass tint strength is fixed at 1 in light mode
+and 0 in dark mode. The 2px optical blur, highlights and rim live in shared
+tokens. The Demo floating capsules use the same clear treatment over scrolling
+content; academic reading and plot surfaces remain solid. Buttons keep their
+existing tinted tiers and focus treatments.
+
+Chromium applies a size-aware SVG rim lens to floating capsules, with subtle
+three-channel separation and a flat center. The animated navigation selection,
+menus and dialogs use CSS glass without a lens to keep
+compositing responsive. Filter images decode before attachment, and stale resize
+results are discarded. The desktop selection remains 12px taller than the
+navigation shell, centered with 6px overhangs and extending 8px beyond each
+side of the active link. Its spring snaps under reduced motion. The current link
+uses untinted clear glass with a fine rim reflection. Hover adds a soft tint
+without a border. Hovered and selected labels use the theme's blue accent:
+deep blue on light glass and pale blue on dark glass. The navigation shell
+preserves that contrast regardless of the selected sky.
+Keyboard focus keeps a visible outline. The original icon shapes use two tones
+when selected. Icons have no drop shadow, and labels have no shadow or outline.
+Below 961px use native frosted glass for the Demo floating capsules:
 18px backdrop blur, a quiet translucent fill, a simple border and soft shadow.
-Remove moving highlights, deformation and SVG refraction. Keep a sharp upper glint and a soft lower reflection, with a slightly clearer 58% white fill.
+Keep a sharp upper glint and a soft lower reflection with a 58% white fill.
 Release lens maps and interaction listeners when entering this layout, and
 restore the desktop lenses when returning to a wider viewport. Respect dark
 mode, reduced transparency and browsers without backdrop-filter support.
@@ -416,8 +454,8 @@ screens, with surface deformation disabled. Hide the inner optical lens on phone
 Behind the compact bottom navigation, a full-width blurred gradient fades from
 transparent above the bar to an opaque white at the bottom; dark mode uses the
 corresponding dark background. The gradient does not intercept pointer input.
-Use blue active icons on a soft gray, 50px-high selection in light mode and a
-slate selection in dark mode, with 20px icons above compact labels and a 66px
+Use theme-appropriate ink on a clear, 50px-high selection in both themes,
+with 20px icons above compact labels and a 66px
 frosted shell around equal-width touch targets.
 Let the selection grow with its cell, leaving up to 6px on each side; on the
 smallest screens it can fill the cell to keep labels readable. The whole cell
@@ -428,29 +466,18 @@ The navigation labels use tight tracking and remain inside the selection. Reserv
 document and safe-area space below content. Hide the homepage companion and
 his action controls on phones, and stop hidden motion. Current section, hashes, history
 and card controls drive the same indicator in both layouts.
-Use one achromatic pass
-on the backdrop. Labels and focus outlines stay sharp. Do not add RGB
-dispersion or rainbow rims. Body buttons, including welcome-page section links, paper resources and audio controls, use the middle glass tier: translucent tint gradients without backdrop blur, a fine translucent upper highlight, gentle convex shading and a soft tinted lower rim, giving a polished gemstone thickness without opaque white streaks. The lower edge is more transparent. Primary actions keep saturated blue and white labels for contrast. Colored buttons cast a small, dispersed tinted shadow. Use `data-glass-color="white|blue|green"` (green is #31D73F), or set `--glass-tint` for other colors; `--glass-opacity` and `--glass-lower-opacity` tune the fill. Compact screens use 18px frosted blur for these controls too. Highlights stay at the rim of floating capsules rather than
-washing the whole pane white. The welcome page uses a 1120px composition: a 300px portrait beside the
-complete biography, then full-width interest capsules and four action buttons.
-At 960px and below, the portrait sits beside the name and profile links. Keep
-these details in English, with links wrapping naturally. On narrow phones the links span the full width
-below the portrait and name so long identifiers remain readable. Keep the portrait
-proportional to the identity block. All three biography paragraphs span the full
-width underneath. Phones retain
-one row of three text-only interest tags, and wrap the action buttons.
+Labels and focus outlines stay sharp. Body buttons, including welcome-page section links, paper resources and audio controls, use the middle glass tier: translucent tint gradients without backdrop blur, a fine translucent upper highlight, gentle convex shading and a soft tinted lower rim, giving a polished gemstone thickness without opaque white streaks. The lower edge is more transparent. Primary actions keep saturated blue and white labels for contrast. Colored buttons cast a small, dispersed tinted shadow. Use `data-glass-color="white|blue|green"` (green is #31D73F), or set `--glass-tint` for other colors; `--glass-opacity` and `--glass-lower-opacity` tune the fill. Compact screens use 18px frosted blur for these controls too. Highlights stay at the rim of floating capsules rather than
+washing the whole pane white. The welcome page shows the identity and full
+biography in the hero.
+At compact widths the portrait and name still stack above the links and Biography.
 A small companion floats at the bottom-right on desktop. Secondary reading cards
 retain their narrower column.
 
-Dark mode uses a light navy tint without an opaque backing. Chromium uses the SVG backdrop lens;
-other engines use the same 1px desktop header blur with a static meniscus rim. Browsers without backdrop filters and
-reduced-transparency users receive opaque surfaces. Lens maps regenerate
-on settled size changes, use a bounded cache, and release observers when
-leaving the page. Pointer movement moves the rim highlight; hover, focus and press
-briefly change refraction strength and softly deform only the glass surface,
-then settle with a damped spring. Labels and hit areas remain stable. No perpetual
-filter animation or per-frame canvas generation. Reduced motion and hidden tabs
-stop the response immediately. Academic reading and plot surfaces remain solid.
+Dark mode uses a dense neutral tint with a quieter highlight. Browsers without
+a supported SVG backdrop lens retain CSS glass; reduced transparency and forced
+colors use solid surfaces. Maps are cached by rendered size and regenerated after
+settled size changes. Pointer and focus responses settle with a damped spring;
+reduced motion and hidden tabs stop the response.
 
 RSB and CoF share `PaperLayout`, `PaperHero`, `PaperSection` and `PaperCitation`,
 with the base reading styles in `src/styles/paper.css`. Publication titles,
@@ -495,7 +522,11 @@ dots; selecting a chip dyes the whole pill with the method's own color via a
 circle sweeping in from the left edge, and the fill stays across selected,
 playing and finished states, the label turning white and the badge inverting
 to white with a method-colored play or pause glyph (the CoF variants
-therefore stay branch orange in every highlighted state). Playback and
+therefore stay branch orange in every highlighted state). Selecting a
+different chip also pulses it once: a 300ms spring up to 1.12 scale, then a
+300ms settle with the same `cubic-bezier(0.34, 1.56, 0.64, 1)` curve, while
+the dye, label and border colors resolve over 200ms. The CoF results Dataset
+pills share the pop. Reduced motion skips the pulse. Playback and
 pause glyphs are white on the method's own colored badge (the main playback
 button uses the accent blue); sample expansion uses blue glass with
 white labels. The Yo action panel opens by right-clicking the mascot, by the
@@ -513,13 +544,13 @@ under it, and drop hover tooltips. Playback, volume, downloads, method selection
 pagination retain their existing behavior and lazy resource policy.
 
 On RSB and CoF, the left floating capsule shows the complete paper title and
-publication information from `publications.js`, wrapping without truncation.
-The right capsule contains only full-text links: Publication when available,
-plus a direct arXiv PDF. Repository and model links stay in the original resource
-row. Each capsule appears after its own source passes above the unobstructed
-reading area, accounting for the floating header's height. On phones,
-stack the title above the right-aligned reading buttons and keep their labels
-visible with 44px touch targets.
+publication information from `publications.js`. The right capsule contains only
+full-text links: Publication when available and a direct arXiv PDF. The two
+capsules are the same height on desktop and have faint outer shadows. Repository
+and model links stay in the original resource row. The capsules appear after their
+respective sources scroll above the reading area and hide when those sources return.
+On phones and in short landscape layouts, the resource capsule moves to the
+bottom right with accessible icon labels and 44px touch targets.
 
 Demo pages share a quiet left-side section ruler with one tick per actual section
 link and no decorative intermediate ticks: pale short ticks with a darker
@@ -631,11 +662,12 @@ exact values stay reachable through the reference line tooltips and the Chart
 view.
 The sampling budget opens at 4 NFE.
 Only the selected view is mounted. Dataset and budget controls update the
-charts by fading them out fully, swapping the content, and fading back in
-while the card height eases to the new content height (instant under reduced
-motion); on view switches the Chart-only budget row fades out before the
-Curves metric row fades in, and the metric capsules update the selected
-metric through the same fade.
+charts by fading the legend and plots out fully, swapping the content, and
+fading back in while the card height eases to the new content height (instant
+under reduced motion). The filter pills and the Curves metric capsules stay
+steady and visible while that content fades, including when the selected
+metric changes; on view switches the Chart-only budget row fades out before
+the Curves metric row fades in.
 Preserve raw evaluation values in the data; display SI-SDR with one decimal and
 every other metric (including WER percentages) with two. Keep method colors
 consistent in both views. Pretrained curves are solid in each method's own
@@ -651,7 +683,7 @@ systems for readable phone labels and stack on small screens.
 Live Yo and the welcome Yo share a pure SVG surface, rebuilt from
 the approved reference using a traced silhouette and 32 smoothly interpolated
 color bands. No raster images, data-URI textures or elliptical dome approximation
-are used in the live character or demo watermark. The original surface
+are used in the live character. The original surface
 bounds (23.56, 47, 152.89, 126), glasses and bow stay unchanged. The authoring
 script is `scripts/build-yo-vector.py`; optional regeneration writes diagnostics
 to the ignored `tmp/yo-vector-v2/` directory and is separate from production builds.
@@ -678,11 +710,11 @@ away, while touch, central reading and reduced motion stay steady. Native modal
 focus containment and focus restoration preserve keyboard access. Narrow screens
 wrap citation text and allow scrolling, retaining 44px controls.
 
-Demo return navigation appears after scrolling down, with separate Scroll to top and Return to home optical capsules. Compact screens stack them beside the chapter toggle and hide them while its menu is open or a figure dialog is open. The shared floating header has a feathered translucent reading veil with a mild 4.5% dark tint, without blur, only while a capsule is visible. Reading cards and scientific plots retain their existing solid surfaces.
+Demo return navigation appears after scrolling down, with separate Scroll to top and Return to home optical capsules. Compact screens stack them beside the chapter toggle and hide them while its menu is open or a figure dialog is open. A translucent reading veil with a faint dark tint fades below the floating header. It appears while either header capsule is visible.
 
 On phones, homepage publication actions keep Demo and the main paper labeled;
 secondary arXiv, source code and citations become 44px ghost icon buttons.
-Reading-card titles use 22px and the contact address uses 16px; body copy stays
+Reading-card titles use 22px and the contact address uses 15px; body copy stays
 15px and essential action labels stay at least 13px, except the compact bottom navigation
 labels, which use 9px as requested. Desktop styling is unchanged.
 
@@ -691,7 +723,8 @@ labels, which use 9px as requested. Desktop styling is unchanged.
 At ≤720px, RSB and CoF replace the sample-card carousel with a quiet list:
 one row per audio ID, with its SNR/T60 metadata. The ID rows stay white;
 expanded method panels use a pale blue (#edf4ff) fill and a fine blue top
-separator. A row opens a two-column method chip grid; selecting a chip starts the shared player. CoF keeps one
+separator. A row opens a two-column method chip grid with the shared disclosure
+spring; selecting a chip starts the shared player. CoF keeps one
 sampling-budget switch per dataset (4 NFE by default). All rows start closed,
 and expansion alone requests no audio. Above 720px, keep the existing audio
 cards, tables, pagination and visualization controls.
@@ -701,10 +734,11 @@ controls. A wrapped track ID, dataset/budget and selected method identify the
 recording. Progress and elapsed/total times precede a row of 44px icon controls:
 play/pause, volume, spectrogram, waveform, WAV download and minimize. The volume
 button opens an explicit touch-accessible 0–200% slider. Visualization buttons
-expand an upper panel with a downward collapse arrow. Only that panel scrolls
+expand an upper panel with a downward collapse arrow, using the shared
+disclosure spring. Only that panel scrolls
 on short screens; transport remains reachable. Waveforms use the existing Worker,
 and spectrograms use static AVIF assets. Hiding visualization releases its view
-without stopping playback.
+once the collapse finishes, without stopping playback.
 
 Minimize leaves exactly two round buttons inside a frosted (18px blur) capsule
 to the left of the paper-resource capsule, which stays at the far right:
@@ -728,8 +762,8 @@ Contact research profiles retain their committed full-width glass rows,
 platform icons and right arrows. Remove only their shadows. Keep the ORCID
 identifier visible and all actions at least 44px tall.
 
-Above 720px the homepage primary navigation keeps optical refraction and uses
-5px backdrop Gaussian blur on its decorative layer. Phone navigation retains
+Above 960px the homepage identity and primary navigation share an optical
+surface with 4px backdrop blur. At compact widths the bottom navigation retains
 its 12px frosted tier. Publication venue labels are flat, softly tinted tags
 with 6px corners, without glass or shadows; CoF's tag reads arXiv.
 
@@ -740,10 +774,9 @@ page load; Chinese award tooltips use the system CJK fallback. Preload the share
 face and use font-display: swap; retain the system fallback and monospace code
 styles.
 
-Calibrate weights to the bundled MiSans Latin variable axis: prose 330 (Regular),
-secondary emphasis and controls 380–450, bold emphasis and headings 520
-(Semibold), and major display headings 560. Avoid the previous system-font
-700–800 weights, which approach MiSans Heavy and overpower the page.
+Calibrate weights to the bundled MiSans Latin variable axis: prose 360,
+controls and secondary emphasis 420, headings 540, and the display name 550.
+Avoid the previous system-font 700–800 weights, which approach MiSans Heavy and overpower the page.
 
 Publication Demo links exchange their two native sparkle shapes once over 360ms
 on each pointer entry or keyboard focus. Exchange their sizes as well as positions
@@ -760,14 +793,11 @@ text cursor and update pointer positioning without component render state.
 
 Citation dialogs begin with “Cite this paper”, without a paper/year kicker.
 Unselected format tabs are transparent; only the sliding selection has a white
-surface. The copy action shows the native copy icon and the stable label Copy;
-format-specific context remains in its accessible label, with feedback in the
-separate status text.
-
-The CV Close action follows the reference capsule and matches the download
-button’s full width: native close icon plus label, white surface, 1px #E8E8E8
-border and a very
-light neutral shadow. Hover/focus uses #F5F5F5; keep a 44px touch target.
+surface. The copy action crossfades its native copy icon into a green check
+with a spring scale while the label swaps from Copy to Copied, then both revert
+after about 1.4s; the copied surface takes the shared green confirmation tint.
+Format-specific context remains in its accessible label, with feedback in the
+separate status text. Paper BibTeX copy buttons use the same confirmation.
 
 Homepage secondary Explore more links use white capsules with a thin #E8E8E8
 border, minimal neutral shadow and #F5F5F5 hover fill, without glass reflections.
