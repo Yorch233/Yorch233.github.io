@@ -5,6 +5,20 @@ import { publications } from '../../src/data/publications.js';
 const demoViewports: Array<[number, number]> = [[1280, 640], [1280, 720], [375, 667], [320, 568], [667, 375], [640, 400]];
 
 test.describe('Demo floating navigation & ruler', () => {
+	test('a denied clipboard leaves the BibTeX reachable with instructions', async ({ page }) => {
+		await page.addInitScript(() => {
+			Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new DOMException('Denied by the test', 'NotAllowedError')) } });
+			Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
+		});
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/RSB/');
+		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
+		await page.locator('[data-paper-citation] [data-copy-text]').click();
+		await expect(page.locator('[data-copy-status]')).toHaveText('Copy is unavailable. Select the BibTeX below and copy it manually.');
+		await expect(page.locator('[data-bibtex]')).toBeVisible();
+		await expect(page.locator('[data-paper-citation] .copy-button')).not.toHaveClass(/is-copied/);
+	});
+
 	test('floating capsules, ruler and section jumps on every screen', async ({ page }) => {
 		test.setTimeout(900_000);
 		const brandedRoutes = new Set<string>();

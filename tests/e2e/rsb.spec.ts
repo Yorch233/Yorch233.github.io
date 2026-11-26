@@ -1,6 +1,95 @@
 import { check, expect, instrumentLoader, test, trackRequests, waitForExpr, waitForRequest, verifyControlIcons } from './helpers';
+import type { Page } from '@playwright/test';
+
+declare global {
+	interface Window {
+		__resizeObserversCreated?: () => number;
+	}
+}
 
 test.describe('RSB demo', () => {
+	async function openRsbAudio(page: Page) {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/RSB/');
+		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
+		await page.locator('.rsb-audio-section').scrollIntoViewIfNeeded();
+		const card = page.locator('.wave-compare').first();
+		await expect.poll(() => card.locator('.wave-canvas').evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(300);
+		await expect(card.locator('.wave-loading')).toHaveCount(0);
+		return card;
+	}
+
+	test('method descriptions and the volume control work from the keyboard', async ({ page }) => {
+		const card = await openRsbAudio(page);
+		// Real Tab keys establish keyboard modality; programmatic focus() can skip :focus-visible.
+		await card.locator('.method-chip').first().focus();
+		await page.keyboard.press('Tab');
+		const chip = card.locator('.method-chip:focus');
+		await expect(chip).toHaveAttribute('aria-describedby', /method-description-/);
+		const description = await chip.evaluate(node => document.getElementById(node.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+		expect(description.length).toBeGreaterThan(10);
+		await expect(card.locator('.method-tip-global')).toHaveText(description);
+
+		const volume = card.locator('.volume-button');
+		const slider = card.locator('.volume-slider');
+		await expect(volume).toHaveAttribute('aria-expanded', 'false');
+		await volume.focus();
+		await expect(volume).toHaveAttribute('aria-expanded', 'true');
+		await expect(volume).toHaveAttribute('aria-label', /100 percent/);
+		await expect(page.locator(`#${await volume.getAttribute('aria-controls')}`)).toBeVisible();
+		expect(await slider.getAttribute('aria-orientation')).toBe('vertical');
+		const before = Number(await slider.inputValue());
+		await slider.focus();
+		await page.keyboard.press('ArrowUp');
+		await expect.poll(async () => Number(await slider.inputValue())).toBe(before + 1);
+		await page.keyboard.press('ArrowDown');
+		await expect.poll(async () => Number(await slider.inputValue())).toBe(before);
+		await page.keyboard.press('Escape');
+		await expect(volume).toBeFocused();
+		await expect(volume).toHaveAttribute('aria-expanded', 'false');
+		await page.keyboard.press('Enter');
+		await expect(slider).toBeFocused();
+		await expect(volume).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	test('waveform playback redraws without rebuilding its ResizeObserver', async ({ page }) => {
+		await page.addInitScript(() => {
+			const NativeObserver = window.ResizeObserver;
+			let created = 0;
+			window.ResizeObserver = class extends NativeObserver {
+				constructor(callback: ResizeObserverCallback) { super(callback); created += 1; }
+			};
+			window.__resizeObserversCreated = () => created;
+		});
+		const card = await openRsbAudio(page);
+		await card.locator('.method-chip', { hasText: 'NCSN++M' }).click();
+		await expect.poll(() => card.locator('audio').evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(false);
+		await expect(card.locator('.wave-loading')).toHaveCount(0);
+		const before = await page.evaluate(() => window.__resizeObserversCreated!());
+		await page.waitForTimeout(700);
+		// A frame-level observer used to add about sixty per second here.
+		expect(await page.evaluate(() => window.__resizeObserversCreated!()) - before).toBeLessThan(5);
+	});
+
+	test('only the active figure slide is focusable and focus follows slide changes', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/RSB/');
+		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
+		const carousel = page.locator('[data-figure-carousel]');
+		const slides = carousel.locator('[data-figure-slide]');
+		const inertStates = () => slides.evaluateAll(nodes => nodes.map(node => (node as HTMLElement).inert));
+		await expect.poll(inertStates).toEqual([false, true, true]);
+		await carousel.focus();
+		await page.keyboard.press('Tab');
+		await expect(slides.nth(0).locator('[data-figure-open]')).toBeFocused();
+		await page.keyboard.press('ArrowRight');
+		await expect(page.locator('[data-figure-count]')).toHaveText('2 / 3');
+		await expect(slides.nth(1).locator('[data-figure-open]')).toBeFocused();
+		await expect.poll(inertStates).toEqual([true, false, true]);
+		await page.keyboard.press('Tab');
+		await expect(page.locator('[data-figure-previous]')).toBeFocused();
+	});
+
 	test('loader splash, lazy audio & playback', async ({ page }) => {
 		test.setTimeout(300_000);
 		const requests = trackRequests(page);

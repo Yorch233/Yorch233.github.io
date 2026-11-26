@@ -4,8 +4,10 @@
  * server-side, so no per-page slug lookup script is needed. On success the
  * button gains `.is-copied` for 1.4s (the copy glyph crossfades to a green
  * check with a spring scale while the label swaps to Copied) and dispatches
- * `copy:done` (bubbles) for optional status lines. The bundled script below
- * runs once per page no matter how many buttons render.
+ * `copy:done` (bubbles) for optional status lines. When the Clipboard API and
+ * the legacy fallback both fail it dispatches `copy:error` (bubbles) instead,
+ * so the page can point the visitor to the visible source text. The bundled
+ * script below runs once per page no matter how many buttons render.
  */
 import UiIcon from './UiIcon.astro';
 interface Props {
@@ -62,6 +64,10 @@ const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied' } 
 		}, CONFIRM_MS));
 	};
 
+	const fail = (button: HTMLButtonElement) => {
+		button.dispatchEvent(new CustomEvent('copy:error', { bubbles: true }));
+	};
+
 	document.addEventListener('click', (event) => {
 		const button = (event.target as Element | null)?.closest?.('button[data-copy-text]');
 		if (!(button instanceof HTMLButtonElement)) return;
@@ -73,9 +79,12 @@ const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied' } 
 				.then(() => flash(button))
 				.catch(() => {
 					if (fallbackCopy(text)) flash(button);
+					else fail(button);
 				});
 		} else if (fallbackCopy(text)) {
 			flash(button);
+		} else {
+			fail(button);
 		}
 	});
 </script>

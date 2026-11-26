@@ -5,6 +5,8 @@ import { expect, seenWelcome, test } from './helpers';
 declare global {
 	interface Window {
 		__audioOrigins: Record<string, string>;
+		__rejectedPlays: number;
+		__unhandledRejections: string[];
 	}
 }
 
@@ -29,6 +31,58 @@ async function openAudio(page: Page) {
 }
 
 test.describe('Reading and audio recovery', () => {
+	test('a crashed waveform Worker reports an error and recovers on retry', async ({ page }) => {
+		let failWorker = true;
+		await page.route(/waveform\.worker/, async route => {
+			if (!failWorker) return route.continue();
+			return route.fulfill({
+				status: 200,
+				contentType: 'application/javascript',
+				headers: { 'cache-control': 'no-store' },
+				body: 'throw new Error("Waveform Worker test failure");'
+			});
+		});
+		await openAudio(page);
+		const card = page.locator('.wave-compare').first();
+		// The Worker used to fail without settling its requests, leaving Loading... forever.
+		await expect(card.locator('.wave-error')).toContainText('Waveform analysis failed');
+		await expect(card.locator('.wave-loading')).toHaveCount(0);
+		failWorker = false;
+		await card.getByRole('button', { name: 'Spectrogram', exact: true }).click();
+		await card.getByRole('button', { name: 'Waveform', exact: true }).click();
+		await expect(card.locator('.wave-error')).toHaveCount(0);
+		await expect(card.locator('.wave-loading')).toHaveCount(0);
+		await expect.poll(() => card.locator('.wave-canvas').evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(300);
+	});
+
+	test('a rejected play() request leaves no unhandled error and stays retryable', async ({ page }) => {
+		await page.addInitScript(() => {
+			window.__rejectedPlays = 0;
+			window.__unhandledRejections = [];
+			window.addEventListener('unhandledrejection', event => { window.__unhandledRejections.push(String(event.reason)); });
+			const nativePlay = HTMLMediaElement.prototype.play;
+			let rejectNext = true;
+			HTMLMediaElement.prototype.play = function () {
+				if (rejectNext) {
+					rejectNext = false;
+					window.__rejectedPlays += 1;
+					return Promise.reject(new DOMException('Play aborted by the test', 'AbortError'));
+				}
+				return nativePlay.call(this);
+			};
+		});
+		await openAudio(page);
+		const card = page.locator('.wave-compare').first();
+		const play = card.getByRole('button', { name: 'Play', exact: true });
+		await play.click();
+		await expect.poll(() => page.evaluate(() => window.__rejectedPlays)).toBe(1);
+		await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+		expect(await page.evaluate(() => window.__unhandledRejections)).toEqual([]);
+		await expect(play).toHaveAttribute('aria-label', 'Play');
+		await play.click();
+		await expect.poll(() => card.locator('audio').evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(false);
+	});
+
 	test('section switches preserve independent abstracts and expanded news', async ({ page }) => {
 		await openHome(page);
 		const papers = page.locator('.pub');
