@@ -417,6 +417,18 @@ display: inline-flex; align-items: center; justify-content: center; gap: 8px; mi
 	white-space: nowrap;
 }
 
+:is(.rsb-copy-status, .cof-copy-status)[data-state="error"] {
+	position: static;
+	width: auto;
+	height: auto;
+	margin: 12px 20px 0;
+	clip: auto;
+	white-space: normal;
+	color: var(--ink);
+	font-size: var(--text-1);
+	line-height: 1.5;
+}
+
 :is(.rsb-fade, .cof-fade) {
 	opacity: 0;
 	animation: rsbFadeInUp 0.8s ease both;

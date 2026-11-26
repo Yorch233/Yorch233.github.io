@@ -14,7 +14,10 @@ test.describe('Demo floating navigation & ruler', () => {
 		await page.goto('/RSB/');
 		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
 		await page.locator('[data-paper-citation] [data-copy-text]').click();
-		await expect(page.locator('[data-copy-status]')).toHaveText('Copy is unavailable. Select the BibTeX below and copy it manually.');
+		const status = page.locator('[data-copy-status]');
+		await expect(status).toHaveText('Copy is unavailable. Select the BibTeX below and copy it manually.');
+		await expect(status).toBeVisible();
+		expect(await status.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(100);
 		await expect(page.locator('[data-bibtex]')).toBeVisible();
 		await expect(page.locator('[data-paper-citation] .copy-button')).not.toHaveClass(/is-copied/);
 	});

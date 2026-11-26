@@ -49,11 +49,15 @@ function MobileDataset({ group, methods, basePath, budgets, active, playing, loa
               {ordered.map(method => {
                 const selection = { group, sample, method, basePath: path, budgetLabel: budget?.label };
                 const selected = sameTrack(active, selection);
-                return <button key={method.key} type="button" class={`method-chip${selected ? ' active' : ''}`} style={{ '--method-color': method.color }} title={method.description} aria-pressed={Boolean(selected)} aria-label={`${method.label}${selected && playing ? ', pause' : ', play'}`} onClick={event => { if (!selected) popChip(event.currentTarget); onSelect(selection, event.currentTarget); }}>
+                return <button key={method.key} type="button" class={`method-chip${selected ? ' active' : ''}`} style={{ '--method-color': method.color }} title={method.description} aria-pressed={Boolean(selected)} aria-label={`${method.label}${selected && playing ? ', pause' : ', play'}`} aria-describedby={`${panelId}-description-${method.key}`} onClick={event => { if (!selected) popChip(event.currentTarget); onSelect(selection, event.currentTarget); }}>
                   <span class="chip-label">{method.label}</span><UiIcon id={selected && loading ? 'loading' : selected && playing ? 'pause' : 'play'} />
                 </button>;
               })}
             </div>
+            <details class="mobile-method-descriptions">
+              <summary>About these methods</summary>
+              <dl>{ordered.map(method => <div key={method.key}><dt>{method.label}</dt><dd id={`${panelId}-description-${method.key}`}>{method.description}</dd></div>)}</dl>
+            </details>
           </Collapse>
         </div>;
       })}
