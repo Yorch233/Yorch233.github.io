@@ -3,6 +3,13 @@ import { CITATION_FORMATS, formatCitation } from '../../lib/citations.js';
 import UiIcon from './UiIcon.jsx';
 import '../../styles/citation-dialog.css';
 
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const origin = (flight, trigger) => {
+  const target = flight.getBoundingClientRect();
+  const source = trigger.getBoundingClientRect();
+  return `translate(${source.left + source.width / 2 - target.left - target.width / 2}px, ${source.top + source.height / 2 - target.top - target.height / 2}px) rotateY(-78deg) rotateZ(-6deg) scale(.16)`;
+};
+
 export default function CitationDialog({ paper, trigger, onClose }) {
   const dialog = useRef(null), flight = useRef(null), card = useRef(null), tabs = useRef(null);
   const lifecycle = useRef({ closing: false, animation: null, request: 0, frame: 0 });
@@ -11,12 +18,6 @@ export default function CitationDialog({ paper, trigger, onClose }) {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef(0);
   const text = formatCitation(paper, format);
-  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const origin = () => {
-    const target = flight.current.getBoundingClientRect();
-    const source = trigger.getBoundingClientRect();
-    return `translate(${source.left + source.width / 2 - target.left - target.width / 2}px, ${source.top + source.height / 2 - target.top - target.height / 2}px) rotateY(-78deg) rotateZ(-6deg) scale(.16)`;
-  };
   const close = () => {
     const state = lifecycle.current;
     if (state.closing) return;
@@ -31,7 +32,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
     if (reduced()) return finish();
     state.animation = flight.current.animate([
       { transform: currentTransform, opacity: currentOpacity },
-      { transform: origin(), opacity: 0 }
+      { transform: origin(flight.current, trigger), opacity: 0 }
     ], { duration: 420, easing: 'cubic-bezier(.55,0,.8,.35)', fill: 'forwards' });
     state.animation.finished.then(finish).catch(() => {});
   };
@@ -43,7 +44,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
     document.documentElement.style.overflow = 'hidden';
     if (!reduced()) {
       state.animation = flight.current.animate([
-        { transform: origin(), opacity: 0 },
+        { transform: origin(flight.current, trigger), opacity: 0 },
         { transform: 'none', opacity: 1 }
       ], { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' });
     }
@@ -56,7 +57,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
       document.documentElement.style.overflow = oldOverflow;
       if (trigger.isConnected) trigger.focus({ preventScroll: true });
     };
-  }, []);
+  }, [trigger]);
   useLayoutEffect(() => {
     const node = tabs.current;
     const update = () => {

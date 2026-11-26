@@ -402,6 +402,9 @@ export default function HomePage() {
 	};
 	const selected = topicFor(topic);
 	const Card = selected?.Card;
+	// Dialogue changes can start speech; mood changes alone must not restart it.
+	const moodRef = useRef(mood);
+	moodRef.current = mood;
 	// Each mood draws one random line on entry and keeps it for the whole state.
 	const moodLine = useRef(null);
 	if (moodLine.current?.mood !== mood) {
@@ -411,7 +414,7 @@ export default function HomePage() {
 	const line = note ?? hover ?? selected?.line ?? moodLine.current.text;
 	const dialogueActive = awake && !compactScreen && !welcomeOpen && Boolean(note || hover || companionHovered || companionFocused);
 	useEffect(() => {
-		if (dialogueActive && !topic && !note && !MOOD_LINES[mood]) react('speaking', Math.max(2000, Math.min(3000, line.length * 24 + 680)), 2);
+		if (dialogueActive && !topic && !note && !MOOD_LINES[moodRef.current]) react('speaking', Math.max(2000, Math.min(3000, line.length * 24 + 680)), 2);
 		if (!dialogueActive) stopSpeech();
 	}, [line, dialogueActive, topic, note, react, stopSpeech]);
 

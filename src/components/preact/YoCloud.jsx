@@ -61,6 +61,7 @@ export default function YoCloud({
 	useEffect(() => {
 		const element = svg.current;
 		if (!element) return undefined;
+		const state = live.current;
 		const propParts = new Map();
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const startedAt = performance.now();
@@ -248,8 +249,8 @@ export default function YoCloud({
 			window.removeEventListener('pointermove', move);
 			document.removeEventListener('visibilitychange', sync);
 			reduce.removeEventListener('change', sync);
-			live.current.render = null;
-			live.current.sync = null;
+			state.render = null;
+			state.sync = null;
 		};
 	}, []);
 
