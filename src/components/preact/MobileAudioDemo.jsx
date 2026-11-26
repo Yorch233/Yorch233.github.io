@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import UiIcon from './UiIcon.jsx';
+import Collapse from './Collapse.jsx';
 import SpectrumView from './SpectrumView.jsx';
-import { assetUrl, loadOpus, getDecodeContext, formatTime, sampleMeta, getSpectrumTracks, useGlobalVolume, useWaveformWorker, waveformDataCache, SynchronizedSpectrogram, SegmentedToggle } from './AudioDemoShared.jsx';
+import { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleMeta, getSpectrumTracks, useGlobalVolume, useWaveformWorker, SynchronizedSpectrogram, SegmentedToggle } from './AudioDemoShared.jsx';
+import { prefersReducedMotion } from '../../lib/collapse-motion.js';
+import { popChip } from '../../lib/chip-pop.js';
 import '../../styles/mobile-audio.css';
 
 const sameTrack = (a, b) => a && b && a.basePath === b.basePath && a.sample === b.sample && a.method.key === b.method.key;
@@ -40,18 +43,18 @@ function MobileDataset({ group, methods, basePath, budgets, active, playing, loa
             <span class="mobile-sample-copy"><span class="mobile-sample-id">{sample.replace(/_(snr|t60)=.*$/, '')}</span><span class="mobile-sample-meta">{meta.label} {meta.value}{current && <> · <span class="mobile-track-status">{loading ? 'Loading' : playing ? 'Playing' : 'Selected'}</span></>}</span></span>
             <UiIcon id="arrow-down" class="mobile-sample-chevron" />
           </button>
-          <div id={panelId} class="mobile-method-panel" hidden={!expanded}>
+          <Collapse open={expanded} id={panelId} class="mobile-method-panel">
             <p class="mobile-method-hint">Choose a method to listen</p>
             <div class="mobile-methods">
               {ordered.map(method => {
                 const selection = { group, sample, method, basePath: path, budgetLabel: budget?.label };
                 const selected = sameTrack(active, selection);
-                return <button key={method.key} type="button" class={`method-chip${selected ? ' active' : ''}`} style={{ '--method-color': method.color }} title={method.description} aria-pressed={Boolean(selected)} aria-label={`${method.label}${selected && playing ? ', pause' : ', play'}`} onClick={event => onSelect(selection, event.currentTarget)}>
+                return <button key={method.key} type="button" class={`method-chip${selected ? ' active' : ''}`} style={{ '--method-color': method.color }} title={method.description} aria-pressed={Boolean(selected)} aria-label={`${method.label}${selected && playing ? ', pause' : ', play'}`} onClick={event => { if (!selected) popChip(event.currentTarget); onSelect(selection, event.currentTarget); }}>
                   <span class="chip-label">{method.label}</span><UiIcon id={selected && loading ? 'loading' : selected && playing ? 'pause' : 'play'} />
                 </button>;
               })}
             </div>
-          </div>
+          </Collapse>
         </div>;
       })}
     </div>
@@ -67,17 +70,7 @@ function MobileWaveform({ active, time, duration }) {
   useEffect(() => {
     let cancelled = false;
     setData(null); setError('');
-    const waveform = method => {
-      const url = assetUrl(active.basePath, method, active.sample, 'opus');
-      if (!waveformDataCache.has(url)) {
-        const pending = loadOpus(url).then(async resource => {
-          const decoded = await getDecodeContext().decodeAudioData(resource.buffer.slice(0));
-          return { values: await analyze(decoded.getChannelData(0)), duration: decoded.duration };
-        }).catch(error => { waveformDataCache.delete(url); throw error; });
-        waveformDataCache.set(url, pending);
-      }
-      return waveformDataCache.get(url);
-    };
+    const waveform = method => loadWaveform(active.basePath, method, active.sample, analyze);
     Promise.all([waveform('Measurement'), waveform(active.method.key)])
       .then(pair => { if (!cancelled) setData(pair); })
       .catch(() => { if (!cancelled) setError('Waveform unavailable. Audio playback is still available.'); });
@@ -123,6 +116,7 @@ function MobileWaveform({ active, time, duration }) {
 function FloatingPlayer({ active, methods, audioRef, playing, loading, error, time, duration, volume, setVolume, onToggle, onSeek, onClose }) {
   const [minimized, setMinimized] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
+  const [viewRendered, setViewRendered] = useState(false);
   const [view, setView] = useState('waveform');
   const [volumeOpen, setVolumeOpen] = useState(false);
   const playerRef = useRef(null);
@@ -157,7 +151,21 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
     requestAnimationFrame(() => (small ? expandRef.current : minimizeRef.current)?.focus());
   };
   const toggleVisualization = () => {
-    setViewOpen(current => !current); setVolumeOpen(false);
+    setVolumeOpen(false);
+    if (viewOpen) {
+      setViewOpen(false);
+      return;
+    }
+    // Mount the panel closed first so its first opening animates too; under
+    // reduced motion the shared collapse snaps and both states apply at once.
+    const reduced = prefersReducedMotion();
+    if (!viewRendered) {
+      setViewRendered(true);
+      if (reduced) setViewOpen(true);
+      else requestAnimationFrame(() => setViewOpen(true));
+      return;
+    }
+    setViewOpen(true);
   };
   const control = (id, label, action, extra = {}) => <button type="button" class="mobile-player-button" aria-label={label} title={label} onClick={action} {...extra}><UiIcon id={id} /></button>;
   const playButton = control(loading ? 'loading' : playing ? 'pause' : 'play', loading ? 'Loading audio' : error ? 'Retry playback' : playing ? 'Pause' : 'Play', onToggle, { class: 'mobile-player-button mobile-player-play', disabled: loading });
@@ -167,7 +175,7 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
         <div><span class="mobile-player-context">{active.group.name}{active.budgetLabel && ` · ${active.budgetLabel}`}</span><p class="mobile-player-track">{active.sample.replace(/_(snr|t60)=.*$/, '')}</p><span class="mobile-player-method" style={{ color: active.method.color }}>{active.method.label}</span></div>
         {control('close', 'Close player', onClose)}
       </div>
-      {viewOpen && <div class="mobile-player-visualization" id="mobile-player-visualization" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); collapseView(); } }}>
+      {viewRendered && <Collapse open={viewOpen} id="mobile-player-visualization" class="mobile-player-visualization" onSettled={next => { if (!next) setViewRendered(false); }} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); collapseView(); } }}>
         <div class="mobile-visualization-header">
           <div class="mobile-visualization-tabs" data-view={view} role="tablist" aria-label="Visualization mode" onKeyDown={event => {
             const order = ['waveform', 'spectrogram', 'spectrum'];
@@ -184,7 +192,7 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
         <div id="mobile-player-visualization-content" class="mobile-visualization-content" role="tabpanel" aria-labelledby={`mobile-visualization-tab-${view}`} tabIndex={0}>
           {view === 'spectrum' ? <SpectrumView key={`${active.basePath}|${active.sample}|${active.method.key}`} tracks={spectrumTracks} time={time} playing={playing} audioRef={audioRef} /> : view === 'waveform' ? <MobileWaveform active={active} time={time} duration={duration} /> : <SynchronizedSpectrogram measurementSrc={assetUrl(active.basePath, 'Measurement', active.sample, 'spectrogram')} comparisonSrc={assetUrl(active.basePath, active.method.key, active.sample, 'spectrogram')} sampleName={active.sample} selectedLabel={active.method.label} measurementLabel="Unprocessed" duration={duration} comparing={active.method.key !== 'Measurement'} />}
         </div>
-      </div>}
+      </Collapse>}
       <div class="mobile-player-transport">
         <div class="mobile-player-progress"><input class="mobile-progress-bar" type="range" min="0" max={duration || 0} step="0.01" value={Math.min(time, duration || 0)} onInput={event => onSeek(Number(event.currentTarget.value))} aria-label="Playback position" style={{ '--progress': `${duration ? time / duration * 100 : 0}%` }} /><div class="mobile-player-times"><span>{formatTime(time)}</span><span>{formatTime(duration)}</span></div></div>
         <div class="mobile-player-controls">
@@ -267,7 +275,9 @@ export default function MobileAudioDemo({ groups, methods, basePath = null, budg
     if (activeRef.current?.group.id !== groupId) return;
     start({ ...activeRef.current, basePath: budget.basePath, budgetLabel: budget.label });
   };
-  const close = () => { ++requestRef.current; audioRef.current?.pause(); setActive(null); setPlaying(false); setLoading(false); setError(''); const trigger = selectionTrigger.current; if (trigger?.isConnected) { if (trigger.getClientRects().length) trigger.focus(); else trigger.closest('.mobile-sample')?.querySelector('.mobile-sample-trigger')?.focus(); } };
+  // A collapsed method panel keeps its chips mounted at zero height, so a chip
+  // that is clipped inside a closed disclosure is not a valid focus target.
+  const close = () => { ++requestRef.current; audioRef.current?.pause(); setActive(null); setPlaying(false); setLoading(false); setError(''); const trigger = selectionTrigger.current; if (trigger?.isConnected) { const collapsed = trigger.closest('.collapse[data-settled=false], [inert]'); if (!collapsed && trigger.getClientRects().length) trigger.focus(); else trigger.closest('.mobile-sample')?.querySelector('.mobile-sample-trigger')?.focus(); } };
   useEffect(() => {
     if (graphRef.current) graphRef.current.gain.gain.value = volume / 100;
   }, [volume]);

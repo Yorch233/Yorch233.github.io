@@ -141,17 +141,14 @@
 .cof-results-plot-header { margin: 0 0 24px; gap: 24px; }
 .cof-results-plot-header h3 { font-size: 24px; letter-spacing: -.035em; }
 .cof-results-controls { padding: 0; gap: 20px; border: 0; border-radius: 0; background: transparent; }
-/* The Chart-only budget row and the Curves metric row crossfade on view
-   switches: the outgoing block fades while both stay mounted, the incoming
-   one fades in when the swap removes the fading class. */
-/* The Chart-only budget trigger and the Curves metric row crossfade on view
-   switches. The budget trigger slides in from the right when Chart mounts
-   and slides back out to the right when it leaves; changing the NFE budget
-   leaves it in place. */
+/* The filter pills stay steady; changing the metric, dataset or view only
+   fades the legend and plots. The Chart-only budget row and the Curves metric
+   row still slide/crossfade on view switches. */
 .cof-results-explorer-controls { transition: opacity 240ms ease; }
-.cof-results-explorer-controls.cof-results-fading { opacity: 0; transition-duration: 200ms; }
-.cof-results-workspace.cof-results-resizing .cof-results-explorer-controls:not(.cof-results-fading) { animation: cof-control-in 240ms ease; }
+.cof-results-workspace.cof-results-resizing[data-view-change] .cof-results-explorer-controls { animation: cof-control-in 240ms ease; }
 @keyframes cof-control-in { from { opacity: 0; } }
+/* The Chart-only budget trigger slides in from the right when Chart mounts and
+   out on a view switch; changing the NFE value leaves it in place. */
 .cof-results-nfe-control { transition: opacity 200ms ease, transform 200ms ease; }
 .cof-results-nfe-control.cof-results-fading { opacity: 0; transform: translateX(24px); }
 .cof-results-workspace.cof-results-resizing[data-view-change] .cof-results-nfe-control:not(.cof-results-fading) { animation: cof-budget-in 240ms ease; }

@@ -1,6 +1,7 @@
 import UiIcon from './UiIcon.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { results, datasets, metrics, budgets, series, baselineStyles, metricUnit, formatMetric, benchmarkRows } from '../../lib/cof-results.js';
+import { popChip } from '../../lib/chip-pop.js';
 import DiscreteSlider from './DiscreteSlider.jsx';
 
 const budgetSliderOptions = budgets.map(value => ({ value, label: String(value) }));
@@ -422,14 +423,14 @@ export default function CoFResults() {
 		<div ref={workspaceRef} class={`cof-results-workspace${settling ? ' cof-results-resizing' : ''}`} data-view-change={viewSettling ? 'true' : undefined}>
 		<div class="cof-results-plot-header">
 			<div><h3 id={view === 'bars' ? 'cof-bars-heading' : 'cof-curves-heading'}>Benchmark comparison</h3></div>
-			<div class={`cof-results-controls${fading ? ' cof-results-fading' : ''}`} data-view={shown.view} role="group" aria-label={view === 'bars' ? 'Results filters and sampling budget' : 'Results filters'}>
+			<div class="cof-results-controls" data-view={shown.view} role="group" aria-label={view === 'bars' ? 'Results filters and sampling budget' : 'Results filters'}>
 				<div class="cof-results-filter-panel" role="group" aria-label={view === 'bars' ? 'Dataset, view, and sampling budget' : 'Dataset and view'}>
 					<div class="cof-results-filter-rows" data-view={shown.view}>
 						<div class="cof-results-filter-row" role="group" aria-label="Results dataset">
 							<span class="cof-results-option-label">Dataset</span>
 							<div class="cof-results-filter-options cof-results-dataset-options" role="group" aria-label="Results dataset">
-								<button type="button" class={`cof-results-filter-choice method-chip method-chip-secondary${dataset === datasets[0] ? ' active' : ''}`} aria-pressed={dataset === datasets[0]} aria-label="WSJ0+WHAM · Denoising" title="WSJ0+WHAM · Denoising" onClick={() => { lockCard(); setDataset(datasets[0]); }}><UiIcon id="denoising" tone={dataset === datasets[0] ? 'inverse' : undefined} /><span>WSJ0+WHAM</span></button>
-								<button type="button" class={`cof-results-filter-choice method-chip method-chip-secondary${dataset === datasets[1] ? ' active' : ''}`} aria-pressed={dataset === datasets[1]} aria-label="WSJ0+REVERB · Dereverberation" title="WSJ0+REVERB · Dereverberation" onClick={() => { lockCard(); setDataset(datasets[1]); }}><UiIcon id="dereverberation" tone={dataset === datasets[1] ? 'inverse' : undefined} /><span>WSJ0+REVERB</span></button>
+								<button type="button" class={`cof-results-filter-choice method-chip method-chip-secondary${dataset === datasets[0] ? ' active' : ''}`} aria-pressed={dataset === datasets[0]} aria-label="WSJ0+WHAM · Denoising" title="WSJ0+WHAM · Denoising" onClick={event => { if (dataset !== datasets[0]) popChip(event.currentTarget); lockCard(); setDataset(datasets[0]); }}><UiIcon id="denoising" tone={dataset === datasets[0] ? 'inverse' : undefined} /><span>WSJ0+WHAM</span></button>
+								<button type="button" class={`cof-results-filter-choice method-chip method-chip-secondary${dataset === datasets[1] ? ' active' : ''}`} aria-pressed={dataset === datasets[1]} aria-label="WSJ0+REVERB · Dereverberation" title="WSJ0+REVERB · Dereverberation" onClick={event => { if (dataset !== datasets[1]) popChip(event.currentTarget); lockCard(); setDataset(datasets[1]); }}><UiIcon id="dereverberation" tone={dataset === datasets[1] ? 'inverse' : undefined} /><span>WSJ0+REVERB</span></button>
 							</div>
 						</div>
 						<div class="cof-results-filter-row" role="group" aria-label="Chart view">
@@ -470,7 +471,7 @@ export default function CoFResults() {
 							</div>}
 						</div>
 					</div>
-				{shown.view === 'curves' && <div class={`cof-results-explorer-controls${fading ? ' cof-results-fading' : ''}`}>
+				{shown.view === 'curves' && <div class="cof-results-explorer-controls">
 					<div class="cof-results-metric-control" role="group" aria-label="Results metric"><span class="cof-results-option-label">Metric</span>{metrics.map(name => <MetricSelector key={name} name={name} selected={metric === name} onSelect={() => { lockCard(); setMetric(name); }} />)}</div>
 				</div>}
 			</div>

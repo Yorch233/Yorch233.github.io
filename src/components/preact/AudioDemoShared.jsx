@@ -50,6 +50,23 @@ const getDecodeContext = () => {
 	return decodeContext;
 };
 
+// Desktop and mobile visualizations share one pending analysis per audio URL.
+const loadWaveform = (basePath, method, sampleName, analyze) => {
+	const url = assetUrl(basePath, method, sampleName, 'opus');
+	if (!waveformDataCache.has(url)) {
+		const pending = (async () => {
+			const resource = await loadOpus(url);
+			const decoded = await getDecodeContext().decodeAudioData(resource.buffer.slice(0));
+			return { values: await analyze(decoded.getChannelData(0)), duration: decoded.duration };
+		})();
+		pending.catch(() => {
+			if (waveformDataCache.get(url) === pending) waveformDataCache.delete(url);
+		});
+		waveformDataCache.set(url, pending);
+	}
+	return waveformDataCache.get(url);
+};
+
 const formatTime = (seconds, precise = false) => {
 	if (!Number.isFinite(seconds)) return precise ? '0:00.0' : '0:00';
 	const minutes = Math.floor(seconds / 60);
@@ -374,4 +391,4 @@ function SegmentedToggle({ fieldClass, label, icon, value, options, onChange, ar
 }
 
 
-export { assetUrl, loadOpus, getDecodeContext, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, waveformDataCache, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle };
+export { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle };
