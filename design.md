@@ -425,10 +425,11 @@ and runtime checks must pass. Keep screenshots out of the production bundle.
 Homepage reading panels use a nearly opaque, softly tinted surface that keeps
 text readable over every sky. The header, dialogs and Yo menu retain translucent
 glass. Above 960px the desktop glass tint strength is fixed at 1 in light mode
-and 0 in dark mode. The 2px optical blur, highlights and rim live in shared
-tokens. The Demo floating capsules use the same clear treatment over scrolling
-content; academic reading and plot surfaces remain solid. Buttons keep their
-existing tinted tiers and focus treatments.
+and 0 in dark mode. Header capsules use the shared 4px optical blur; dialogs
+and the Yo menu use a 2px blur. The full-width introduction uses its translucent
+sheen without filtering the moving sky. Demo floating capsules share the header
+material over scrolling content; academic reading and plot surfaces remain
+solid. Buttons keep their existing tinted tiers and focus treatments.
 
 Chromium applies a size-aware SVG rim lens to floating capsules, with subtle
 three-channel separation and a flat center. The animated navigation selection,

@@ -490,7 +490,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 				getComputedStyle(pill).backgroundColor === 'rgba(0, 0, 0, 0)' && !getComputedStyle(glass).backdropFilter.includes('blur(') &&
 				!glass.style.getPropertyValue('--glass-refraction') &&
 				document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) &&
-				getComputedStyle(document.querySelector('.identity-nav'), '::before').backdropFilter.includes('blur(2px)');
+				getComputedStyle(document.querySelector('.identity-nav'), '::before').backdropFilter.includes('blur(4px)');
 		})()`, 'Desktop glass selection lost its 12px overhang or settled geometry.');
 		await page.evaluate('history.back(); true');
 		await waitForExpr(page, "document.querySelector('.toplink[aria-current]').getAttribute('href') === '#awards'", 'Back navigation lost the awards selection.');

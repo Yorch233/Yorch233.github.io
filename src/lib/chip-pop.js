@@ -7,6 +7,7 @@ export const CHIP_POP_SCALE = 1.12;
 export const CHIP_POP_STEP_MS = 300;
 
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+const RETURN = 'cubic-bezier(.2, .7, .25, 1)';
 const POP_ANIMATION_ID = 'chip-select-pop';
 
 export function popChip(element) {
@@ -17,7 +18,9 @@ export function popChip(element) {
 	const animation = element.animate(
 		[
 			{ transform: 'scale(1)', easing: SPRING },
-			{ transform: `scale(${CHIP_POP_SCALE})`, easing: SPRING },
+			// A spring on the return leg overshoots below 1 and briefly shrinks
+			// a minimum-size touch target. Ease back without undershooting it.
+			{ transform: `scale(${CHIP_POP_SCALE})`, easing: RETURN },
 			{ transform: 'scale(1)' }
 		],
 		{ duration: CHIP_POP_STEP_MS * 2, id: POP_ANIMATION_ID }
