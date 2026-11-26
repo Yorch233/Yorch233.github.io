@@ -1,8 +1,8 @@
 .yo-actions { position: absolute; left: 0; bottom: 0; width: 100%; height: 42px; pointer-events: auto; font-family: var(--sans); }
 /* While Yo peeks from the edge the strip overlaps his avatar, so it must not capture pointers. */
-.meet-yo[data-peeking=true] .yo-actions { pointer-events: none; }
+.yo-companion[data-peeking=true] .yo-actions { pointer-events: none; }
 .yo-actions-trigger { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); cursor: pointer; }
-.meet .meet-yo .yo-actions .yo-actions-trigger { position: absolute; right: calc(50% + 2px); top: 0; }
+.home-stage .yo-companion .yo-actions .yo-actions-trigger { position: absolute; right: calc(50% + 2px); top: 0; }
 .yo-actions-trigger svg { width: 18px; height: 18px; }
 .yo-actions-trigger:focus-visible, .yo-actions-panel button:focus-visible { outline: 2px solid #2489ff; outline-offset: 2px; }
 .yo-actions-panel { position: absolute; bottom: calc(100% + 12px); right: 0; width: min(280px, calc(100vw - 40px)); max-height: calc(100dvh - 120px); overflow: auto; padding: 16px; border-radius: 22px; background: rgb(250 253 255 / .97); box-shadow: inset 0 1px 2px #fff, 0 12px 40px -16px rgb(38 74 118 / .3); color: #40516b; pointer-events: auto; }
@@ -16,5 +16,5 @@
 [data-theme=dark] .yo-actions-panel { background: rgb(24 38 59 / .97); color: #cad7e8; box-shadow: inset 0 1px 2px rgb(255 255 255 / .12), 0 12px 40px -16px rgb(0 0 0 / .6); }
 [data-theme=dark] .yo-actions-panel p { color: #eff5ff; }
 [data-theme=dark] .yo-actions-panel button:hover { background: #283d5b; color: #a2caff; }
-.meet-yo:has(.yo-actions-panel:not([hidden])) .meet-bubble { visibility: hidden !important; }
+.yo-companion:has(.yo-actions-panel:not([hidden])) .yo-companion-bubble { visibility: hidden !important; }
 @media print { .yo-actions { display: none; } }

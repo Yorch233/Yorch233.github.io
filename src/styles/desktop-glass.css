@@ -1,0 +1,48 @@
+/* Wide-screen glass uses theme-based tints over the composite sky. */
+@media screen and (min-width: 961px) {
+  .home-ref {
+    --desktop-glass-strength: 1;
+    --desktop-glass-fill: rgb(255 255 255 / calc(.68 * var(--desktop-glass-strength)));
+    --desktop-glass-filter: blur(2px) saturate(calc(1 + .8 * var(--desktop-glass-strength))) brightness(calc(1 + .06 * var(--desktop-glass-strength)));
+    --desktop-glass-edge: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .95), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .55), inset 0 0 0 .5px rgb(255 255 255 / .3), 0 0 0 .5px rgb(0 0 0 / .06), 0 6px 24px rgb(0 0 0 / .08);
+    --desktop-glass-highlight: radial-gradient(ellipse at top left, rgb(255 255 255 / .3), transparent 55%);
+  }
+  html[data-theme=dark] .home-ref {
+    --desktop-glass-strength: 0;
+    --desktop-glass-fill: rgb(20 20 24 / calc(.65 * var(--desktop-glass-strength)));
+    --desktop-glass-filter: blur(2px) saturate(calc(1 + .6 * var(--desktop-glass-strength))) brightness(calc(1 - .2 * var(--desktop-glass-strength)));
+    --desktop-glass-edge: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .32), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .18), inset 0 0 0 .5px rgb(255 255 255 / .1), 0 0 0 .5px rgb(0 0 0 / .25), 0 6px 24px rgb(0 0 0 / .24);
+    --desktop-glass-highlight: radial-gradient(ellipse at top left, rgb(255 255 255 / .1), transparent 55%);
+  }
+  body.home-ref :is(.yo-actions-panel, .yo-welcome) {
+    background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
+    -webkit-backdrop-filter: var(--desktop-glass-filter);
+    backdrop-filter: var(--desktop-glass-filter) var(--glass-refraction, saturate(1));
+    box-shadow: var(--desktop-glass-edge);
+  }
+  html[data-theme=dark] body.home-ref :is(.yo-actions-panel, .yo-welcome) {
+    background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
+    box-shadow: var(--desktop-glass-edge);
+  }
+  body.home-ref .topbar .floating-capsule::before {
+    background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
+    -webkit-backdrop-filter: var(--desktop-glass-filter);
+    backdrop-filter: var(--desktop-glass-filter) var(--glass-refraction, saturate(1));
+  }
+  body.home-ref .topbar[data-reading] .floating-capsule::before { background-color: var(--desktop-glass-fill); }
+  .home-ref .topbar .floating-capsule { box-shadow: var(--desktop-glass-edge); }
+  @media (hover: hover) {
+    body.home-ref .topbar .floating-capsule:not(.identity-nav):hover::before { background-color: color-mix(in srgb, var(--desktop-glass-fill) 86%, white 14%); }
+  }
+  body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before {
+    background: radial-gradient(ellipse at top left, rgb(255 255 255 / .3), transparent 55%), rgb(255 255 255 / .32);
+    -webkit-backdrop-filter: blur(2px) saturate(180%) brightness(1.06);
+    backdrop-filter: blur(2px) saturate(180%) brightness(1.06) var(--glass-refraction, saturate(1));
+  }
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    body.home-ref :is(.yo-actions-panel, .yo-welcome),
+    html[data-theme=dark] body.home-ref :is(.yo-actions-panel, .yo-welcome) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body.home-ref .topbar .floating-capsule::before { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+}

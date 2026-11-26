@@ -8,23 +8,9 @@ test.describe('RSB demo', () => {
 		await page.goto('/RSB/');
 		await page.waitForLoadState('load');
 		await waitForExpr(page, "document.documentElement.classList.contains('is-ready')", 'The page loader never finished.');
-		await check(page, `(() => {
-			const loader = document.querySelector('.page-loader'), wordmark = document.querySelector('.page-loader-wordmark'), wave = document.querySelector('.page-loader-wave');
-			if (!wordmark || !wave || !loader) return false;
-			const bars = [...wave.children];
-			const avatar = loader.querySelector('.page-loader-avatar');
-			const rows = [...document.querySelectorAll('.page-reveal-row')];
-			const delays = rows.map(row => parseFloat(getComputedStyle(row).getPropertyValue('--page-reveal-delay')) || 0);
-			const barStyles = bars.map(bar => getComputedStyle(bar));
-			return wordmark.textContent === 'Loading' && avatar?.complete && avatar.naturalWidth > 0 && avatar.getBoundingClientRect().bottom < wordmark.getBoundingClientRect().top && getComputedStyle(avatar).animationName === 'none' &&
-				window.__loaderInitialBackground === 'rgb(255, 255, 255)' && !loader.querySelector('.page-loader-sky') &&
-				!document.querySelector('.page-loader-subtitle, .page-loader-label') &&
-				wave.getBoundingClientRect().top >= wordmark.getBoundingClientRect().bottom &&
-				bars.length === 5 && barStyles.every(style => style.backgroundColor === 'rgb(47, 104, 196)' && parseFloat(style.width) < parseFloat(style.height) && style.animationName === 'loader-wave') &&
-				new Set(barStyles.map(style => style.animationDelay)).size === 5 &&
-				!document.querySelector('.page-loader-bar, .page-loader-track, .page-loader-fill') &&
-				rows.length > 0 && Math.max(...delays) > 0 && !document.querySelector('.page-loader-ring') && window.__loaderVisibleDuration >= 777;
-		})()`, 'Loader must open on a plain white splash — Qing’s cartoon avatar above a small "Loading" word and five blue wave bars — then stage a top-to-bottom row reveal after at least 777ms.');
+		await expect(page.locator('.page-loader')).toBeHidden();
+		await expect(page.locator('.rsb-hero')).toBeVisible();
+		expect(await page.evaluate(() => window.__loaderVisibleDuration)).toBeGreaterThanOrEqual(777);
 
 		expect(requests.some(url => url.includes('AudioDemoIsland')), 'Preact Island loaded before becoming visible.').toBe(false);
 		expect(requests.some(url => url.endsWith('.opus')), 'Audio loaded before the Island became visible.').toBe(false);

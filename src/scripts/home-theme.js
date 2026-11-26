@@ -10,7 +10,6 @@ const apply = theme => {
 	const dark = theme === 'dark';
 	const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
 	button?.setAttribute('aria-label', label);
-	button?.setAttribute('title', label);
 	button?.setAttribute('aria-pressed', String(dark));
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111b2b' : '#f7faff');
 };
@@ -32,7 +31,7 @@ const toggle = async () => {
 	try {
 		await transition.ready;
 		await root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-			{ duration: 520, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }).finished;
+			{ duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }).finished;
 		await transition.finished;
 	} catch { apply(theme); transition.skipTransition(); }
 	finally { busy = false; delete root.dataset.themeTransition; }

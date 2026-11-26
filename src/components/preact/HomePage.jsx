@@ -1,31 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import YoCloud from './YoCloud.jsx';
 import YoWelcome from './YoWelcome.jsx';
-import CvDialog from './CvDialog.jsx';
 import YoDialogue from './YoDialogue.jsx';
 import YoActions from './YoActions.jsx';
 import { useYoMachine } from './yoMachine.js';
 import { copyReadingState, readHomeEntry, withHomeEntry } from '../../lib/home-history.js';
-import { AboutCard, NewsCard, PapersCard, AwardsCard, ContactCard, Icon } from './HomeCards.jsx';
+import { NewsCard, PapersCard, AwardsCard, ContactCard, Icon } from './HomeCards.jsx';
+import AboutMe from './AboutMe.jsx';
 
 const TOPICS = [
-	{ id: 'publications', label: 'Publications', title: 'Publications', icon: 'file', line: "Let’s look at Qing's papers, code and demos.", Card: PapersCard },
-	{ id: 'about', label: 'About Me', detail: 'Background & research interests', title: 'About Me', icon: 'user', line: "Come meet Qing and see what he's working on.", Card: AboutCard },
+	{ id: 'publications', label: 'Publications', title: 'Publications', icon: 'publication', line: "Let’s look at Qing's papers, code and demos.", Card: PapersCard },
+	{ id: 'about', label: 'About Me', detail: 'Background & research interests', title: 'About Me', icon: 'user', line: "Come meet Qing and see what he's working on." },
 	{ id: 'news', label: 'News', title: 'News', icon: 'news', line: "Want to see what Qing's been up to?", Card: NewsCard },
 	{ id: 'awards', label: 'Awards', title: 'Honors & Awards', icon: 'trophy', line: "A few highlights from Qing's journey.", Card: AwardsCard },
 	{ id: 'contact', label: 'Contact', actionLabel: 'Contact me', title: 'Get in touch', icon: 'mail', line: "Here's how to reach Qing.", Card: ContactCard }
 ];
 const topicFor = (id) => TOPICS.find((topic) => topic.id === id);
 const focusSelector = element => {
-	if (!(element instanceof HTMLElement) || !element.closest('.meet-main')) return null;
+	if (!(element instanceof HTMLElement)) return null;
+	if (element.matches('.toplink[href]') && location.hash !== '#main-content' && document.querySelector('.home-hero')) return `.toplink[href="${CSS.escape(element.getAttribute('href'))}"]`;
+	if (!element.closest('.home-main')) return null;
 	const paper = element.closest('[data-paper]');
 	if (paper && element.matches('.pub-abstract-toggle')) return `[data-paper="${CSS.escape(paper.dataset.paper)}"] .pub-abstract-toggle`;
 	if (element.matches('.news-toggle')) return '.news-toggle';
 	if (element.id === 'section-heading' || element.matches('.hero-name')) return element.id ? '#section-heading' : '.hero-name';
-	if (element.matches('a[href]')) return `.meet-main a[href="${CSS.escape(element.getAttribute('href'))}"]`;
+	if (element.matches('a[href]')) return `.home-main a[href="${CSS.escape(element.getAttribute('href'))}"]`;
 	return null;
 };
 const GREETING = "I'm Yo, Qing's Bot. Let's meet Qing!";
+const BUBBLE = '.yo-companion-bubble';
 const MOOD_LINES = {
 	waiting: ['Take your time. I’m here when you need me.', 'No rush. I’ll keep watch.', 'Standing by whenever you need me.'],
 	sleeping: ['Zzz. Dreaming of clearer sound.', 'Zzz. Five more minutes.', 'Shh. The little cloud is recharging.'],
@@ -41,18 +44,7 @@ const MOOD_LINES = {
 	embarrassed: ['A shy little cloud smile.', 'Oops. You saw that?', 'Hiding behind my glasses.']
 };
 
-function TopicButton({ topic, compact = false }) {
-	const primary = !compact && topic.id === 'publications';
-	return <a href={'#' + topic.id} class={'topic-pill' + (compact ? ' topic-pill--compact' : '') + (primary ? ' topic-pill--primary' : '')}
-		data-topic={topic.id} data-yo-say={topic.line}>
-		{!compact && <span class="topic-icon"><Icon id={topic.icon} state={primary ? 'active' : 'auto'} tone={primary ? 'inverse' : undefined} /></span>}
-		<span class="topic-copy"><span class="topic-label">{!compact && topic.actionLabel ? topic.actionLabel : topic.label}</span>
-		</span>
-		<Icon class="topic-arrow" id="arrow-right" tone={primary ? 'inverse' : undefined} />
-	</a>;
-}
-
-export default function MeetYo() {
+export default function HomePage() {
 	const [topic, setTopic] = useState(null);
 	const [readingState, setReadingState] = useState(() => copyReadingState());
 	const readingRef = useRef(readingState);
@@ -73,21 +65,18 @@ export default function MeetYo() {
 	const [focusHint, setFocusHint] = useState(null);
 	const [note, setNote] = useState(null);
 	const [welcomeOpen, setWelcomeOpen] = useState(false);
-	const [cvOpen, setCvOpen] = useState(false);
-	const modalOpen = welcomeOpen || cvOpen;
 	const [companionHovered, setCompanionHovered] = useState(false);
 	const [companionFocused, setCompanionFocused] = useState(false);
 	const [awake, setAwake] = useState(false);
 	const [compactScreen, setCompactScreen] = useState(false);
 	const awakeRef = useRef(false);
 	awakeRef.current = awake;
-	// Freshly chosen states narrate themselves for at least two seconds before
-	// content hints may take the bubble back.
-	const stateLineUntil = useRef(0);
-	const hover = awake && Date.now() >= stateLineUntil.current ? pointerHint ?? focusHint : null;
 	const peeking = !awake;
 	const companion = useRef(null);
-	const { mood, react, reset, stopSpeech, waitingQuiet, onVisibilityChange } = useYoMachine({ reading: Boolean(topic), hidden: modalOpen || compactScreen, attentive: !compactScreen && (Boolean(hover) || companionHovered || companionFocused) });
+	const { mood, acting, react, reset, stopSpeech, waitingQuiet, onVisibilityChange } = useYoMachine({ reading: Boolean(topic), hidden: welcomeOpen || compactScreen, attentive: !compactScreen && (Boolean(pointerHint ?? focusHint) || companionHovered || companionFocused) });
+	// A requested animation keeps its line in the bubble until it ends; only
+	// direct feedback (a note) may cut in. Content hints wait for the next one.
+	const hover = awake && !acting ? pointerHint ?? focusHint : null;
 	const noteTimer = useRef(0);
 	const heading = useRef(null);
 	const focusNext = useRef(false);
@@ -117,10 +106,10 @@ export default function MeetYo() {
 		companion.current?.querySelector('.yo-cloud')?.focus({ preventScroll: true });
 	}, [clearFeedback]);
 	useEffect(() => {
-		const escape = event => { if (event.key === 'Escape' && awake && !modalOpen && !document.querySelector('dialog[open]')) tuck(); };
+		const escape = event => { if (event.key === 'Escape' && awake && !welcomeOpen && !document.querySelector('dialog[open]')) tuck(); };
 		document.addEventListener('keydown', escape);
 		return () => document.removeEventListener('keydown', escape);
-	}, [awake, modalOpen, tuck]);
+	}, [awake, welcomeOpen, tuck]);
 	const announce = useCallback((text, duration = 2400) => {
 		clearTimeout(noteTimer.current);
 		setNote(text);
@@ -146,7 +135,7 @@ export default function MeetYo() {
 		if (!target?.getClientRects().length || target.closest('[hidden], [inert]')) {
 			if (entry.topic) target = heading.current;
 			else if (entry.hash === '#about') target = document.querySelector('.hero-name');
-			else target = document.querySelector(`.meet-greet [data-topic="${entry.returnTopic}"]`) ?? document.querySelector('.brand');
+			else target = document.querySelector(`.toplink[href="#${entry.returnTopic}"]`) ?? document.querySelector('.brand');
 		}
 		target?.focus({ preventScroll: true });
 	}, []);
@@ -313,7 +302,7 @@ export default function MeetYo() {
 			if (element.hasAttribute('data-yo-say')) {
 				// Once Yo is awake his own hover shows the current state's line;
 				// the pat invitation only narrates while he peeks from the edge.
-				if (awakeRef.current && element.classList.contains('meet-avatar')) return null;
+				if (awakeRef.current && element.classList.contains('yo-companion-avatar')) return null;
 				return element.getAttribute('data-yo-say');
 			}
 			if (element.matches('.tip')) return 'This competition is called ' + element.dataset.tip + '.';
@@ -326,10 +315,16 @@ export default function MeetYo() {
 			return element.closest('[data-yo-say]')?.getAttribute('data-yo-say') ?? null;
 		};
 		let pointerTarget = null, focusTarget = null, scrollFrame = 0;
+		// The bubble sizes itself to the hint it shows, so it must never answer
+		// "what is under the pointer?". Otherwise a pointer resting in its box
+		// alternates the hint on every typed character and never settles.
+		// Look through it at the content beneath.
+		const underPointer = (x, y) => document.elementsFromPoint(x, y).find(element => !element.closest(BUBBLE)) ?? null;
+		const content = (event, node) => node instanceof Element && node.closest(BUBBLE) ? underPointer(event.clientX, event.clientY) : node;
 		const pointer = (event) => {
 			if (event.pointerType === 'touch') return;
 			hintPointer.current = { x: event.clientX, y: event.clientY };
-			pointerTarget = event.target;
+			pointerTarget = content(event, event.target);
 			setPointerHint(hint(pointerTarget));
 		};
 		const move = (event) => {
@@ -340,7 +335,7 @@ export default function MeetYo() {
 		const leave = (event) => {
 			if (event.pointerType === 'touch') return;
 			if (!event.relatedTarget) hintPointer.current = null;
-			pointerTarget = event.relatedTarget;
+			pointerTarget = content(event, event.relatedTarget);
 			setPointerHint(hint(pointerTarget));
 		};
 		const focusHintFor = target => target?.matches?.(':focus-visible') ? hint(target) : null;
@@ -349,13 +344,17 @@ export default function MeetYo() {
 		const press = () => { focusTarget = null; setFocusHint(null); };
 		const refresh = () => {
 			const point = hintPointer.current;
-			pointerTarget = point ? document.elementFromPoint(point.x, point.y) : null;
+			pointerTarget = point ? underPointer(point.x, point.y) : null;
 			if (!focusTarget?.isConnected) focusTarget = null;
 			setPointerHint(hint(pointerTarget));
 			setFocusHint(focusHintFor(focusTarget));
 		};
 		const clear = () => { hintPointer.current = pointerTarget = focusTarget = null; refresh(); };
 		const hidden = () => { if (document.hidden) clear(); };
+		// Chromium can skip the companion's own pointerenter when the pointer
+		// lands on a bubble that just appeared beneath it. Its hover state then
+		// follows the CSS :hover that already reveals the bubble.
+		const hovered = () => setCompanionHovered(Boolean(companion.current?.matches(':hover')));
 		const scroll = () => {
 			cancelAnimationFrame(scrollFrame);
 			scrollFrame = requestAnimationFrame(refresh);
@@ -367,6 +366,7 @@ export default function MeetYo() {
 		document.addEventListener('pointermove', move, { passive: true });
 		document.addEventListener('pointerdown', press, { passive: true });
 		document.addEventListener('pointerout', leave);
+		for (const type of ['pointerover', 'pointerout', 'pointermove']) document.addEventListener(type, hovered, { passive: true, capture: true });
 		document.addEventListener('focusin', focus);
 		document.addEventListener('focusout', blur);
 		document.addEventListener('visibilitychange', hidden);
@@ -380,6 +380,7 @@ export default function MeetYo() {
 			document.removeEventListener('pointermove', move);
 			document.removeEventListener('pointerdown', press);
 			document.removeEventListener('pointerout', leave);
+			for (const type of ['pointerover', 'pointerout', 'pointermove']) document.removeEventListener(type, hovered, true);
 			document.removeEventListener('focusin', focus);
 			document.removeEventListener('focusout', blur);
 			document.removeEventListener('visibilitychange', hidden);
@@ -408,46 +409,34 @@ export default function MeetYo() {
 		moodLine.current = { mood, text: lines[Math.floor(Math.random() * lines.length)] };
 	}
 	const line = note ?? hover ?? selected?.line ?? moodLine.current.text;
-	const dialogueActive = awake && !compactScreen && !modalOpen && Boolean(note || hover || companionHovered || companionFocused);
+	const dialogueActive = awake && !compactScreen && !welcomeOpen && Boolean(note || hover || companionHovered || companionFocused);
 	useEffect(() => {
 		if (dialogueActive && !topic && !note && !MOOD_LINES[mood]) react('speaking', Math.max(2000, Math.min(3000, line.length * 24 + 680)), 2);
 		if (!dialogueActive) stopSpeech();
 	}, [line, dialogueActive, topic, note, react, stopSpeech]);
 
-	return <section class={'meet' + (selected ? ' meet--chat' : '') + (topic === 'contact' ? ' meet--contact' : '')} data-welcoming={modalOpen ? 'true' : undefined} aria-label="Meet Qing Yao through Yo">
-		<div class="meet-main">
+	return <>
+		<div class="home-main" data-view={selected ? 'section' : 'home'}>
 			{selected ? <>
-				<article class="meet-card" aria-labelledby="section-heading" key={topic} data-yo-say={selected.line}>
-					<header class="meet-card-head">
-						<div class="meet-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
-						<button class="meet-close" type="button" data-yo-say="Back to Qing's introduction. I'll come along!" onClick={() => open(null)}><Icon id="arrow-left" />Home</button>
+				<article class="home-reading-card" aria-labelledby="section-heading" key={topic} data-yo-say={selected.line}>
+					<header class="home-reading-card-head">
+						<div class="home-reading-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
+						<button class="home-reading-close" type="button" data-yo-say="Back to Qing's introduction. I'll come along!" onClick={() => open(null)}><Icon id="arrow-left" />Home</button>
 					</header>
 					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>
 				</article>
-				<nav class="meet-more" aria-label="Other sections">
-					<span class="meet-more-label" data-yo-say="There's more to explore. Pick another section below.">Explore more</span>
-					<div class="topic-pills">
-						{TOPICS.filter((item) => item.id !== selected.id && item.id !== 'about').map((item) => <TopicButton key={item.id} topic={item} compact />)}
-					</div>
-				</nav>
-			</> : <div class="meet-greet">
-				<section class="home-about" aria-label="About Me"><AboutCard welcome /></section>
-				<section class="home-explore" aria-labelledby="home-explore-title">
-					<h2 id="home-explore-title" data-yo-say="Want to look around? Qing’s papers, news, awards and contact details are right here.">Explore more</h2>
-					<nav class="topic-chips" aria-label="Explore Qing's work">
-						{TOPICS.filter((item) => item.id !== 'about').map((item) => <TopicButton key={item.id} topic={item} />)}
-					</nav>
-				</section>
+			</> : <div class="home-overview">
+				<section class="home-about" aria-label="About Me"><AboutMe /></section>
 			</div>}
 		</div>
-		<div ref={companion} class="meet-yo" inert={compactScreen} aria-hidden={compactScreen ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
+		<div ref={companion} class="yo-companion" data-welcoming={welcomeOpen ? 'true' : undefined} inert={compactScreen} aria-hidden={compactScreen ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
 			onPointerEnter={() => setCompanionHovered(true)} onPointerLeave={() => setCompanionHovered(false)}
 			onFocusIn={() => setCompanionFocused(true)} onFocusOut={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCompanionFocused(false); }}>
-			<div class="meet-bubble" id="home-yo-dialogue" aria-live="off" aria-hidden={!dialogueActive}><YoDialogue text={line} active={dialogueActive} /></div>
-			<div class="meet-avatar" data-yo-say="That's me, Yo! Give this little cloud a gentle pat.">
-				<YoCloud peek={peeking} label={peeking ? "Yo, Qing's Bot. Hi! Click to say hello." : "Yo, Qing Yao's mascot. Pet the little cloud."} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || modalOpen || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
-					{peeking && <span class="yo-peek-hi meet-yo-hi" aria-hidden="true">Hi</span>}
+			<div class="yo-companion-bubble" id="home-yo-dialogue" aria-live="off" aria-hidden={!dialogueActive}><YoDialogue text={line} active={dialogueActive} /></div>
+			<div class="yo-companion-avatar" data-yo-say="That's me, Yo! Give this little cloud a gentle pat.">
+				<YoCloud peek={peeking} label={peeking ? "Yo, Qing's Bot. Hi! Click to say hello." : "Yo, Qing Yao's mascot. Pet the little cloud."} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || welcomeOpen || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
+					{peeking && <span class="yo-peek-hi yo-companion-hi" aria-hidden="true">Hi</span>}
 				</YoCloud>
 			</div>
 			{dialogueActive && <button type="button" class="yo-dialogue-close" onClick={tuck} aria-label="Say bye to Yo" aria-controls="home-yo-dialogue">
@@ -465,13 +454,11 @@ export default function MeetYo() {
 				setAwake(true);
 				clearTimeout(noteTimer.current);
 				setNote(null);
-				stateLineUntil.current = Date.now() + 2000;
 				setPointerHint(null);
 				react(next);
 			}} />
 		</div>
 		<span class="sr-only" role="status">{note}</span>
 		<YoWelcome onOpenChange={setWelcomeOpen} />
-		<CvDialog onOpenChange={setCvOpen} />
-	</section>;
+	</>;
 }

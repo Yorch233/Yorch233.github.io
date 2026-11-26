@@ -1,0 +1,93 @@
+/* Shared rounded icons: align labels without changing the capsule geometry. */
+.home-ref .toplink { gap: 6px; }
+.home-ref .news-toggle .ui-icon { width: 16px; height: 16px; }
+.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail) .ui-icon { color: inherit !important; }
+
+/* Narrow screens keep all five destinations within one thumb reach. */
+@media screen and (max-width: 960px) {
+  .home-ref { --bottom-nav-height: 66px; }
+  .home-ref .identity-nav { flex: 0 0 auto; z-index: 1; }
+  /* Keep the fixed bottom navigation anchored to the viewport. */
+  .home-ref .topbar .identity-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .home-ref .topbar .floating-capsule::before { transform: none; }
+  .home-ref .header-tools::before {
+    content: ''; position: fixed; z-index: 0; inset: auto 0 0;
+    height: calc(136px + env(safe-area-inset-bottom, 0px));
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / .68) 64%, rgb(255 255 255 / .94));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 75%);
+    mask-image: linear-gradient(to bottom, transparent, #000 75%);
+  }
+  html[data-theme=dark] .home-ref .header-tools::before {
+    background: linear-gradient(to bottom, rgb(17 27 43 / 0), rgb(17 27 43 / .7) 64%, rgb(17 27 43 / .95));
+  }
+  .home-ref .topbar .actions-pill {
+    position: fixed; top: auto; right: max(8px, env(safe-area-inset-right, 0px));
+    bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: max(8px, env(safe-area-inset-left, 0px));
+    width: auto; max-width: 600px; margin-inline: auto; min-height: var(--bottom-nav-height);
+    padding: 8px 5px; gap: 0; border: 1px solid rgb(130 145 158 / .25); border-radius: 999px;
+    --glass-fill: rgb(247 250 252 / .5);
+    --glass-soft-shadow: inset 0 1px 2px rgb(255 255 255 / .55), 0 6px 20px rgb(48 64 78 / .08);
+    isolation: isolate; background: transparent; box-shadow: var(--glass-soft-shadow);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .home-ref .topbar .actions-pill::before {
+    content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+    background: var(--capsule-sheen), var(--glass-fill);
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
+  }
+  html[data-theme=dark] .home-ref .topbar .actions-pill {
+    --glass-fill: rgb(29 43 61 / .84);
+    --glass-soft-shadow: inset 0 1px 2px rgb(221 234 249 / .14), 0 6px 20px rgb(0 0 0 / .16);
+    border-color: rgb(192 210 230 / .22);
+  }
+  .home-ref .home-nav-links {
+    position: relative; top: auto; right: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center; justify-items: center; width: 100%; min-width: 0; min-height: 50px; padding: 0; gap: 0; margin: 0;
+    border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  /* Each equal-width cell is clickable, including the wider selected area. */
+  .home-ref .topbar .toplink {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; min-width: 0; max-width: none; height: 50px; min-height: 50px; max-height: 50px;
+    padding: 0; gap: 3px; border-radius: 999px; font-size: 10px; line-height: 1.2;
+  }
+  .home-ref .toplink .ui-icon { width: 20px; height: 20px; }
+  .home-ref .nav-label { display: block; flex: 0 0 auto; max-width: 64px; white-space: nowrap; letter-spacing: -.02em; }
+  .home-ref .layout { padding-bottom: calc(var(--bottom-nav-height) + 24px + env(safe-area-inset-bottom, 0px)); }
+  .home-ref .home-stage:has(.home-main[data-view]) .yo-companion { display: none; }
+  .home-ref .yo-actions-panel { max-height: calc(100dvh - var(--bottom-nav-height) - 100px - env(safe-area-inset-bottom, 0px)); }
+}
+@media screen and (max-width: 720px) and (max-height: 420px) and (orientation: landscape) {
+  /* Keep the short landscape fade close to the nav, clear of the profile links. */
+  .home-ref:has(.home-overview) .header-tools::before {
+    height: calc(var(--bottom-nav-height) + 22px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (forced-colors: active) {
+  .home-ref .home-nav-links {
+    --nav-selection-fill: Highlight;
+    --nav-hover-light: Highlight;
+    --nav-highlight-ink: HighlightText;
+    --nav-icon-ink: HighlightText;
+    --nav-icon-detail: Highlight;
+  }
+  .home-ref :is(.home-nav-indicator, .home-nav-glass) { box-shadow: none; }
+  .home-ref .home-nav-indicator, .home-ref .home-nav-glass,
+  .home-ref .topbar .toplink:is([aria-current], :hover, :focus-visible, :active),
+  .home-ref .topbar .toplink::before { forced-color-adjust: none; }
+}
+@media screen and (min-width: 380px) and (max-width: 960px) {
+  .home-ref .topbar .toplink { font-size: 11px; }
+}
+@media screen and (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .home-ref .header-tools::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .home-ref .topbar .actions-pill::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref .topbar .identity-nav::before { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

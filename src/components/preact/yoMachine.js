@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { advanceYo, initialYoState, transitionYo, yoMood } from '../../lib/yo-state.js';
+import { advanceYo, initialYoState, transitionYo, yoMood, yoRequested } from '../../lib/yo-state.js';
 
 // A single discrete timer; SVG interpolation and pointer gaze remain in refs.
 export function useYoMachine({ reading = false, paused = false, attentive = false, audio = false, hidden = false } = {}) {
 	const [mood, setMood] = useState('appearing');
+	// True while a requested animation, including its chain, is still playing.
+	const [acting, setActing] = useState(false);
 	const [reducedMotion, setReducedMotion] = useState(false);
 	const [waitingQuiet, setWaitingQuiet] = useState(false);
 	const state = useRef(initialYoState());
@@ -13,6 +15,7 @@ export function useYoMachine({ reading = false, paused = false, attentive = fals
 		const now = performance.now();
 		state.current = advanceYo(state.current, now, { ...context.current, suspended: document.hidden || !visible.current });
 		setMood(yoMood(state.current, now, context.current));
+		setActing(yoRequested(state.current) && now < state.current.until && state.current.presence === 'visible');
 		setWaitingQuiet(state.current.pendingAt !== null && now - state.current.pendingAt >= 30000);
 	}, []);
 	const dispatch = useCallback(event => {
@@ -42,7 +45,7 @@ export function useYoMachine({ reading = false, paused = false, attentive = fals
 			if (document.hidden || !visible.current) return;
 			// Only engaging the reading card interrupts Yo; side whitespace and
 			// the mascot himself never cancel his current state.
-			if (event.type !== 'keydown' && !(event.target instanceof Element && event.target.closest('.meet-card'))) return;
+			if (event.type !== 'keydown' && !(event.target instanceof Element && event.target.closest('.home-reading-card'))) return;
 			dispatch({ type: 'activity' });
 		};
 		const visibility = () => { if (document.hidden) cancel(); else if (state.current.presence === 'visible') reset(); };
@@ -67,5 +70,5 @@ export function useYoMachine({ reading = false, paused = false, attentive = fals
 			media.removeEventListener('change', preference);
 		};
 	}, [dispatch, publish, reset, cancel, react]);
-	return { mood, react, reset, cancel, stopSpeech, reducedMotion, waitingQuiet, onVisibilityChange };
+	return { mood, acting, react, reset, cancel, stopSpeech, reducedMotion, waitingQuiet, onVisibilityChange };
 }

@@ -6,7 +6,6 @@ import DemoSectionNav from './DemoSectionNav.astro';
 import DemoReturn from './DemoReturn.astro';
 import SiteFooter from './SiteFooter.astro';
 import { demoGuides } from '../data/demo-guide.js';
-import { YO_LOGO_URL } from '../lib/yo-logo.js';
 import { publications } from '../data/publications.js';
 import '../styles/paper.css';
 
@@ -28,7 +27,6 @@ const sections = demoGuides[paper];
   <DemoReturn titleTarget={`${variant}-title`} />
   <main class={`${variant}-page`}>
     <article class={`${variant}-article`}>
-      <img class={`${variant}-watermark`} src={YO_LOGO_URL} data-yo-logo width="180" height="180" fetchpriority="high" alt="" aria-hidden="true" />
       <slot />
     </article>
     <SiteFooter class="demo-footer" />

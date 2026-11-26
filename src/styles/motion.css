@@ -1,9 +1,13 @@
-/* Shared page-motion system: loader, skeleton, entrance machinery.
-   Loaded by BaseLayout for every page. Pages opt into skeletons by adding
-   .sk / [data-sk] to their key blocks and may hook `page:ready` for their
-   own entrance effects. */
+/* Shared page-motion system, loaded by BaseLayout. */
+:root {
+  --loader-handoff: 520ms;
+  --motion-fast: 140ms;
+  --motion-enter: 280ms;
+  --motion-page: 420ms;
+  --motion-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --motion-ease-standard: cubic-bezier(.2, .7, .25, 1);
+}
 
-/* ---------- page loader ---------- */
 .page-loader {
   position: fixed;
   inset: 0;
@@ -11,73 +15,121 @@
   display: none;
   place-items: center;
   overflow: hidden;
-  isolation: isolate;
-  background: #fff;
-  opacity: 1;
   visibility: visible;
-  pointer-events: auto;
-  transition: opacity 420ms ease, visibility 0s linear 420ms;
-}
-html.js .page-loader { display: grid; }
-/* No scrollbar suppression here: hiding the scrollbar during load or the
-   splash fade changes the layout viewport mid-reveal and shoves the centered
-   column sideways. Demo pages reserve the gutter instead (paper.css). */
-html.is-ready .page-loader { opacity: 0; visibility: hidden; pointer-events: none; }
-html.is-revealed .page-loader { opacity: 0; visibility: hidden; }
-
-.page-loader-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   opacity: 1;
-  transition: opacity 240ms ease;
+  transition: opacity var(--loader-handoff) cubic-bezier(.38, 0, .22, 1),
+    visibility 0s linear var(--loader-handoff);
 }
-html.is-ready .page-loader-inner { opacity: 0; }
+html.js .page-loader:not([hidden]) { display: grid; }
+.page-loader--home {
+  --loader-handoff: 480ms;
+  background: rgb(32 50 78 / .16);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08);
+  backdrop-filter: blur(8px) saturate(1.08);
+  animation: loader-frost-in 500ms ease-out both;
+}
+@keyframes loader-frost-in {
+  from { -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); }
+  to { -webkit-backdrop-filter: blur(8px) saturate(1.08); backdrop-filter: blur(8px) saturate(1.08); }
+}
+.page-loader--demo { background: #fff; }
+.page-loader-content {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+.page-loader--home .page-loader-content { gap: 0; }
 .page-loader-avatar {
-  display: block; width: 80px; height: 80px; margin-bottom: 20px;
-  object-fit: contain; animation: loader-avatar-float 1.6s ease-in-out infinite;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #fff, #d7eaff);
+  box-shadow: 0 16px 36px rgb(31 69 112 / .22);
 }
-html.is-ready .page-loader-avatar { animation: none; }
-@keyframes loader-avatar-float {
-  0%, 100% { transform: translateY(4px); }
-  50% { transform: translateY(-4px); }
+.page-loader-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(194 226 255 / .68);
+  border-radius: inherit;
+  pointer-events: none;
 }
-.page-loader-wordmark {
+.page-loader-avatar img {
   display: block;
-  font-size: 13px;
-  line-height: 1.4;
-  font-weight: 380;
-  letter-spacing: .08em;
-  color: #6b7a90;
-}
-.page-loader-wave {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 20px;
-  margin-top: 16px;
-}
-.page-loader-wave span {
-  display: block;
-  width: 4px;
+  width: 100%;
   height: 100%;
-  border-radius: 999px;
-  background: #2f68c4;
-  transform: scaleY(.3);
-  animation: loader-wave 1s ease-in-out infinite;
+  object-fit: contain;
+  object-position: center bottom;
 }
-.page-loader-wave span:nth-child(1) { animation-delay: -.4s; }
-.page-loader-wave span:nth-child(2) { animation-delay: -.3s; }
-.page-loader-wave span:nth-child(3) { animation-delay: -.2s; }
-.page-loader-wave span:nth-child(4) { animation-delay: -.1s; }
-.page-loader-wave span:nth-child(5) { animation-delay: 0s; }
-html.is-ready .page-loader-wave span { animation-play-state: paused; }
-@keyframes loader-wave {
-  0%, 100% { transform: scaleY(.3); }
-  50% { transform: scaleY(1); }
+.page-loader-name {
+  margin-top: 14px;
+  color: #18385d;
+  font: 520 18px/1.4 var(--sans);
+}
+html[data-theme=dark] .page-loader-name { color: #f4f8ff; }
+.page-loader-progress {
+  position: relative;
+  width: min(200px, 60vw);
+  height: 4px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(45 80 121 / .25);
+}
+.page-loader-progress > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform: scaleX(.12);
+  transform-origin: left;
+  animation: loader-progress 1.8s ease-out forwards;
+}
+html[data-theme=dark] .page-loader-progress { background: rgb(255 255 255 / .28); }
+@keyframes loader-progress { to { transform: scaleX(.86); } }
+html.is-ready .page-loader-progress > span { animation: none; transform: scaleX(1); transition: transform 350ms ease-out; }
+.page-loader-spinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #2f68c4;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: loader-spin .75s linear infinite;
+}
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+
+html.is-ready .page-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+html.is-ready:not(.is-revealing) .page-loader-spinner { animation: none; }
+
+/* The homepage starts its entrance after the loader. Demos crossfade in place. */
+html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 0; visibility: hidden; }
+html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { visibility: hidden; }
+html.is-revealing :is(.rsb-page, .cof-page) {
+  animation: page-surface-in var(--loader-handoff) cubic-bezier(.3, 0, .2, 1) both;
+}
+@keyframes page-surface-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) {
+  .page-loader { background: Canvas; }
+  .page-loader-spinner { border: 2px solid GrayText; border-top-color: Highlight; }
+  .page-loader-name { color: CanvasText; }
+  .page-loader-progress { background: GrayText; }
+  .page-loader-progress > span { background: Highlight; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .page-loader--home { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+  .page-loader-avatar { background: #e3f0ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader--home { animation: none; }
+  .page-loader-progress > span { animation: none; transform: scaleX(.5); transition: none; }
+}
+@media print {
+  html.js .page-loader:not([hidden]) { display: none; }
+  html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 1; visibility: visible; }
 }
 
 /* ---------- scroll-triggered fade-in: demo section blocks ---------- */
@@ -92,21 +144,6 @@ html.is-ready .page-loader-wave span { animation-play-state: paused; }
     opacity: 1;
     transition: opacity 560ms ease;
   }
-}
-
-/* Reveal in horizontal rows. Delays are assigned from each row's document y-position. */
-.page-reveal-row { opacity: 0; transform: translateY(14px); }
-html.is-revealing .page-reveal-row {
-  animation: page-row-rise-in 480ms cubic-bezier(.2,.72,.25,1) var(--page-reveal-delay, 0ms) both !important;
-}
-html.is-revealed .page-reveal-row {
-  opacity: 1 !important;
-  transform: none !important;
-  animation: none !important;
-}
-@keyframes page-row-rise-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- skeleton blobs: only while html.is-loading (js-gated) ---------- */
@@ -125,6 +162,16 @@ html.is-loading .avatar.sk::after,html.is-loading [data-sk~="round"]::after{inse
 html.is-loading .chip.sk::after,html.is-loading [data-sk~="pill"]::after{inset:-3px -2px;border-radius:999px}
 @keyframes sk-shimmer{from{background-position:220% 0}to{background-position:-220% 0}}
 
+/* ---------- shared expand/collapse disclosure ---------- */
+/* The Preact `Collapse` component animates a measured pixel height with the
+   shared spring; these rules only define the resting states so closed content
+   clips to nothing and leaves no gap. Closed content is inert and aria-hidden,
+   so it stays out of the reading order while remaining mounted for the
+   opening animation. */
+.collapse { overflow: hidden; }
+.collapse[data-settled=true] { overflow: visible; }
+.collapse[data-settled=false] { height: 0; }
+
 /* ---------- shared jelly entrance ---------- */
 @keyframes jelly-in{
   0%{opacity:0;transform:scale(.7)}
@@ -133,14 +180,11 @@ html.is-loading .chip.sk::after,html.is-loading [data-sk~="pill"]::after{inset:-
   100%{opacity:1;transform:scale(1)}
 }
 
-/* ---------- reduced motion: static loading wave, instant entrances ---------- */
+/* ---------- reduced motion: static loader and instant entrances ---------- */
 @media (prefers-reduced-motion: reduce){
-  html.js .page-loader, .page-loader-inner { transition: none; }
-  .page-loader-wave span { animation: none; transform: scaleY(.4); }
-  .page-loader-wave span:nth-child(2), .page-loader-wave span:nth-child(4) { transform: scaleY(.7); }
-  .page-loader-wave span:nth-child(3) { transform: scaleY(1); }
-  .page-loader-avatar { animation: none; transform: none; }
-  html.is-revealing .page-reveal-row { animation: none !important; opacity: 1 !important; transform: none !important; }
+  html.js .page-loader { transition: none; }
+  .page-loader-spinner,
+  html.is-revealing :is(.rsb-page, .cof-page) { animation: none; }
   html.is-loading :is(.sk,[data-sk])::after{animation:none}
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
 }

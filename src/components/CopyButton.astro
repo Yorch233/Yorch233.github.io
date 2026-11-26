@@ -1,11 +1,13 @@
 ---
 /*
- * Shared clipboard-copy button (homepage BibTeX pills, RSB citation header).
- * The copy text is passed server-side, so no per-page slug lookup script is
- * needed. On success the button flashes `flashLabel`, gains `.is-copied` for
- * 2s, and dispatches `copy:done` (bubbles) for optional status lines. The
- * bundled script below runs once per page no matter how many buttons render.
+ * Shared clipboard-copy button (paper BibTeX headers). The copy text is passed
+ * server-side, so no per-page slug lookup script is needed. On success the
+ * button gains `.is-copied` for 1.4s (the copy glyph crossfades to a green
+ * check with a spring scale while the label swaps to Copied) and dispatches
+ * `copy:done` (bubbles) for optional status lines. The bundled script below
+ * runs once per page no matter how many buttons render.
  */
+import UiIcon from './UiIcon.astro';
 interface Props {
 	text: string;
 	label: string;
@@ -15,12 +17,18 @@ interface Props {
 	flashLabel?: string;
 }
 
-const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied!' } = Astro.props;
+const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied' } = Astro.props;
 ---
 
-<button type="button" class={cls} data-copy-text={text} data-flash={flashLabel} aria-label={ariaLabel}>
-	<slot />
-	{labelClass ? <span class={labelClass}>{label}</span> : <span>{label}</span>}
+<button type="button" class={`copy-button${cls ? ' ' + cls : ''}`} data-copy-text={text} aria-label={ariaLabel}>
+	<span class="copy-button-icon" aria-hidden="true">
+		<span class="copy-button-glyph copy-button-glyph-copy"><slot><UiIcon id="copy" /></slot></span>
+		<span class="copy-button-glyph copy-button-glyph-check"><UiIcon id="check" /></span>
+	</span>
+	<span class={'copy-button-label' + (labelClass ? ' ' + labelClass : '')} aria-hidden="true">
+		<span class="copy-button-label-copy">{label}</span>
+		<span class="copy-button-label-done">{flashLabel}</span>
+	</span>
 </button>
 
 <script>
@@ -42,17 +50,16 @@ const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied!' }
 		return ok;
 	};
 
+	const timers = new WeakMap<HTMLButtonElement, number>();
+	const CONFIRM_MS = 1400;
 	const flash = (button: HTMLButtonElement) => {
-		const label = button.querySelector('span');
-		if (!label) return;
-		const original = label.textContent;
-		label.textContent = button.dataset.flash || 'Copied!';
+		window.clearTimeout(timers.get(button));
 		button.classList.add('is-copied');
 		button.dispatchEvent(new CustomEvent('copy:done', { bubbles: true }));
-		window.setTimeout(() => {
-			label.textContent = original;
+		timers.set(button, window.setTimeout(() => {
 			button.classList.remove('is-copied');
-		}, 2000);
+			timers.delete(button);
+		}, CONFIRM_MS));
 	};
 
 	document.addEventListener('click', (event) => {

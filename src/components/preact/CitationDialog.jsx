@@ -8,6 +8,8 @@ export default function CitationDialog({ paper, trigger, onClose }) {
   const lifecycle = useRef({ closing: false, animation: null, request: 0, frame: 0 });
   const [format, setFormat] = useState('bib');
   const [status, setStatus] = useState('');
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef(0);
   const text = formatCitation(paper, format);
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const origin = () => {
@@ -49,6 +51,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
       state.request++;
       state.animation?.cancel();
       cancelAnimationFrame(state.frame);
+      window.clearTimeout(copyTimer.current);
       node.close();
       document.documentElement.style.overflow = oldOverflow;
       if (trigger.isConnected) trigger.focus({ preventScroll: true });
@@ -66,7 +69,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
     resize.observe(node);
     return () => resize.disconnect();
   }, [format]);
-  const select = id => { lifecycle.current.request++; setFormat(id); setStatus(''); };
+  const select = id => { lifecycle.current.request++; window.clearTimeout(copyTimer.current); setCopied(false); setFormat(id); setStatus(''); };
   const keyTabs = event => {
     const index = CITATION_FORMATS.findIndex(item => item.id === format);
     const next = { ArrowRight: (index + 1) % 4, ArrowLeft: (index + 3) % 4, Home: 0, End: 3 }[event.key];
@@ -95,11 +98,15 @@ export default function CitationDialog({ paper, trigger, onClose }) {
   };
   const copy = async () => {
     const request = ++lifecycle.current.request;
+    window.clearTimeout(copyTimer.current);
+    setCopied(false);
     setStatus('Copying…');
     try {
       await navigator.clipboard.writeText(text);
       if (request !== lifecycle.current.request) return;
       setStatus('Copied!');
+      setCopied(true);
+      copyTimer.current = window.setTimeout(() => setCopied(false), 1400);
       document.dispatchEvent(new CustomEvent('copy:done'));
     } catch {
       if (request !== lifecycle.current.request) return;
@@ -122,8 +129,17 @@ export default function CitationDialog({ paper, trigger, onClose }) {
           <pre>{text}</pre>
         </div>
         <footer class="citation-footer"><span role="status" class="citation-status">{status}</span>
-          <button type="button" class="citation-copy" data-glass-color="blue" disabled={status === 'Copying…'}
-            aria-label={'Copy ' + CITATION_FORMATS.find(item => item.id === format).label + ' citation'} onClick={copy}><UiIcon id="copy" />Copy</button></footer>
+          <button type="button" class={`citation-copy copy-button${copied ? ' is-copied' : ''}`} data-glass-color="blue" disabled={status === 'Copying…'}
+            aria-label={'Copy ' + CITATION_FORMATS.find(item => item.id === format).label + ' citation'} onClick={copy}>
+            <span class="copy-button-icon" aria-hidden="true">
+              <span class="copy-button-glyph copy-button-glyph-copy"><UiIcon id="copy" /></span>
+              <span class="copy-button-glyph copy-button-glyph-check"><UiIcon id="check" /></span>
+            </span>
+            <span class="copy-button-label" aria-hidden="true">
+              <span class="copy-button-label-copy">Copy</span>
+              <span class="copy-button-label-done">Copied</span>
+            </span>
+          </button></footer>
       </section>
     </div>
   </dialog>;

@@ -1,0 +1,136 @@
+import { expect, instrumentLoader, seenWelcome, test } from './helpers';
+
+for (const path of ['/', '/RSB/', '/CoF/']) {
+	const home = path === '/';
+
+	test(`${path} opens with its own loader and fades into the page in place`, async ({ page }) => {
+		await instrumentLoader(page);
+		await page.goto(path, { waitUntil: 'domcontentloaded' });
+		const loader = page.locator('.page-loader');
+		const surface = page.locator(home ? '.layout' : 'main');
+		const centered = loader.locator(home ? '.page-loader-content' : '.page-loader-spinner');
+		await expect(loader).toBeVisible();
+		await expect(surface).toHaveCSS('visibility', 'hidden');
+
+		const initial = await centered.evaluate(element => {
+			const center = element.getBoundingClientRect();
+			const bounds = element.closest('.page-loader')!.getBoundingClientRect();
+			return {
+				centerX: center.left + center.width / 2 - (bounds.left + bounds.width / 2),
+				centerY: center.top + center.height / 2 - (bounds.top + bounds.height / 2),
+				backdrop: getComputedStyle(element.closest('.page-loader')!).backdropFilter,
+				overlay: getComputedStyle(element.closest('.page-loader')!, '::before').content
+			};
+		});
+		expect(Math.abs(initial.centerX)).toBeLessThan(1);
+		expect(Math.abs(initial.centerY)).toBeLessThan(1);
+		expect(initial.overlay).toBe('none');
+		if (home) {
+			expect(initial.backdrop).toContain('blur(');
+			await expect(loader).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.08)');
+			await expect(loader).toHaveCSS('background-color', 'rgba(32, 50, 78, 0.16)');
+			await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-name', 'sky-drift');
+			await expect(loader.locator('.page-loader-spinner')).toHaveCount(0);
+			await expect(loader.locator('.page-loader-avatar img')).toHaveCount(1);
+			await expect(loader.locator('.page-loader-name')).toHaveText('Qing Yao');
+			await expect(loader.locator('.page-loader-progress')).toHaveCount(1);
+			await expect(loader.locator('.page-loader-progress > span')).toHaveCSS('animation-name', 'loader-progress');
+		} else {
+			expect(initial.backdrop).toBe('none');
+			await expect(loader).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+			await expect(centered).toHaveCSS('border-radius', '50%');
+			await expect(centered).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+			await expect(centered).toHaveCSS('border-right-color', 'rgb(47, 104, 196)');
+			await expect(centered).toHaveCSS('animation-name', 'loader-spin');
+			await expect(loader.locator('img, .page-loader-progress')).toHaveCount(0);
+			await expect(page.locator('link[rel="preload"][href*="panorama"]')).toHaveCount(0);
+		}
+
+		await expect(loader).toBeHidden();
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+		await expect(surface).toHaveCSS('opacity', '1');
+		await expect(surface).toHaveCSS('transform', 'none');
+		expect(await page.evaluate(() => window.__loaderVisibleDuration)).toBeGreaterThanOrEqual(777);
+	});
+
+	test(`${path} keeps the loader static with reduced motion`, async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto(path, { waitUntil: 'domcontentloaded' });
+		const indicator = page.locator(home ? '.page-loader-progress > span' : '.page-loader-spinner');
+		await expect(indicator).toHaveCSS('animation-name', 'none');
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+		await expect(page.locator('.page-loader')).toBeHidden();
+	});
+}
+
+test('the homepage sky stays fixed through the loader handoff', async ({ page }) => {
+	await seenWelcome(page);
+	await page.addInitScript(() => {
+		const samples: Array<{ top: number; height: number; tileTop: number; tileHeight: number; viewportHeight: number; scrollWidth: number; viewportWidth: number; heroLeft: number; heroRight: number }> = [];
+		Object.assign(window, { skyLoaderSamples: samples });
+		const sample = () => {
+			const sky = document.querySelector('.home-clouds');
+			const tile = document.querySelector('.home-clouds-track span');
+			const hero = document.querySelector('.home-about');
+			if (sky && tile && hero) {
+				const skyRect = sky.getBoundingClientRect();
+				const tileRect = tile.getBoundingClientRect();
+				const heroRect = hero.getBoundingClientRect();
+				samples.push({ top: skyRect.top, height: skyRect.height, tileTop: tileRect.top, tileHeight: tileRect.height,
+					viewportHeight: innerHeight, scrollWidth: document.documentElement.scrollWidth, viewportWidth: document.documentElement.clientWidth,
+					heroLeft: heroRect.left, heroRight: heroRect.right });
+			}
+			if (!document.documentElement.classList.contains('is-revealed')) requestAnimationFrame(sample);
+		};
+		requestAnimationFrame(sample);
+	});
+	await page.goto('/#about');
+	await expect(page.locator('html')).toHaveClass(/is-revealed/);
+	const samples = await page.evaluate(() => (window as unknown as { skyLoaderSamples: Array<{ top: number; height: number; tileTop: number; tileHeight: number; viewportHeight: number; scrollWidth: number; viewportWidth: number; heroLeft: number; heroRight: number }> }).skyLoaderSamples);
+	expect(samples.length).toBeGreaterThan(5);
+	for (const sample of samples) {
+		expect(sample.top).toBe(0);
+		expect(sample.tileTop).toBe(0);
+		expect(sample.height).toBe(sample.viewportHeight);
+		expect(sample.tileHeight).toBe(sample.viewportHeight);
+		expect(sample.scrollWidth).toBeLessThanOrEqual(sample.viewportWidth);
+		expect(sample.heroLeft).toBeGreaterThanOrEqual(-.5);
+		expect(sample.heroRight).toBeLessThanOrEqual(sample.viewportWidth + .5);
+	}
+});
+
+for (const { path, width, height } of [
+	{ path: '/#about', width: 390, height: 844 },
+	{ path: '/#publications', width: 1440, height: 900 }
+]) {
+	test(`${path} reveals visible rows in screen order after the loader hides`, async ({ page }) => {
+		await seenWelcome(page);
+		await page.setViewportSize({ width, height });
+		await page.addInitScript(() => {
+			const animate = Element.prototype.animate;
+			const rows: { kind: string; y: number; delay: number; loaderHidden: boolean }[] = [];
+			Object.assign(window, { entranceRows: rows });
+			Element.prototype.animate = function (frames, options) {
+				if (Array.isArray(frames) && frames[0]?.translate === '0 6px') {
+					rows.push({
+						kind: this.matches('.actions-pill') ? 'bottom-nav' : this.classList[0],
+						y: Math.max(0, this.getBoundingClientRect().top),
+						delay: typeof options === 'object' ? options.delay ?? 0 : 0,
+						loaderHidden: (document.querySelector('.page-loader') as HTMLElement).hidden
+					});
+				}
+				return animate.call(this, frames, options);
+			};
+		});
+		await page.goto(path);
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+		const rows = await page.evaluate(() => (window as unknown as {
+			entranceRows: { kind: string; y: number; delay: number; loaderHidden: boolean }[]
+		}).entranceRows);
+		expect(rows.length).toBeGreaterThan(4);
+		expect(rows.every((row, index) => row.loaderHidden && row.y < height &&
+			(!index || row.y >= rows[index - 1].y && row.delay >= rows[index - 1].delay))).toBe(true);
+		expect(new Set(rows.map(row => row.delay)).size).toBeGreaterThan(3);
+		expect(rows.map(row => row.kind)).toContain(width < 960 ? 'bottom-nav' : 'pub');
+	});
+}

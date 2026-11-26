@@ -1,0 +1,94 @@
+/* Pair the foreground with the glass tone, independently of the chosen sky. */
+.home-ref .home-nav-links {
+  --nav-selection-fill: rgb(255 255 255 / .35);
+  --nav-hover-light: radial-gradient(ellipse closest-side, rgb(88 150 215 / .09), rgb(88 150 215 / .035) 52%, transparent);
+  --nav-highlight-ink: var(--accent-deep);
+  --nav-icon-ink: #24549e;
+  --nav-icon-detail: #bfdfff;
+  --ui-icon-inactive: #8591a3;
+}
+:where(html[data-theme=dark]) .home-ref .home-nav-links {
+  --nav-selection-fill: rgb(180 207 243 / .16);
+  --nav-hover-light: radial-gradient(ellipse closest-side, rgb(151 190 235 / .075), rgb(151 190 235 / .032) 52%, transparent);
+  --nav-icon-ink: #9bc7ff;
+  --nav-icon-detail: #44698e;
+  --ui-icon-inactive: #9caec5;
+}
+.home-ref .home-nav-indicator {
+  display: block; position: absolute; left: 0; top: -1px; height: 54px; width: 104px;
+  border-radius: 999px; pointer-events: none; z-index: 0;
+  background: var(--nav-selection-fill, transparent);
+  box-shadow: inset 0 1px 1px var(--glass-rim-light), inset 0 0 0 1px var(--glass-rim-faint),
+    inset 0 -2px 4px -2px var(--glass-rim-shade);
+  transition: transform 300ms cubic-bezier(.22, 1, .36, 1), width 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.home-ref .home-nav-indicator[data-instant=true] { transition: none; }
+.home-ref .home-nav-glass { display: none; }
+.home-ref .topbar .toplink {
+  position: relative; z-index: 1; color: var(--nav-link-ink, var(--ink));
+  background: transparent; transition: none;
+}
+.home-ref .topbar .toplink::before {
+  content: ''; position: absolute; inset: -3px -4px; z-index: -1;
+  pointer-events: none; border-radius: inherit; background: var(--nav-hover-light);
+  opacity: 0; transition: opacity 160ms ease;
+}
+.home-ref .topbar .toplink .ui-icon { transition: none; }
+.home-ref .topbar .toplink:is([aria-current], :focus-visible, :active) {
+  --nav-link-ink: var(--nav-highlight-ink);
+  --ui-icon-active: var(--nav-icon-ink);
+}
+.home-ref .topbar .toplink[aria-current] { --ui-icon-secondary: var(--nav-icon-detail); }
+.home-ref .topbar .toplink:not([aria-current]):is(:focus-visible, :active)::before { opacity: 1; }
+.home-ref .topbar .toplink:active .ui-icon { color: var(--nav-icon-ink); }
+.home-ref .topbar .toplink:focus-visible { outline: 2px solid var(--nav-highlight-ink); outline-offset: -4px; }
+@media (hover: hover) {
+  .home-ref .topbar .toplink:hover {
+    --nav-link-ink: var(--nav-highlight-ink);
+    --ui-icon-active: var(--nav-icon-ink);
+  }
+  .home-ref .topbar .toplink:hover:not([aria-current])::before { opacity: 1; }
+}
+@media (min-width: 961px) {
+  .home-ref .home-nav-links { position: relative; min-height: 52px; padding: 4px 6px; border-radius: 999px; background: transparent; gap: 0; margin: 0; }
+  .home-ref .toplink { min-height: 44px; padding-inline: 14px; }
+  .home-ref .home-nav-indicator { top: -13px; height: 78px; background: transparent; box-shadow: none; transition: none; z-index: 0; }
+  .home-ref .home-nav-glass {
+    display: block; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; clip-path: inset(0 round 999px); pointer-events: none;
+    background: var(--nav-selection-fill, transparent);
+    /* The surrounding capsule already filters the backdrop. Nesting another
+       filter here can paint a black intermediate surface during page reveal. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), inset 0 -1px 2px rgb(88 100 117 / .08);
+  }
+  .home-ref .toplink:focus-visible { z-index: 3; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref .home-nav-links {
+    --nav-selection-fill: var(--surface);
+    --nav-hover-light: var(--surface);
+    --nav-highlight-ink: var(--ink);
+    --nav-icon-ink: var(--ink);
+    --nav-icon-detail: var(--accent);
+  }
+  .home-ref .home-nav-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* Compact navigation uses a frosted shell and an inset selected capsule that
+   grows with its navigation cell, keeping fully rounded ends. */
+@media (max-width: 960px) {
+  .home-ref .topbar .home-utilities { --utility-size: 52px; --utility-button: 44px; }
+  /* Compact screens go frosted: header capsules and the bottom bar share
+     the same blur; the desktop capsules keep their clear optical lens. */
+  .home-ref .topbar .floating-capsule::before {
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
+  }
+  .home-ref .actions-pill {
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ref .home-nav-indicator,
+  .home-ref .topbar .toplink::before { transition: none; }
+}

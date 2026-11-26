@@ -1,0 +1,381 @@
+.home-ref .about-page {
+  --about-term-ink: #2859a7;
+  --about-ink: #173352;
+  --about-muted: #47617b;
+  --about-name: #164783;
+  --about-matte: #dfedfc;
+  --about-gutter: clamp(22px, 3vw, 36px);
+  --about-hero-fill: rgb(255 255 255 / .54);
+  --about-hero-center: rgb(255 255 255 / .16);
+  --about-hero-sheen: linear-gradient(150deg, rgb(255 255 255 / .23), rgb(255 255 255 / .04) 48%, rgb(255 255 255 / .11) 78%, transparent);
+  --about-hero-reflection: linear-gradient(to top, rgb(255 255 255 / .2), transparent 140px);
+  --about-hero-highlight: rgb(255 255 255 / .65);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--about-ink);
+}
+html[data-theme=dark] .home-ref .about-page {
+  --about-term-ink: #b1d0ff;
+  --about-ink: #edf5ff;
+  --about-hero-fill: rgb(24 40 61 / .78);
+  --about-hero-center: rgb(19 33 51 / .36);
+  --about-hero-sheen: linear-gradient(150deg, rgb(210 232 255 / .16), rgb(210 232 255 / .03) 48%, rgb(210 232 255 / .07) 78%, transparent);
+  --about-hero-reflection: linear-gradient(to top, rgb(157 194 236 / .1), transparent 140px);
+  --about-hero-highlight: rgb(219 236 255 / .32);
+  --about-muted: #c2d4e8;
+  --about-name: #cde3ff;
+  --about-matte: #314e6a;
+}
+.home-ref .about-panel {
+  min-width: 0;
+  padding: var(--about-gutter);
+  border-radius: var(--panel-radius);
+}
+.home-ref .about-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(16px, 2vw, 24px);
+  isolation: isolate;
+}
+.home-ref .about-profile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+}
+@media screen {
+  .home-ref .layout:has(.home-hero) {
+    --home-chrome-outset: max(0px, calc((100% - var(--home-layout-width)) / 2));
+    --home-reading-outset: max(0px, calc((100% - var(--home-reading-width) - var(--home-layout-start) - var(--home-layout-end)) / 2));
+    --home-reading-start: calc(var(--home-reading-outset) + var(--home-layout-start));
+    --home-reading-end: calc(var(--home-reading-outset) + var(--home-layout-end));
+    width: 100%;
+    padding-inline: 0;
+    grid-template-rows: auto auto;
+  }
+  .home-ref .layout:has(.home-hero) > :is(.topbar, .home-footer) {
+    margin-inline: calc(var(--home-chrome-outset) + var(--home-layout-start)) calc(var(--home-chrome-outset) + var(--home-layout-end));
+  }
+  @media screen and (min-width: 1440px) {
+    /* Wide screens align the floating chrome with the reading column. */
+    .home-ref .layout:has(.home-hero) > :is(.topbar, .home-footer) {
+      margin-inline: var(--home-reading-start) var(--home-reading-end);
+    }
+    /* Reading pages keep that chrome on the same column, so the capsules do
+       not jump sideways when a section opens. */
+    .home-ref .layout:has(.home-reading-card) > :is(.topbar, .home-footer) {
+      margin-inline: calc((100% - var(--home-reading-width)) / 2);
+    }
+  }
+  .home-ref .layout:has(.home-hero) > .topbar {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+  }
+  @media screen and (max-width: 960px) {
+    .home-ref .layout:has(.home-hero) > .topbar .brand { opacity: var(--hero-brand-visible, 0); }
+    .home-ref .layout:has(.home-hero) > .topbar:not([data-hero-brand]) .brand { visibility: hidden; }
+    .home-ref .layout:has(.home-hero) > .topbar .brand:focus-visible { opacity: 1; }
+  }
+  .home-ref .layout:has(.home-hero) > .home-stage {
+    grid-area: 1 / 1;
+    width: 100%;
+    padding-block-start: 0;
+  }
+  .home-ref .layout:has(.home-hero) > .home-footer { grid-area: 2 / 1; }
+  body.home-ref .home-overview .home-hero {
+    padding-block-start: calc(var(--home-header-gap) + var(--home-header-row) + clamp(12px, 2vw, 24px));
+    padding-inline: calc(var(--home-reading-start) + var(--about-gutter)) calc(var(--home-reading-end) + var(--about-gutter));
+    --glass-rim-opacity: .65;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .home-ref .home-hero::before {
+    inset-block-end: -96px;
+    background: linear-gradient(90deg, transparent 4%, var(--about-hero-highlight) 26%, transparent 80%) top / 100% 1px no-repeat,
+      var(--about-hero-sheen), radial-gradient(ellipse 75% 100% at 50% 65%, var(--about-hero-center), transparent),
+      var(--about-hero-reflection), var(--about-hero-fill);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / .55) calc(100% - 32px), rgb(0 0 0 / .16) calc(100% - 12px), transparent);
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--capsule-blur);
+  }
+  html:not([data-theme=dark]) .home-ref .home-hero {
+    --about-ink: #132f4b;
+    --about-muted: #173a61;
+    --about-name: #173a61;
+    --accent: #173a61;
+    --accent-deep: #173a61;
+    color: var(--about-ink);
+  }
+}
+/* Only the compact layout hands the hero identity over to the sticky brand;
+   desktop keeps one persistent header. */
+@media screen and (max-width: 960px) {
+  .home-ref .layout:has(.home-hero) > .topbar:not([data-hero-brand-full]) .identity-nav { box-shadow: none; }
+  .home-ref .layout:has(.home-hero) > .topbar:not([data-hero-brand-full]) .identity-nav::before,
+  .home-ref .layout:has(.home-hero) > .topbar:not([data-hero-brand-full]) .identity-nav::after {
+    opacity: var(--hero-brand-visible, 0);
+  }
+}
+@media (forced-colors: active) {
+  .home-ref .home-hero::before { background: Canvas; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .home-ref .home-hero::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref .home-hero::before { background: var(--home-reading-fill); }
+}
+.home-ref .about-intro {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+}
+.home-ref .about-portrait-slot { width: clamp(108px, 12vw, 136px); margin-bottom: 8px; }
+.home-ref .about-identity { display: grid; justify-items: center; min-width: 0; max-width: 100%; }
+.home-ref .about-name-slot { width: fit-content; }
+.home-ref .about-portrait {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.home-ref .about-portrait::before {
+  content: '';
+  position: absolute;
+  width: 90%;
+  aspect-ratio: 1;
+  left: 5%;
+  bottom: 0;
+  border-radius: 50%;
+  background: var(--about-matte);
+}
+.home-ref .about-portrait img {
+  position: absolute;
+  bottom: 0;
+  left: -5%;
+  display: block;
+  width: 110%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center bottom;
+  /* Keep the upper silhouette free while the lower edge follows the disc. */
+  -webkit-mask-image: linear-gradient(#000, #000), radial-gradient(ellipse 45% 50% at 50% 50%, #000 98%, transparent 100%);
+  mask-image: linear-gradient(#000, #000), radial-gradient(ellipse 45% 50% at 50% 50%, #000 98%, transparent 100%);
+  -webkit-mask-size: 100% 72%, 100% 100%;
+  mask-size: 100% 72%, 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.home-ref .hero-name {
+  width: fit-content;
+  margin: 0;
+  padding: 0;
+  color: var(--about-name);
+  font: var(--font-display) var(--text-6)/1.13 var(--sans);
+  letter-spacing: -.035em;
+}
+.home-ref .about-role {
+  margin: 4px 0 0;
+  color: var(--about-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* Compact screens centre the identity; the contact links wrap beneath the
+   role so they never push the biography far down the first screen. */
+.home-ref .about-links {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: 8px;
+  max-width: 100%;
+}
+/* Contact details are metadata beside the name: quieter than the biography. */
+.home-ref .about-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 44px;
+  color: var(--about-muted);
+  font-size: var(--text-1);
+  font-weight: var(--font-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.home-ref .about-links a:first-child {
+  color: var(--about-name);
+}
+.home-ref .about-links a:first-child span {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: .2em;
+}
+.home-ref .about-links img { flex: none; }
+html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: invert(1); }
+.home-ref .about-links a:is(:focus-visible, :active) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
+.home-ref .about-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.home-ref .about-biography {
+  display: grid;
+  gap: 10px;
+}
+/* Without a heading of its own, the biography follows the identity as one
+   reading column with a comfortable measure. */
+.home-ref .home-hero .about-biography {
+  width: min(100%, 62ch);
+  margin-top: 12px;
+}
+.home-ref .about-biography strong { font-weight: var(--font-heading); }
+.home-ref .about-bio-full { display: grid; gap: 15px; }
+/* The opening paragraph states who Qing is and what he works on, so it leads
+   the biography as a standfirst above the detail paragraphs. The words stay
+   exactly as written in profile.js. */
+.home-ref .about-bio-full > p:first-child {
+  margin-bottom: 4px;
+  font-size: var(--text-3);
+  font-weight: var(--font-ui);
+  line-height: 1.6;
+}
+
+/* Inline research glyphs share the term color in both themes. */
+/* A marked term keeps the term color from end to end, so one research direction
+   reads as a single unit; its head phrases take the weight and stay on one
+   line wherever they fit, and the first carries the icon. */
+.home-ref .about-biography .research-term { color: var(--about-term-ink); font-weight: var(--font-body); }
+/* A head stays on one line, so a method is never split across lines. The icon
+   and the first word stay together even where a head may wrap. */
+.home-ref .research-term-head { font-weight: var(--font-heading); white-space: nowrap; }
+.home-ref .about-bio-full > p:nth-child(2) .research-term-head { white-space: normal; }
+.home-ref .research-term .research-term-lead { white-space: nowrap; }
+@media screen and (max-width: 349px) {
+  /* The lead sentence's head is wider than this column: it may wrap by words. */
+  .home-ref .about-bio-full > p:first-child .research-term-head { white-space: normal; }
+}
+.home-ref .research-term-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-inline-end: .3em; fill: currentColor; vertical-align: -.16em; }
+.home-ref .about-biography p { margin: 0; font-size: var(--text-2); font-weight: var(--font-body); line-height: 1.7; text-wrap: pretty; }
+
+@media (min-width: 961px) {
+  .home-ref .layout:has(.home-hero) { padding-bottom: 0; grid-template-rows: auto; }
+  .home-ref .layout:has(.home-hero) > :is(.topbar, .home-footer) { grid-area: 1 / 1; }
+  .home-ref .layout:has(.home-hero) > .home-footer { align-self: end; position: relative; }
+  .home-ref .layout:has(.home-hero) > .home-stage { padding-bottom: 0; }
+  .home-ref .home-hero::before { inset-block-end: 0; }
+  /* The portrait hangs in a column of its own, and the name, role, contact
+     links and biography share one text edge: the eye travels straight down
+     from the name into the prose. */
+  body.home-ref .home-overview .home-hero {
+    /* Center the introduction within the first screen when it fits, while
+       allowing the document to grow naturally on shorter screens. */
+    --about-portrait-gap: clamp(28px, 3vw, 48px);
+    min-height: 100dvh;
+    padding-block: 104px 68px;
+    padding-inline: max(var(--home-layout-start), calc(var(--home-reading-start) - 40px)) max(var(--home-layout-end), calc(var(--home-reading-end) - 40px));
+    justify-items: stretch;
+    justify-content: center;
+    align-content: center;
+    grid-template-columns: clamp(230px, 25vw, 330px) minmax(0, 68ch);
+    grid-template-areas: 'portrait identity' 'portrait biography';
+    align-items: start;
+    column-gap: var(--about-portrait-gap);
+    row-gap: 0;
+  }
+  .home-ref .home-hero .about-intro { display: contents; }
+  .home-ref .about-portrait-slot { grid-area: portrait; align-self: center; width: 100%; margin-bottom: 0; }
+  .home-ref .about-identity { grid-area: identity; justify-items: start; max-width: none; text-align: left; }
+  /* The name is the one display-size line on the page. */
+  .home-ref .hero-name { font-size: var(--text-6); line-height: 1.1; }
+  .home-ref .about-role { margin-top: 6px; font-size: 16px; }
+  .home-ref .about-links {
+    justify-content: start;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0 22px;
+    margin-top: 2px;
+  }
+  .home-ref .home-hero .about-biography { grid-area: biography; justify-self: start; width: 100%; margin-top: 18px; }
+  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); line-height: 1.6; }
+}
+
+@media (max-width: 720px) {
+  .home-ref .about-page { --about-gutter: clamp(16px, 5vw, 26px); }
+  /* Compact the identity, not the reading text, so the first research
+     paragraph enters the initial viewport on ordinary phones. */
+  body.home-ref .home-overview .home-hero { gap: 8px; }
+  .home-ref .about-portrait-slot { width: clamp(112px, 30vw, 120px); margin-bottom: 4px; }
+  .home-ref .about-portrait { padding: 0; border-radius: 50%; }
+  .home-ref .about-role { font-size: 15px; }
+  .home-ref .about-links { gap: 0 16px; margin-top: 0; }
+  .home-ref .about-links a { min-height: 44px; }
+  .home-ref .home-hero .about-biography { margin-top: 4px; }
+  .home-ref .about-biography { gap: 12px; }
+  .home-ref .about-biography p { font-size: 15px; }
+  .home-ref .about-bio-full > p:first-child { font-size: 16px; font-weight: var(--font-ui); line-height: 1.6; }
+}
+@media (min-width: 721px) and (max-width: 960px) {
+  /* The tablet is a centered, single-column introduction with the same
+     bottom navigation as phones, rather than a compressed desktop hero. */
+  .home-ref .about-portrait-slot { width: 132px; }
+  .home-ref .about-portrait { border-radius: 50%; }
+  .home-ref .hero-name { font-size: 44px; }
+  .home-ref .home-hero .about-biography { width: min(100%, 62ch); }
+  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); }
+}
+@media screen and (max-width: 720px) {
+  body.home-ref .home-overview .home-hero {
+    padding-inline: calc(var(--home-reading-start) + 6px) calc(var(--home-reading-end) + 6px);
+  }
+}
+/* Short landscape screens (phones on their side, up to the tablet column)
+   use two columns for identity and biography. Both start in the first screen. */
+@media screen and (max-width: 960px) and (max-height: 420px) and (orientation: landscape) {
+  body.home-ref .home-overview .home-hero {
+    padding-block-start: calc(var(--home-header-gap) + var(--home-header-row) + 12px);
+    padding-block-end: 28px;
+    grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr);
+    align-items: start;
+    column-gap: 24px;
+  }
+  .home-ref .home-hero .about-intro { align-self: start; }
+  .home-ref .about-portrait-slot { width: 76px; margin-bottom: 2px; }
+  .home-ref .about-portrait { border-radius: 50%; }
+  .home-ref .hero-name { font-size: 30px; }
+  .home-ref .about-role { font-size: 15px; }
+  .home-ref .about-links { gap: 0 10px; }
+  .home-ref .about-links a { min-height: 44px; font-size: 12px; }
+  .home-ref .home-hero .about-biography { margin-top: 0; }
+  .home-ref .about-bio-full > p:first-child { font-size: 18px; }
+  .home-ref .about-bio-full > p { font-size: 15px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-ref .about-links a:hover { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-ref .about-portrait img { transition: transform 220ms cubic-bezier(.2, .7, .25, 1); }
+    .home-ref .about-portrait img { transform-origin: center bottom; }
+    .home-ref .about-portrait:hover img { transform: scale(1.025); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-ref .about-links a { transition: color 160ms ease, transform 140ms ease; }
+  .home-ref .about-links a:active { transform: translateY(1px); }
+}
+@media (forced-colors: active) {
+  .home-ref .about-page { --about-ink: CanvasText; --about-muted: CanvasText; --about-name: CanvasText; }
+  .home-ref .about-profile::before { display: none; }
+  .home-ref .about-links a:any-link { color: LinkText; }
+  .home-ref .about-links a:focus-visible { outline-color: Highlight; }
+}

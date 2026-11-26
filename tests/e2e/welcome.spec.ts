@@ -7,7 +7,7 @@ const citationCount = publications.length;
 test.describe('Homepage welcome dialog & citations', () => {
 	test('direct reading links bypass the welcome dialog', async ({ page }) => {
 		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && document.querySelector('.meet-card-head h2')?.textContent === 'Publications' && !document.documentElement.classList.contains('is-loading')",
+		await waitForExpr(page, "location.hash === '#publications' && document.querySelector('.home-reading-card-head h2')?.textContent === 'Publications' && !document.documentElement.classList.contains('is-loading')",
 			'The #publications alias did not land on the Publications card.');
 		await check(page, "!document.querySelector('.yo-welcome').open && localStorage.getItem('yo-welcome.v1') === null", 'A direct reading link is blocked by the welcome dialog.');
 	});
@@ -20,9 +20,9 @@ test.describe('Homepage welcome dialog & citations', () => {
 		await waitForExpr(page, "document.querySelector('.yo-welcome')?.open && !!document.querySelector('.yo-welcome .yo-cloud') && !document.documentElement.classList.contains('is-loading')",
 			'The welcome dialog never opened.');
 		await check(page, "!document.hidden && document.querySelector('.yo-welcome').getAnimations().length === 1", 'The visible welcome dialog did not create its entrance animation.');
-		await check(page, "document.activeElement.matches('.yo-welcome-explore') && document.body.style.overflow === 'hidden' && getComputedStyle(document.querySelector('.meet-yo')).visibility === 'hidden' && document.querySelector('.yo-welcome .yo-cloud').dataset.form === 'fluffy'",
+		await check(page, "document.activeElement.matches('.yo-welcome-explore') && document.body.style.overflow === 'hidden' && getComputedStyle(document.querySelector('.yo-companion')).visibility === 'hidden' && document.querySelector('.yo-welcome .yo-cloud').dataset.form === 'fluffy'",
 			'Welcome focus, scroll lock or mascot identity is incorrect.');
-		await check(page, `document.querySelector('#yo-welcome-title').textContent === 'Hi, I’m Yo.' && document.querySelector('#yo-welcome-description').textContent.includes("Qing's Bot") && document.querySelector('.meet-avatar .yo-cloud').getAttribute('aria-label').startsWith('Yo,') && !document.querySelector('.yo-welcome-replay') && document.querySelector('.home-footer-note').textContent === 'Yo has the final say.' && document.querySelector('.home-footer [data-icon=yo]').getAttribute('aria-hidden') === 'true' && document.querySelector('.home-footer [data-icon=yo]').dataset.state === 'inactive' && !document.querySelector('.home-footer a, .home-footer button')`,
+		await check(page, `document.querySelector('#yo-welcome-title').textContent === 'Hi, I’m Yo.' && document.querySelector('#yo-welcome-description').textContent.includes("Qing's Bot") && document.querySelector('.yo-companion-avatar .yo-cloud').getAttribute('aria-label').startsWith('Yo,') && !document.querySelector('.yo-welcome-replay') && document.querySelector('.home-footer').textContent.trim() === '© ' + new Date().getFullYear() + ' Qing Yao' && !document.querySelector('.home-footer a, .home-footer button')`,
 			'The mascot name, introduction or footer attribution is outdated.');
 		await page.keyboard.press('Tab');
 		await check(page, "document.querySelector('.yo-welcome').contains(document.activeElement)", 'Welcome keyboard focus escaped the modal.');
@@ -52,8 +52,8 @@ test.describe('Homepage welcome dialog & citations', () => {
 	test('a fresh mobile visit keeps Yo and the introduction offscreen', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/');
-		await waitForExpr(page, "!!document.querySelector('.meet-greet') && !document.documentElement.classList.contains('is-loading')", 'Homepage never finished loading.');
-		await check(page, "!document.querySelector('.yo-welcome').open && localStorage.getItem('yo-welcome.v1') === null && getComputedStyle(document.querySelector('.meet-yo')).display === 'none' && document.querySelector('.meet-yo').inert && document.body.style.overflow === ''",
+		await waitForExpr(page, "!!document.querySelector('.home-overview') && !document.documentElement.classList.contains('is-loading')", 'Homepage never finished loading.');
+		await check(page, "!document.querySelector('.yo-welcome').open && localStorage.getItem('yo-welcome.v1') === null && getComputedStyle(document.querySelector('.yo-companion')).display === 'none' && document.querySelector('.yo-companion').inert && document.body.style.overflow === ''",
 			'A first mobile visit shows Yo, blocks scrolling or consumes the desktop introduction.');
 	});
 
@@ -82,21 +82,21 @@ test.describe('Homepage welcome dialog & citations', () => {
 		await page.mouse.click(2, 2);
 		await waitForExpr(page, "!document.querySelector('.yo-welcome').open && document.activeElement.matches('.hero-name')", 'An outside click did not dismiss the welcome dialog.');
 		await page.reload();
-		await waitForExpr(page, "!!document.querySelector('.meet-greet') && !document.documentElement.classList.contains('is-loading')", 'Homepage never finished reloading.');
+		await waitForExpr(page, "!!document.querySelector('.home-overview') && !document.documentElement.classList.contains('is-loading')", 'Homepage never finished reloading.');
 		await check(page, "!document.querySelector('.yo-welcome').open", 'The dismissed welcome dialog reappeared after reload.');
-		await check(page, "document.querySelector('.meet-yo').dataset.peeking === 'true' && document.querySelector('.meet-yo-hi').textContent === 'Hi' && document.querySelector('.meet-avatar .yo-cloud').dataset.peek === 'true' && getComputedStyle(document.querySelector('.meet-bubble')).visibility === 'hidden' && getComputedStyle(document.querySelector('.meet-yo')).right === '0px'",
+		await check(page, "document.querySelector('.yo-companion').dataset.peeking === 'true' && document.querySelector('.yo-companion-hi').textContent === 'Hi' && document.querySelector('.yo-companion-avatar .yo-cloud').dataset.peek === 'true' && getComputedStyle(document.querySelector('.yo-companion-bubble')).visibility === 'hidden' && getComputedStyle(document.querySelector('.yo-companion')).right === '0px'",
 			'Homepage Yo should greet quietly from the edge until invited.');
-		await page.evaluate("document.querySelector('.meet-avatar .yo-cloud').focus(); true");
+		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').focus(); true");
 		await page.keyboard.press('Enter');
-		await waitForExpr(page, "document.querySelector('.meet-yo').dataset.peeking === 'false' && !document.querySelector('.meet-yo-hi')", 'Activating Yo did not bring him fully into view.');
-		await page.evaluate("document.querySelector('.meet-yo .yo-dialogue-close').click(); true");
-		await waitForExpr(page, "document.querySelector('.meet-yo').dataset.peeking === 'true' && document.activeElement === document.querySelector('.meet-avatar .yo-cloud')", 'Closing his dialogue did not return Yo to the edge.');
-		await page.evaluate("document.querySelector('.meet-avatar .yo-cloud').click(); true");
+		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'false' && !document.querySelector('.yo-companion-hi')", 'Activating Yo did not bring him fully into view.');
+		await page.evaluate("document.querySelector('.yo-companion .yo-dialogue-close').click(); true");
+		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'true' && document.activeElement === document.querySelector('.yo-companion-avatar .yo-cloud')", 'Closing his dialogue did not return Yo to the edge.');
+		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').click(); true");
 		await page.evaluate("document.querySelector('.toplink[href=\"#publications\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.meet-card')", 'The publications section never opened.');
-		const readingPose = await page.evaluate("document.querySelector('.meet-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.meet-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')");
+		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card')", 'The publications section never opened.');
+		const readingPose = await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.yo-companion-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')");
 		await page.waitForTimeout(250);
-		expect(readingPose).toBe(await page.evaluate("document.querySelector('.meet-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.meet-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')"));
+		expect(readingPose).toBe(await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.yo-companion-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')"));
 		expect(requests.some(url => url.includes('/fonts/MiSans-Latin-VF.woff2')), 'The bundled MiSans Latin font never loaded.').toBe(true);
 		expect(requests.some(url => /fonts\.(googleapis|gstatic)\.com/.test(url)), 'A render-blocking remote font dependency remains.').toBe(false);
 	});
@@ -106,7 +106,9 @@ test.describe('Homepage welcome dialog & citations', () => {
 		await seenWelcome(page);
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.meet-card')", 'The publications card never opened.');
+		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card')", 'The publications card never opened.');
+		// Content behind the loader cannot take focus; cite from the revealed page.
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 		for (let index = 0; index < publications.length; index++) {
 			await page.evaluate(`document.querySelectorAll('.link-pill-copy')[${index}].click(); true`);
 			await waitForExpr(page, "document.querySelector('.citation-dialog')?.open", `Citation dialog did not open for paper ${index}.`);

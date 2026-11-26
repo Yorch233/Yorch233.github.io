@@ -1,71 +1,27 @@
-import { test, expect, seenWelcome } from './helpers';
+import { expect, seenWelcome, test } from './helpers';
 
-test('CV dialog identifies the document, disables its missing download and restores focus', async ({ page }, testInfo) => {
+test('CV entry points are absent while appearance controls remain usable', async ({ page }) => {
   await seenWelcome(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#publications');
-  await expect(page.locator('.pub').first()).toBeVisible();
-  await expect(page.locator('html')).not.toHaveClass(/is-loading/);
-  for (const [width, height] of [[1280, 800], [390, 844], [320, 568], [667, 375], [640, 400]]) {
-    await page.setViewportSize({ width, height });
-    const before = await page.evaluate(() => ({ hash: location.hash, y: scrollY }));
-    const cv = page.getByRole('button', { name: 'CV', exact: true });
-    await cv.click();
-    const dialog = page.getByRole('dialog', { name: 'My CV', exact: true });
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Qing Yao’s curriculum vitae.');
-    await expect(dialog).toContainText('Temporarily missing.');
-    await expect(dialog.getByRole('button', { name: 'Download CV' })).toBeDisabled();
-    await expect(dialog.locator('.cv-dialog-download [data-icon="download"]')).toHaveCount(1);
-    const close = dialog.getByRole('button', { name: 'Close', exact: true });
-    await expect(close).toBeFocused();
-    await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.querySelector('.cv-dialog')!.contains(document.activeElement))).toBe(true);
-    await page.keyboard.press('Shift+Tab');
-    expect(await page.evaluate(() => document.querySelector('.cv-dialog')!.contains(document.activeElement))).toBe(true);
-    expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
-    const bounds = await dialog.boundingBox();
-    expect(bounds!.x).toBeGreaterThanOrEqual(0);
-    expect(bounds!.y).toBeGreaterThanOrEqual(0);
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height);
-    expect(await close.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
-    expect(await close.evaluate(el => getComputedStyle(el).borderColor)).toBe('rgb(232, 232, 232)');
-    expect(await close.evaluate(el => el.getBoundingClientRect().width)).toBe(await dialog.locator('.cv-dialog-download').evaluate(el => el.getBoundingClientRect().width));
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 320, height: 667 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/#about');
+    await expect(page.locator('html')).toHaveClass(/is-revealed/);
+    for (const section of ['about', 'news', 'publications', 'awards', 'contact']) {
+      if (section !== 'about') await page.locator(`.toplink[href="#${section}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`#${section}$`));
+      await expect(page.locator('[data-cv-open], .cv-btn, #cv-dialog')).toHaveCount(0);
+      await expect(page.getByRole('button', { name: /^(CV|Curriculum Vitae)$/i })).toHaveCount(0);
+      await expect(page.getByRole('link', { name: /^(CV|Curriculum Vitae)$/i })).toHaveCount(0);
+    }
+    const theme = page.locator('.theme-toggle');
+    const pressed = await theme.getAttribute('aria-pressed');
+    await theme.click();
+    await expect(theme).toHaveAttribute('aria-pressed', pressed === 'true' ? 'false' : 'true');
+    const sky = page.getByRole('button', { name: 'Sky background' });
+    await sky.click();
+    await expect(sky).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(sky).toHaveAttribute('aria-expanded', 'false');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (width === 390) await page.screenshot({ path: testInfo.outputPath('cv-390.png') });
-    await close.click();
-    await expect(dialog).not.toBeVisible();
-    await expect(cv).toBeFocused();
-    expect(await page.evaluate(() => ({ hash: location.hash, y: scrollY }))).toEqual(before);
-    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe('hidden');
   }
-  await page.locator('.cv-btn').click();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.cv-dialog')).not.toBeVisible();
-  await expect(page.locator('.cv-btn')).toBeFocused();
-  await page.locator('.cv-btn').click();
-  await page.mouse.click(2, 2);
-  await expect(page.locator('.cv-dialog')).not.toBeVisible();
-});
-
-test('CV reverses the welcome-style animation without consuming the introduction', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await expect(page.locator('html')).not.toHaveClass(/is-loading/);
-  await page.locator('.cv-btn').click();
-  await expect(page.locator('.cv-dialog')).toBeVisible();
-  expect(await page.locator('.cv-dialog').evaluate(el => el.getAnimations().some(a => a.effect!.getTiming().duration === 520))).toBe(true);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.cv-dialog')).not.toBeVisible();
-  await expect(page.locator('.cv-btn')).toBeFocused();
-  expect(await page.evaluate(() => localStorage.getItem('yo-welcome.v1'))).toBeNull();
-  expect(await page.evaluate(() => location.hash)).toBe('');
-  await page.locator('.theme-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.locator('.cv-btn').click();
-  await expect(page.locator('.cv-dialog')).toBeVisible();
-  expect(await page.locator('.cv-dialog').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(27, 41, 61)');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.cv-dialog')).not.toBeVisible();
 });

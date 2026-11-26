@@ -1,0 +1,31 @@
+/* Theme colors remain scoped to the personal homepage. */
+html[data-theme=dark] body.home-ref {
+  color-scheme: dark; --bg: #111b2b; --surface: #1b293d; --card-head: #203047;
+  --ink: #edf3ff; --muted: #b1bfd4; --line: #35465f; --line-soft: #2b3d56;
+  --accent: #91baff; --accent-deep: #b1d0ff; --accent-soft: #263c5b;
+  --accent-line: #4e6f9e; --accent-bright-soft: #2a405e;
+  --control-rim: #0b1422; --home-shadow: 0 16px 32px -24px #0008;
+}
+.home-ref .floating-capsule { background: var(--surface); }
+.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail) { color: white; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-rim); }
+.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail):hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.theme-toggle { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+.theme-toggle:hover { background: var(--accent-soft); }
+.theme-toggle svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-sun, html[data-theme=dark] .theme-moon { display: none; }
+html[data-theme=dark] .theme-sun { display: block; }
+html[data-theme-transition]::view-transition-old(root), html[data-theme-transition]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-theme-transition]::view-transition-new(root) { z-index: 2; }
+html[data-theme-transition]::view-transition-old(root) { z-index: 1; }
+html[data-theme-transition]::view-transition-group(root) { animation: none; }
+@media (max-width: 360px) { .home-ref .topbar { gap: 4px; } .home-ref .brand { gap: 4px; padding-right: 8px; } .home-ref .brand span { font-size: 16px; } .home-ref .actions-pill { gap: 0; padding: 3px; } }
+
+/* The header and footer can extend beyond the shared reading measure. */
+.home-ref main { padding-block: 44px 32px; }
+/* The quiet copyright follows the sky instead of disappearing into it. */
+.home-ref .site-footer.home-footer { background: transparent; color: #000; opacity: 1; }
+html[data-theme=dark] .home-ref .site-footer.home-footer { color: #d7e5f5; }
+.home-ref .home-stage { width: min(100%, var(--home-reading-width)); margin-inline: auto; }
+@media (max-width: 720px) {
+  .home-ref main { padding-block: 28px 24px; }
+}

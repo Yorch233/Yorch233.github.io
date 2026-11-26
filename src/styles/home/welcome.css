@@ -1,6 +1,6 @@
 /* A first-visit hello, using the same living Fluffy as the floating companion. */
 html:has(body.home-ref) { scrollbar-gutter: stable; }
-.home-ref .meet[data-welcoming=true] .meet-yo { visibility: hidden; }
+.home-ref .yo-companion[data-welcoming=true] { visibility: hidden; }
 .home-ref .yo-welcome {
   width: min(460px, calc(100vw - 32px)); max-width: none;
   max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
