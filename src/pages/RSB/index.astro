@@ -325,7 +325,7 @@ const figures = [
 						if (index === activeIndex) dot.setAttribute('aria-current', 'true');
 						else dot.removeAttribute('aria-current');
 					});
-					if (focusedSlide && focusedSlide !== slides[activeIndex]) slides[activeIndex].querySelector('[data-figure-open]')?.focus();
+						if (focusedSlide && focusedSlide !== slides[activeIndex]) slides[activeIndex].querySelector('[data-figure-open]')?.focus({ preventScroll: true });
 					count.textContent = `${activeIndex + 1} / ${slides.length}`;
 				};
 

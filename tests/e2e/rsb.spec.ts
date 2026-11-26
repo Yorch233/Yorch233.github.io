@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 declare global {
 	interface Window {
 		__resizeObserversCreated?: () => number;
+		__waveformDraws?: () => number;
 	}
 }
 
@@ -28,7 +29,7 @@ test.describe('RSB demo', () => {
 		await expect(chip).toHaveAttribute('aria-describedby', /method-description-/);
 		const description = await chip.evaluate(node => document.getElementById(node.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
 		expect(description.length).toBeGreaterThan(10);
-		await expect(card.locator('.method-tip-global')).toHaveText(description);
+		await expect(page.locator('.method-tip-global')).toHaveText(description);
 
 		const volume = card.locator('.volume-button');
 		const slider = card.locator('.volume-slider');
@@ -38,8 +39,10 @@ test.describe('RSB demo', () => {
 		await expect(volume).toHaveAttribute('aria-label', /100 percent/);
 		await expect(page.locator(`#${await volume.getAttribute('aria-controls')}`)).toBeVisible();
 		expect(await slider.getAttribute('aria-orientation')).toBe('vertical');
+		await page.waitForTimeout(200); // Let the focus-open effect finish before activating the button.
+		await page.keyboard.press('Enter');
+		await expect(slider).toBeFocused();
 		const before = Number(await slider.inputValue());
-		await slider.focus();
 		await page.keyboard.press('ArrowUp');
 		await expect.poll(async () => Number(await slider.inputValue())).toBe(before + 1);
 		await page.keyboard.press('ArrowDown');
@@ -56,23 +59,38 @@ test.describe('RSB demo', () => {
 		await page.addInitScript(() => {
 			const NativeObserver = window.ResizeObserver;
 			let created = 0;
+			let draws = 0;
+			const clearRect = CanvasRenderingContext2D.prototype.clearRect;
+			CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+				if (this.canvas.classList.contains('wave-canvas')) draws += 1;
+				return clearRect.apply(this, args);
+			};
 			window.ResizeObserver = class extends NativeObserver {
 				constructor(callback: ResizeObserverCallback) { super(callback); created += 1; }
 			};
 			window.__resizeObserversCreated = () => created;
+			window.__waveformDraws = () => draws;
 		});
 		const card = await openRsbAudio(page);
 		await card.locator('.method-chip', { hasText: 'NCSN++M' }).click();
 		await expect.poll(() => card.locator('audio').evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(false);
 		await expect(card.locator('.wave-loading')).toHaveCount(0);
 		const before = await page.evaluate(() => window.__resizeObserversCreated!());
+		const drawsBefore = await page.evaluate(() => window.__waveformDraws!());
 		await page.waitForTimeout(700);
 		// A frame-level observer used to add about sixty per second here.
 		expect(await page.evaluate(() => window.__resizeObserversCreated!()) - before).toBeLessThan(5);
+		expect(await page.evaluate(() => window.__waveformDraws!()) - drawsBefore).toBeLessThan(35);
+		await card.getByRole('button', { name: 'Pause', exact: true }).click();
+		const alignment = await card.evaluate(node => {
+			const audio = node.querySelector('audio')!;
+			const progress = node.querySelector<HTMLInputElement>('.progress-bar')!;
+			return Math.abs(audio.currentTime - Number(progress.value));
+		});
+		expect(alignment).toBeLessThan(.05);
 	});
 
 	test('only the active figure slide is focusable and focus follows slide changes', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/RSB/');
 		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
 		const carousel = page.locator('[data-figure-carousel]');
@@ -86,8 +104,50 @@ test.describe('RSB demo', () => {
 		await expect(page.locator('[data-figure-count]')).toHaveText('2 / 3');
 		await expect(slides.nth(1).locator('[data-figure-open]')).toBeFocused();
 		await expect.poll(inertStates).toEqual([true, false, true]);
+		await expect.poll(() => carousel.evaluate(node => {
+			const viewport = node.querySelector('.rsb-figure-viewport')!;
+			const selected = node.querySelector('[data-figure-slide][aria-hidden=false]')!;
+			return Math.abs(viewport.getBoundingClientRect().left - selected.getBoundingClientRect().left) + viewport.scrollLeft;
+		})).toBeLessThan(2);
 		await page.keyboard.press('Tab');
 		await expect(page.locator('[data-figure-previous]')).toBeFocused();
+	});
+
+	test('keyboard method descriptions remain visible near the viewport edge', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto('/RSB/');
+		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'RSB never finished loading.');
+		await page.locator('.rsb-audio-section').scrollIntoViewIfNeeded();
+		const card = page.locator('.wave-compare').first();
+		await expect.poll(() => card.locator('.wave-canvas').evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(300);
+		await card.locator('.method-chip').first().focus();
+		await page.evaluate(() => {
+			const chip = document.querySelector('.wave-compare .method-chip')!;
+			window.scrollTo({ top: window.scrollY + chip.getBoundingClientRect().bottom - (window.innerHeight - 5), behavior: 'instant' });
+		});
+		await page.keyboard.press('Tab');
+		const tip = page.locator('.method-tip-global');
+		await expect(tip).toBeVisible();
+		const bounds = await tip.boundingBox();
+		expect(bounds).not.toBeNull();
+		expect(bounds!.y).toBeGreaterThanOrEqual(0);
+		expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(800);
+	});
+
+	test('Show All loads other sample waveforms as they approach the viewport', async ({ page }) => {
+		const requests = trackRequests(page);
+		await openRsbAudio(page);
+		const group = page.locator('.audio-group').first();
+		await group.getByRole('button', { name: 'Show All' }).click();
+		const cards = group.locator('.wave-compare');
+		await expect(cards).toHaveCount(5);
+		const last = cards.last();
+		const sample = (await last.locator('.wave-desc-value').first().textContent())!.replace(/\.wav$/, '.opus');
+		await page.waitForTimeout(400);
+		expect(requests.some(url => url.includes('/Measurement/') && url.endsWith(sample))).toBe(false);
+		await last.scrollIntoViewIfNeeded();
+		await waitForRequest(requests, url => url.includes('/Measurement/') && url.endsWith(sample), 'The newly visible sample did not load.');
+		await expect.poll(() => last.locator('.wave-canvas').evaluate(canvas => (canvas as HTMLCanvasElement).width)).toBeGreaterThan(300);
 	});
 
 	test('loader splash, lazy audio & playback', async ({ page }) => {

@@ -7,7 +7,8 @@ import { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleM
 import { COLLAPSE_DURATION, COLLAPSE_EASING } from '../../lib/collapse-motion.js';
 import { popChip } from '../../lib/chip-pop.js';
 
-function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budgetKey, onBudgetChange }) {
+function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budgetKey, onBudgetChange, deferLoad = false }) {
+	const [loadReady, setLoadReady] = useState(!deferLoad);
 	const [selectedMethod, setSelectedMethod] = useState('Measurement');
 	const [resources, setResources] = useState({});
 	const [statuses, setStatuses] = useState({});
@@ -15,6 +16,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const [waveforms, setWaveforms] = useState({});
 	const [waveformStatus, setWaveformStatus] = useState('idle');
 	const [waveformError, setWaveformError] = useState('');
+	const [playbackError, setPlaybackError] = useState('');
 	const [isPlaying, setIsPlaying] = useState(false);
 	const [playingMethod, setPlayingMethod] = useState('');
 	const [currentTime, setCurrentTime] = useState(0);
@@ -27,6 +29,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const [tooltip, setTooltip] = useState(null);
 	const [fading, setFading] = useState(false);
 	const viewRef = useRef(null);
+	const cardRef = useRef(null);
 	const prevViewRef = useRef(viewMode);
 	const viewTimersRef = useRef([]);
 	const identityRef = useRef({ basePath, sampleName });
@@ -36,12 +39,15 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const [volume, setVolume] = useGlobalVolume();
 	const audioRef = useRef(null);
 	const canvasRef = useRef(null);
+	const waveformGeometryRef = useRef(null);
 	const gainRef = useRef(null);
 	const mediaSourceRef = useRef(null);
 	const animationRef = useRef(0);
 	const pendingPlayRef = useRef(false);
 	const playbackIntentRef = useRef(0);
 	const tooltipTimerRef = useRef(0);
+	const tooltipAnchorRef = useRef(null);
+	const tooltipRef = useRef(null);
 	const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 	const methodDescriptionId = useCallback((method) => `method-description-${instanceId}-${method}`, [instanceId]);
 	const volumePanelId = `wave-volume-${instanceId}`;
@@ -57,6 +63,17 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		identityRef.current = { basePath, sampleName };
 	}
 	selectedMethodRef.current = selectedMethod;
+
+	useEffect(() => {
+		if (loadReady) return undefined;
+		const card = cardRef.current;
+		if (!card || typeof IntersectionObserver === 'undefined') { setLoadReady(true); return undefined; }
+		const observer = new IntersectionObserver(entries => {
+			if (entries.some(entry => entry.isIntersecting)) { setLoadReady(true); observer.disconnect(); }
+		}, { rootMargin: '250px 0px' });
+		observer.observe(card);
+		return () => observer.disconnect();
+	}, [loadReady]);
 
 	// Requests capture the branch identity at start. Effects that change
 	// budget or sample advance the generation, so late responses can be
@@ -160,9 +177,13 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		setCurrentTime(0);
 		setDuration(0);
 		setHasEnded(false);
+		setPlaybackError('');
 		setPinnedLegend(null);
-		new Set(['Measurement', 'Ground_Truth']).forEach((method) => ensureMethodRef.current(method).catch(() => {}));
 	}, [sampleName]);
+
+	useEffect(() => {
+		if (loadReady) new Set(['Measurement', 'Ground_Truth']).forEach((method) => ensureMethodRef.current(method).catch(() => {}));
+	}, [sampleName, loadReady]);
 
 	// A new budget keeps the selection and view: fade the canvas, then load
 	// the reference pair and the selected method from the new path.
@@ -182,18 +203,21 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		setCurrentTime(0);
 		setDuration(0);
 		setHasEnded(false);
+		setPlaybackError('');
 		setPinnedLegend(null);
 		fadeStartRef.current = performance.now();
 		setFading(viewMode !== 'spectrum');
-		new Set(['Measurement', 'Ground_Truth']).forEach((method) => ensureMethod(method).catch(() => {}));
-		if (!['Measurement', 'Ground_Truth'].includes(selectedMethod)) ensureMethod(selectedMethod).catch(() => {});
-	}, [basePath, selectedMethod, ensureMethod, viewMode]);
+		if (loadReady) {
+			new Set(['Measurement', 'Ground_Truth']).forEach((method) => ensureMethod(method).catch(() => {}));
+			if (!['Measurement', 'Ground_Truth'].includes(selectedMethod)) ensureMethod(selectedMethod).catch(() => {});
+		}
+	}, [basePath, selectedMethod, ensureMethod, viewMode, loadReady]);
 
 	// After the caches are cleared (and on the faded state itself), reload the
 	// plot data; this also drives the fade end even in the spectrogram view.
 	useEffect(() => {
-		if (fading) ensureWaveforms();
-	}, [fading, ensureWaveforms]);
+		if (fading && loadReady) ensureWaveforms();
+	}, [fading, ensureWaveforms, loadReady]);
 
 	// Lift the fade once the swapped-in data is ready (or failed), holding the
 	// faded state for at least 300ms so fast loads still read as a cross-fade.
@@ -206,8 +230,8 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 
 	useEffect(() => {
 		if (viewMode === 'spectrum') setFading(false);
-		if (viewMode === 'waveform') ensureWaveforms();
-	}, [ensureWaveforms, viewMode]);
+		if (viewMode === 'waveform' && loadReady) ensureWaveforms();
+	}, [ensureWaveforms, viewMode, loadReady]);
 
 	const ensureAudioGraph = useCallback(async () => {
 		const audio = audioRef.current;
@@ -253,8 +277,10 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 					await ensureAudioGraph();
 					if (!isCurrentAudio(request.identity, request.generation) || selectedMethodRef.current !== request.method || playbackIntentRef.current !== intent || audio !== audioRef.current) return;
 					await audio.play();
-				} catch {
-					// Playback can still be blocked by a restrictive browser policy.
+				} catch (error) {
+					if (error?.name !== 'AbortError' && isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === request.method && playbackIntentRef.current === intent) {
+						setPlaybackError('Audio could not play. Please try again.');
+					}
 				}
 			}, 0);
 		}
@@ -267,30 +293,49 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 
 	const startAnimation = () => {
 		stopAnimation();
-		const update = () => {
+		let lastFrame = -Infinity;
+		const update = (timestamp) => {
 			if (!audioRef.current || audioRef.current.paused) return;
-			setCurrentTime(audioRef.current.currentTime);
+			// Thirty updates per second keep the playhead smooth without rebuilding
+			// the full card and canvas at the display's refresh rate.
+			if (timestamp - lastFrame >= 1000 / 30 - 1) {
+				lastFrame = timestamp;
+				setCurrentTime(audioRef.current.currentTime);
+			}
 			animationRef.current = window.requestAnimationFrame(update);
 		};
 		animationRef.current = window.requestAnimationFrame(update);
 	};
 
 	useEffect(() => {
-        const audio = audioRef.current;
-        return () => { mountedRef.current = false; pendingPlayRef.current = false; playbackIntentRef.current += 1; audio?.pause(); mediaSourceRef.current?.disconnect(); gainRef.current?.disconnect(); stopAnimation(); };
-    }, []);
+		const audio = audioRef.current;
+		return () => {
+			mountedRef.current = false;
+			pendingPlayRef.current = false;
+			playbackIntentRef.current += 1;
+			window.clearTimeout(tooltipTimerRef.current);
+			audio?.pause();
+			mediaSourceRef.current?.disconnect();
+			gainRef.current?.disconnect();
+			stopAnimation();
+		};
+	}, []);
 
 	const togglePlayback = async () => {
 		const audio = audioRef.current;
 		if (!audio) return;
 		const request = { identity: identityRef.current, generation: generationRef.current, method: selectedMethodRef.current };
 		const intent = ++playbackIntentRef.current;
+		setPlaybackError('');
 		if (!resources[selectedMethod]) {
 			pendingPlayRef.current = true;
 			try {
 				await ensureMethod(selectedMethod);
 			} catch {
-				if (isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === request.method) pendingPlayRef.current = false;
+				if (isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === request.method && playbackIntentRef.current === intent) {
+					pendingPlayRef.current = false;
+					setPlaybackError('Audio could not load. Please try again.');
+				}
 				return;
 			}
 			if (!isCurrentAudio(request.identity, request.generation) || selectedMethodRef.current !== request.method) return;
@@ -310,10 +355,11 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 				return;
 			}
 			await current.play();
-		} catch {
-			// A newer pause or selection rejects play() with AbortError, and a
-			// restrictive policy can reject it too. The source stays selected
-			// for a retry; neither case is an uncaught application error.
+		} catch (error) {
+			// A newer pause or selection may reject play() with AbortError.
+			if (error?.name !== 'AbortError' && isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === request.method && playbackIntentRef.current === intent) {
+				setPlaybackError('Audio could not play. Please try again.');
+			}
 		}
 	};
 
@@ -323,7 +369,8 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			return;
 		}
 		audioRef.current?.pause();
-		playbackIntentRef.current += 1;
+		const intent = ++playbackIntentRef.current;
+		setPlaybackError('');
 		setSelectedMethod(method);
 		popChip(element);
 		setPinnedLegend(null);
@@ -333,7 +380,10 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			try {
 				await ensureMethod(method);
 			} catch {
-				if (isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === method) pendingPlayRef.current = false;
+				if (isCurrentAudio(request.identity, request.generation) && selectedMethodRef.current === method && playbackIntentRef.current === intent) {
+					pendingPlayRef.current = false;
+					setPlaybackError('Audio could not load. Please try again.');
+				}
 				return;
 			}
 			return;
@@ -342,13 +392,29 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 
 	const showMethodTip = (element, method) => {
 		window.clearTimeout(tooltipTimerRef.current);
-		const rect = element.getBoundingClientRect();
-		setTooltip({
-			text: methods.find((item) => item.key === method)?.description || '',
-			x: Math.min(window.innerWidth - Math.min(320, window.innerWidth - 24) - 12, Math.max(12, rect.left)),
-			y: rect.bottom + 8
-		});
+		tooltipAnchorRef.current = element;
+		setTooltip({ text: methods.find((item) => item.key === method)?.description || '' });
 	};
+
+	useLayoutEffect(() => {
+		if (!tooltip?.text || !tooltipRef.current || !tooltipAnchorRef.current) return undefined;
+		const place = () => {
+			const anchor = tooltipAnchorRef.current;
+			const tip = tooltipRef.current;
+			if (!anchor?.isConnected || !tip) return;
+			const rect = anchor.getBoundingClientRect();
+			const box = tip.getBoundingClientRect();
+			const left = Math.max(12, Math.min(rect.left, window.innerWidth - box.width - 12));
+			const below = rect.bottom + 8;
+			const top = below + box.height <= window.innerHeight - 12 ? below : Math.max(12, rect.top - box.height - 8);
+			tip.style.left = `${left}px`;
+			tip.style.top = `${top}px`;
+		};
+		place();
+		window.addEventListener('resize', place);
+		window.addEventListener('scroll', place, true);
+		return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true); };
+	}, [tooltip]);
 
 	const handleMethodHover = (event, method) => {
 		// Capture the element, not the event: currentTarget is cleared once
@@ -369,8 +435,12 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	};
 
 	const showVolumeSlider = () => {
-		focusVolumeSliderRef.current = true;
 		volumeState.current.dismissed = false;
+		if (volumeOpen) {
+			volumeSliderRef.current?.focus({ preventScroll: true });
+			return;
+		}
+		focusVolumeSliderRef.current = true;
 		syncVolumeOpen();
 	};
 
@@ -419,35 +489,43 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			context.stroke();
 		});
 
-		const measurementValues = data.measurement.values;
-		let maxAbs = 0;
-		for (let index = 0; index < measurementValues.length; index += 1) maxAbs = Math.max(maxAbs, Math.abs(measurementValues[index]));
-		const scale = maxAbs ? 0.95 / maxAbs : 1;
+		let geometry = waveformGeometryRef.current;
+		if (!geometry || geometry.data !== data || geometry.width !== width || geometry.height !== height || geometry.comparing !== comparing) {
+			const measurementValues = data.measurement.values;
+			let maxAbs = 0;
+			for (let index = 0; index < measurementValues.length; index += 1) maxAbs = Math.max(maxAbs, Math.abs(measurementValues[index]));
+			const scale = maxAbs ? 0.95 / maxAbs : 1;
+			const makePath = values => {
+				const path = new Path2D();
+				const points = values.length / 2;
+				for (let point = 0; point < points; point += 1) {
+					const x = (point / Math.max(1, points - 1)) * drawableWidth;
+					const minimum = Math.max(-1, Math.min(1, values[point * 2] * scale));
+					const maximum = Math.max(-1, Math.min(1, values[point * 2 + 1] * scale));
+					path.moveTo(x, centerY + minimum * amplitude);
+					path.lineTo(x, centerY + maximum * amplitude);
+				}
+				return path;
+			};
+			geometry = { data, width, height, comparing, measurement: makePath(measurementValues), selected: comparing ? makePath(data.selected.values) : null };
+			waveformGeometryRef.current = geometry;
+		}
 		const progressX = duration ? (currentTime / duration) * drawableWidth : 0;
 		const measurementAlpha = activeLegend === 'compare' ? 0.1 : comparing ? 0.45 : 1;
 		const compareAlpha = activeLegend === 'measurement' ? 0.1 : 0.9;
 
-		const render = (values, color, alpha, muted, lineWidth = 1) => {
-			const points = values.length / 2;
+		const render = (path, color, alpha, muted, lineWidth = 1) => {
 			context.strokeStyle = muted ? mixColor(color, '#f8fafc', 0.65) : color;
 			context.globalAlpha = alpha;
 			context.lineWidth = lineWidth;
-			context.beginPath();
-			for (let point = 0; point < points; point += 1) {
-				const x = (point / Math.max(1, points - 1)) * drawableWidth;
-				const minimum = Math.max(-1, Math.min(1, values[point * 2] * scale));
-				const maximum = Math.max(-1, Math.min(1, values[point * 2 + 1] * scale));
-				context.moveTo(x, centerY + minimum * amplitude);
-				context.lineTo(x, centerY + maximum * amplitude);
-			}
-			context.stroke();
+			context.stroke(path);
 			context.globalAlpha = 1;
 		};
 
 		const drawPair = (muted) => {
-			const drawMeasurement = () => render(measurementValues, colorFor('Measurement'), measurementAlpha, muted);
+			const drawMeasurement = () => render(geometry.measurement, colorFor('Measurement'), measurementAlpha, muted);
 			const drawCompare = () => {
-				if (comparing) render(data.selected.values, colorFor(selectedMethod), compareAlpha, muted);
+				if (comparing) render(geometry.selected, colorFor(selectedMethod), compareAlpha, muted);
 			};
 			if (activeLegend === 'measurement') {
 				drawCompare();
@@ -610,7 +688,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const statusText = waveformStatus === 'error' ? waveformError || 'Load failed' : '';
 
 	return (
-		<section class={`wave-compare${fading ? ' is-fading' : ''}`}>
+		<section ref={cardRef} class={`wave-compare${fading ? ' is-fading' : ''}`}>
 			<header class="wave-header">
 				<div class="wave-description">
 					<span class="wave-desc-item">
@@ -703,10 +781,10 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 				</div>
 			</div>
 
-			{tooltip?.text && (
-				<div class="method-tip-global" aria-hidden="true" style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}>
+			{tooltip?.text && createPortal(
+				<div ref={tooltipRef} class="method-tip-global" aria-hidden="true">
 					{tooltip.text}
-				</div>
+				</div>, document.body
 			)}
 
 			<div class="wave-panel">
@@ -878,6 +956,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 							<UiIcon id="download" />
 						</a>
 				</div>
+				<p class="audio-playback-error" role="status" aria-live="polite">{playbackError}</p>
 
 				<audio
 					ref={audioRef}
@@ -888,8 +967,9 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 						setPlayingMethod(selectedMethod);
 						startAnimation();
 					}}
-					onPause={() => {
+					onPause={(event) => {
 						setIsPlaying(false);
+						setCurrentTime(event.currentTarget.currentTime);
 						stopAnimation();
 					}}
 					onEnded={() => {
@@ -1161,6 +1241,7 @@ function DatasetGroup({ group, methods, basePath, budgets }) {
 							key={sample}
 							sampleName={sample}
 							sampleIndex={showAll ? index + 1 : sampleIndex + 1}
+							deferLoad={showAll && index > 0}
 							methods={methods}
 							basePath={activeBasePath}
 							budgets={budgets}

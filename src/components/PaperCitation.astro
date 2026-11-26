@@ -11,8 +11,8 @@ const { variant, headingId, bibtex } = Astro.props;
       <span class={`${variant}-citation-label`}>BibTeX</span>
       <CopyButton class={`${variant}-copy-button`} text={bibtex} label="Copy" ariaLabel="Copy BibTeX citation" flashLabel="Copied"><UiIcon id="copy" /></CopyButton>
     </div>
-    <pre class={`${variant}-bibtex`}><code data-bibtex>{bibtex}</code></pre>
     <p class={`${variant}-copy-status`} data-copy-status aria-live="polite"></p>
+    <pre class={`${variant}-bibtex`}><code data-bibtex>{bibtex}</code></pre>
   </div>
 </PaperSection>
 <script>
@@ -22,6 +22,7 @@ const { variant, headingId, bibtex } = Astro.props;
     citation.addEventListener('copy:done', () => {
       if (!status) return;
       clearTimeout(timer);
+      delete status.dataset.state;
       status.textContent = 'BibTeX copied to clipboard.';
       timer = setTimeout(() => { status.textContent = ''; }, 2000);
     });
@@ -30,6 +31,7 @@ const { variant, headingId, bibtex } = Astro.props;
     citation.addEventListener('copy:error', () => {
       if (!status) return;
       clearTimeout(timer);
+      status.dataset.state = 'error';
       status.textContent = 'Copy is unavailable. Select the BibTeX below and copy it manually.';
     });
     window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });

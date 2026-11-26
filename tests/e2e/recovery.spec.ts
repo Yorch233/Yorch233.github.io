@@ -79,7 +79,28 @@ test.describe('Reading and audio recovery', () => {
 		await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 		expect(await page.evaluate(() => window.__unhandledRejections)).toEqual([]);
 		await expect(play).toHaveAttribute('aria-label', 'Play');
+		await expect(card.locator('.audio-playback-error')).toBeEmpty();
 		await play.click();
+		await expect.poll(() => card.locator('audio').evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(false);
+	});
+
+	test('a browser playback refusal displays a retryable error', async ({ page }) => {
+		await page.addInitScript(() => {
+			const nativePlay = HTMLMediaElement.prototype.play;
+			let rejectNext = true;
+			HTMLMediaElement.prototype.play = function () {
+				if (rejectNext) { rejectNext = false; return Promise.reject(new DOMException('Denied', 'NotAllowedError')); }
+				return nativePlay.call(this);
+			};
+		});
+		await openAudio(page);
+		const card = page.locator('.wave-compare').first();
+		await expect(card.locator('.wave-loading')).toHaveCount(0);
+		await card.getByRole('button', { name: 'Play', exact: true }).click();
+		await expect(card.locator('.audio-playback-error')).toHaveText('Audio could not play. Please try again.');
+		await expect(card.locator('.audio-playback-error')).toBeVisible();
+		await card.getByRole('button', { name: 'Play', exact: true }).click();
+		await expect(card.locator('.audio-playback-error')).toBeEmpty();
 		await expect.poll(() => card.locator('audio').evaluate(audio => (audio as HTMLAudioElement).paused)).toBe(false);
 	});
 

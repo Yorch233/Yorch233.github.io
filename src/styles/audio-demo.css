@@ -459,8 +459,8 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.
 	line-height: 1.4;
 	padding: 8px 10px;
 	border-radius: 8px;
-	min-width: 260px;
-	max-width: 320px;
+	min-width: min(260px, calc(100vw - 24px));
+	max-width: min(320px, calc(100vw - 24px));
 	box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
 	z-index: 9999;
 	pointer-events: none;
@@ -931,6 +931,14 @@ width: 44px; height: 44px; border: 0; background: var(--surface); color: var(--a
 	color: var(--muted);
 	font-variant-numeric: tabular-nums;
 }
+
+.audio-playback-error {
+	margin: -8px 0 0;
+	color: var(--ink);
+	font-size: var(--text-1);
+	line-height: 1.5;
+}
+.audio-playback-error:empty { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .progress-track {
 	position: relative;

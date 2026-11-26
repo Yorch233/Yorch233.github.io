@@ -65,6 +65,9 @@ const { text, label, class: cls, ariaLabel, labelClass, flashLabel = 'Copied' } 
 	};
 
 	const fail = (button: HTMLButtonElement) => {
+		window.clearTimeout(timers.get(button));
+		timers.delete(button);
+		button.classList.remove('is-copied');
 		button.dispatchEvent(new CustomEvent('copy:error', { bubbles: true }));
 	};
 

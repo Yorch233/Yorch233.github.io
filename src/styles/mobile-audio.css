@@ -36,6 +36,13 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip.ac
 body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip.active { border-color: var(--method-color) !important; color: #fff; }
 .mobile-methods .method-chip.active > .ui-icon { color: #fff !important; }
 .mobile-methods .method-chip.active > .ui-icon .ui-icon__filled { fill: #fff; }
+.mobile-method-descriptions { margin-top: 8px; color: var(--ink); }
+.mobile-method-descriptions summary { display: flex; align-items: center; min-height: 44px; color: var(--accent-deep); font: 450 13px/1.4 var(--sans); cursor: pointer; }
+.mobile-method-descriptions summary::before { content: '+'; margin-right: 7px; font-size: 18px; }
+.mobile-method-descriptions[open] summary::before { content: '−'; }
+.mobile-method-descriptions dl { display: grid; gap: 10px; margin: 0; font-size: 15px; line-height: 1.65; }
+.mobile-method-descriptions dt { font-weight: 520; }
+.mobile-method-descriptions dd { margin: 2px 0 0; color: var(--muted); }
 
 /* Portaled outside animated article sections so fixed means viewport-fixed. */
 .floating-audio-player { position: fixed; z-index: 65; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); left: max(64px, env(safe-area-inset-left)); width: auto; max-width: 460px; margin: 0 0 0 auto; display: flex; flex-direction: column; gap: 0; max-height: calc(100dvh - 32px - env(safe-area-inset-top)); border: 1px solid rgb(255 255 255 / .9); border-radius: 24px; background: #f9fbff; box-shadow: 0 14px 44px rgb(34 61 96 / .2), inset 0 1px 0 #fff; font: 380 13px/1.5 var(--sans); color: var(--ink); isolation: isolate; animation: mobile-player-appear 220ms ease-out both; }

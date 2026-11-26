@@ -24,6 +24,13 @@ for (const route of ['RSB', 'CoF']) {
     await expect(row.locator('.mobile-method-panel')).toBeVisible();
     expect(requests.some(url => url.endsWith('.opus'))).toBe(false);
     const method = row.locator('.method-chip').nth(2);
+    const descriptions = row.locator('.mobile-method-descriptions');
+    await descriptions.locator('summary').click();
+    await expect(descriptions).toHaveAttribute('open', '');
+    const descriptionId = await method.getAttribute('aria-describedby');
+    await expect(descriptions.locator(`[id="${descriptionId}"]`)).toBeVisible();
+    expect(requests.some(url => url.endsWith('.opus'))).toBe(false);
+    await descriptions.locator('summary').click();
     await method.click();
     const player = page.getByRole('complementary', { name: 'Audio player' });
     await expect(player).toBeVisible();
