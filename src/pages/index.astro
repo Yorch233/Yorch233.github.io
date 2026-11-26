@@ -3,6 +3,7 @@ import UiIcon from '../components/UiIcon.astro';
 import HomeNavIcon from '../components/HomeNavIcon.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import HomePage from '../components/preact/HomePage.jsx';
+import HomeFallback from '../components/HomeFallback.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import profile from '../data/profile.js';
 import { SITE_LOGO_URL } from '../lib/site-logo.js';
@@ -42,7 +43,7 @@ import '../styles/home.css';
 				</div>
 			</div>
 		</header>
-		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load /></main>
+		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load /><HomeFallback /></main>
 		<SiteFooter class="home-footer" />
 	</div>
 	<script>

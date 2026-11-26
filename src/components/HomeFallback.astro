@@ -1,0 +1,48 @@
+---
+import profile from '../data/profile.js';
+import { publications } from '../data/publications.js';
+---
+
+<div class="home-static-fallback">
+  <section id="news" class="home-static-section" aria-labelledby="static-news-title">
+    <h2 id="static-news-title">News</h2>
+    <ol class="home-static-list">
+      {profile.news.map(item => {
+        const award = item.awardId && profile.awards.find(entry => entry.id === item.awardId);
+        const paper = item.paperSlug && publications.find(entry => entry.slug === item.paperSlug);
+        return <li>
+          <span class="home-static-date">{item.date}</span>
+          {award ? <p>{award.title}, {award.competition}. {award.role} and {award.contribution.toLowerCase()}.</p> : <p set:html={item.html ?? ''} />}
+          {item.kind === 'publication' && paper && <p><a href={paper.paper ?? paper.arxiv}>Paper</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.demo}>Demo</a></p>}
+        </li>;
+      })}
+    </ol>
+  </section>
+  <section id="publications" class="home-static-section" aria-labelledby="static-publications-title">
+    <h2 id="static-publications-title">Publications</h2>
+    {publications.map(paper => <article class="home-static-paper">
+      <h3><a href={paper.paper ?? paper.arxiv}>{paper.title}</a></h3>
+      <p>{paper.authors.map(author => author.name).join(', ')}</p>
+      <p>{paper.venueFull}</p>
+      <p><strong>TLDR:</strong> {paper.tldr}</p>
+      <details><summary>Abstract</summary><p>{paper.abstract}</p></details>
+      <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
+      <p><a href={paper.demo}>Demo</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
+    </article>)}
+  </section>
+  <section id="awards" class="home-static-section" aria-labelledby="static-awards-title">
+    <h2 id="static-awards-title">Honors &amp; Awards</h2>
+    <ul class="home-static-list">
+      {profile.awards.map(award => <li>
+        <span class="home-static-date">{award.date}</span>
+        <h3>{award.title}</h3><p>{award.competition}</p>
+        <p>{award.role} · {award.contribution}</p><p>{award.topic}</p><p>{award.technologies}</p>
+      </li>)}
+    </ul>
+  </section>
+  <section id="contact" class="home-static-section" aria-labelledby="static-contact-title">
+    <h2 id="static-contact-title">Contact</h2>
+    <p><a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a></p>
+    <p><a href={profile.contact.github}>GitHub</a> · <a href={profile.contact.huggingFace}>Hugging Face</a> · <a href={`https://orcid.org/${profile.contact.orcid}`}>ORCID</a></p>
+  </section>
+</div>
