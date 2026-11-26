@@ -9,18 +9,41 @@ import '../styles/selection.css';
 import '../styles/copy-button.css';
 import { SITE_FAVICON_URL, SITE_TOUCH_ICON_URL } from '../lib/site-logo.js';
 import profile from '../data/profile.js';
+
+interface SocialImage {
+	src: string;
+	alt: string;
+	type: string;
+	width: number;
+	height: number;
+}
+
 interface Props {
 	title: string;
 	description?: string;
 	bodyClass?: string;
+	socialTitle?: string;
+	socialImage?: SocialImage;
+	twitterCard?: 'summary' | 'summary_large_image';
 }
 
 const {
 	title,
 	description = 'Qing Yao — diffusion-based generative modeling and speech enhancement.',
-	bodyClass = ''
+	bodyClass = '',
+	socialTitle = title,
+	socialImage = {
+		src: profile.avatar,
+		alt: 'Illustrated portrait of Qing Yao',
+		type: 'image/webp',
+		width: 1349,
+		height: 1166
+	},
+	twitterCard = 'summary'
 } = Astro.props;
 const isHome = bodyClass === 'home-ref';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://yorch233.me');
+const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.me');
 ---
 
 <!doctype html>
@@ -29,6 +52,22 @@ const isHome = bodyClass === 'home-ref';
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl.href} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Qing Yao" />
+		<meta property="og:url" content={canonicalUrl.href} />
+		<meta property="og:title" content={socialTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={socialImageUrl.href} />
+		<meta property="og:image:type" content={socialImage.type} />
+		<meta property="og:image:width" content={String(socialImage.width)} />
+		<meta property="og:image:height" content={String(socialImage.height)} />
+		<meta property="og:image:alt" content={socialImage.alt} />
+		<meta name="twitter:card" content={twitterCard} />
+		<meta name="twitter:title" content={socialTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={socialImageUrl.href} />
+		<meta name="twitter:image:alt" content={socialImage.alt} />
 		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
 		{isHome && <script is:inline>
 			(function () {
