@@ -40,11 +40,11 @@ export function resultsCsv() {
 	const rows = [['Dataset', 'Method', 'NFE', 'PESQ', 'ESTOI', 'SI-SDR (dB)', 'UTMOS', 'WER (%)']];
 	for (const dataset of datasets) {
 		for (const item of series) {
-			for (const nfe of budgets) rows.push([dataset, item.label, nfe, ...metrics.map(metric => formatMetric(metric, valueAt(dataset, metric, item.key, nfe)))]);
+			for (const nfe of budgets) rows.push([dataset, item.label, nfe, ...metrics.map(metric => valueAt(dataset, metric, item.key, nfe))]);
 		}
-		for (const item of baselineStyles) rows.push([dataset, item.short, item.budget, ...metrics.map(metric => formatMetric(metric, results.baselines[dataset][item.label][metric]))]);
-		rows.push([dataset, 'Unprocessed', '', ...metrics.map(metric => formatMetric(metric, results.unprocessed[dataset][metric]))]);
-		rows.push([dataset, 'Clean reference', '', ...metrics.map(metric => metric === 'WER' ? formatMetric(metric, results.clean[dataset][metric]) : '')]);
+		for (const item of baselineStyles) rows.push([dataset, item.short, item.budget, ...metrics.map(metric => results.baselines[dataset][item.label][metric])]);
+		rows.push([dataset, 'Unprocessed', '', ...metrics.map(metric => results.unprocessed[dataset][metric])]);
+		rows.push([dataset, 'Clean reference', '', ...metrics.map(metric => metric === 'WER' ? results.clean[dataset][metric] : '')]);
 	}
 	return rows.map(row => row.join(',')).join('\n') + '\n';
 }
