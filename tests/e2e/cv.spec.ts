@@ -17,11 +17,12 @@ test('CV entry points are absent while appearance controls remain usable', async
     const pressed = await theme.getAttribute('aria-pressed');
     await theme.click();
     await expect(theme).toHaveAttribute('aria-pressed', pressed === 'true' ? 'false' : 'true');
-    const sky = page.getByRole('button', { name: 'Sky background' });
-    await sky.click();
-    await expect(sky).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('Escape');
-    await expect(sky).toHaveAttribute('aria-expanded', 'false');
+    const nextTheme = pressed === 'true' ? 'light' : 'dark';
+    await expect(page.locator('html')).toHaveAttribute('data-theme', nextTheme);
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', 'running');
+    await expect(page.getByRole('button', { name: 'Sky background' })).toHaveCount(0);
+    const sky = await page.locator('.home-clouds').evaluate(node => getComputedStyle(node).getPropertyValue('--sky-image'));
+    expect(sky).toContain(nextTheme === 'dark' ? 'sky-night-panorama-v1.webp' : 'sky-day-panorama-v1.webp');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });

@@ -8,6 +8,9 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 	let counter = 0;
 	let timer;
 	let frame;
+	let lastFrame = 0;
+	let elapsedCarry = 0;
+	const springStep = 1000 / 60;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 	const compact = matchMedia('(max-width: 960px)');
 	const useLens = element => (!compact.matches || element.matches('.home-ref .topbar .floating-capsule')) && !element.matches('.home-nav-glass') && Math.min(element.offsetWidth, element.offsetHeight) >= 32;
@@ -19,13 +22,27 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 		return Math.tan(angle - Math.asin(Math.sin(angle) / 1.5));
 	};
 	const strength = lens => lens.baseScale * (1 + lens.energy * .2);
-	const tick = () => {
+	const tick = time => {
 		frame = null;
+		// Advance the spring by elapsed time rather than by rendered frames, so
+		// keyboard and pointer feedback keep the same timing on slower screens.
+		elapsedCarry += Math.min(100, Math.max(0, time - lastFrame));
+		lastFrame = time;
+		const steps = Math.floor(elapsedCarry / springStep);
+		if (!steps) {
+			frame = requestAnimationFrame(tick);
+			return;
+		}
+		elapsedCarry -= steps * springStep;
 		let moving = false;
 		lenses.forEach((lens, element) => {
 			if (!element.isConnected) return;
-			lens.velocity = (lens.velocity + (lens.target - lens.energy) * .12) * .72;
-			lens.energy += lens.velocity;
+			// Do not repaint unrelated, already-settled backdrop filters.
+			if (lens.energy === lens.target && lens.velocity === 0) return;
+			for (let step = 0; step < steps; step += 1) {
+				lens.velocity = (lens.velocity + (lens.target - lens.energy) * .12) * .72;
+				lens.energy += lens.velocity;
+			}
 			if (Math.abs(lens.target - lens.energy) + Math.abs(lens.velocity) < .002) {
 				lens.energy = lens.target;
 				lens.velocity = 0;
@@ -34,10 +51,15 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 			element.style.setProperty('--glass-flow', String(lens.energy));
 		});
 		if (moving) frame = requestAnimationFrame(tick);
+		else elapsedCarry = 0;
 	};
 	const energize = (lens, target) => {
 		lens.target = reduced.matches || document.hidden ? 0 : target;
-		if (!frame) frame = requestAnimationFrame(tick);
+		if (!frame && (lens.energy !== lens.target || lens.velocity !== 0)) {
+			lastFrame = performance.now();
+			elapsedCarry = 0;
+			frame = requestAnimationFrame(tick);
+		}
 	};
 	const primitive = (name, attrs) => {
 		const node = document.createElementNS(ns, name);
@@ -199,6 +221,7 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 		if (!reduced.matches && !document.hidden) return;
 		if (frame) cancelAnimationFrame(frame);
 		frame = null;
+		elapsedCarry = 0;
 		lenses.forEach((lens, element) => {
 			lens.energy = lens.velocity = lens.target = 0;
 			lens.displacements?.forEach((node, index) => node.setAttribute('scale', String(lens.baseScale * (lens.split ? [1, 1.15, .85][index] : 1))));

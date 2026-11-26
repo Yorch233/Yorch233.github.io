@@ -16,6 +16,32 @@ async function chooseBudget(page: Page, nfe: number) {
 }
 
 test.describe('CoF results controls & values', () => {
+	test('dataset selection keeps its full touch target throughout the pulse', async ({ page }) => {
+		await page.setViewportSize({ width: 667, height: 375 });
+		await page.goto('/CoF/');
+		await waitForExpr(page, "!document.documentElement.classList.contains('is-loading')", 'CoF never finished loading.');
+		await page.locator('.cof-results').scrollIntoViewIfNeeded();
+		await waitForExpr(page, "!document.querySelector('.cof-results').closest('astro-island').hasAttribute('ssr')", 'The CoF results island never hydrated.');
+		const sizes = await page.evaluate(async () => {
+			const button = document.querySelector<HTMLButtonElement>('.cof-results-dataset-options button[aria-pressed=false]');
+			if (!button) throw new Error('No unselected dataset control');
+			button.click();
+			const animation = button.getAnimations().find(item => item.id === 'chip-select-pop');
+			if (!animation) throw new Error('Dataset selection did not animate');
+			animation.pause();
+			const dimensions = [];
+			for (let time = 0; time <= 600; time += 20) {
+				animation.currentTime = time;
+				await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+				const rect = button.getBoundingClientRect();
+				dimensions.push({ width: rect.width, height: rect.height });
+			}
+			return dimensions;
+		});
+		expect(Math.min(...sizes.map(size => size.width))).toBeGreaterThanOrEqual(44);
+		expect(Math.min(...sizes.map(size => size.height))).toBeGreaterThanOrEqual(44);
+	});
+
 	for (const [width, height] of cofViewports) {
 		test(`results controls, values and charts at ${width}x${height}`, async ({ page }) => {
 			test.setTimeout(900_000);

@@ -99,8 +99,10 @@ html[data-theme=dark] .home-ref .about-page {
       var(--about-hero-sheen), radial-gradient(ellipse 75% 100% at 50% 65%, var(--about-hero-center), transparent),
       var(--about-hero-reflection), var(--about-hero-fill);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / .55) calc(100% - 32px), rgb(0 0 0 / .16) calc(100% - 12px), transparent);
-    -webkit-backdrop-filter: var(--capsule-blur);
-    backdrop-filter: var(--capsule-blur);
+    /* The translucent sheen softens the moving sky without filtering an
+       entire viewport on every cloud-animation frame. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   html:not([data-theme=dark]) .home-ref .home-hero {
     --about-ink: #132f4b;

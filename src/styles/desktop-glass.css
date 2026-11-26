@@ -26,8 +26,8 @@
   }
   body.home-ref .topbar .floating-capsule::before {
     background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
-    -webkit-backdrop-filter: var(--desktop-glass-filter);
-    backdrop-filter: var(--desktop-glass-filter) var(--glass-refraction, saturate(1));
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--glass-refraction, saturate(1)) var(--capsule-blur);
   }
   body.home-ref .topbar[data-reading] .floating-capsule::before { background-color: var(--desktop-glass-fill); }
   .home-ref .topbar .floating-capsule { box-shadow: var(--desktop-glass-edge); }
@@ -36,8 +36,8 @@
   }
   body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before {
     background: radial-gradient(ellipse at top left, rgb(255 255 255 / .3), transparent 55%), rgb(255 255 255 / .32);
-    -webkit-backdrop-filter: blur(2px) saturate(180%) brightness(1.06);
-    backdrop-filter: blur(2px) saturate(180%) brightness(1.06) var(--glass-refraction, saturate(1));
+    -webkit-backdrop-filter: var(--capsule-blur);
+    backdrop-filter: var(--glass-refraction, saturate(1)) var(--capsule-blur);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     body.home-ref :is(.yo-actions-panel, .yo-welcome),
