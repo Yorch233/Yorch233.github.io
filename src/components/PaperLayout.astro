@@ -18,8 +18,31 @@ const { publication, resources, description } = Astro.props;
 const paper = publication.slug as 'RSB' | 'CoF';
 const variant = paper.toLowerCase();
 const sections = demoGuides[paper];
+const socialPreviews = {
+  RSB: {
+    title: 'Regularized Schrödinger Bridge (RSB) | Speech Enhancement Demo',
+    image: {
+      src: '/social/rsb-banner.png',
+      alt: 'Regularized Schrödinger Bridge: High-Fidelity Speech Enhancement',
+      type: 'image/png',
+      width: 2172,
+      height: 724
+    }
+  },
+  CoF: {
+    title: 'Corrective Forcing (CoF) | Speech Enhancement Demo',
+    image: {
+      src: '/social/cof-banner.png',
+      alt: 'Corrective Forcing: A Unified Post-Training Framework for Diffusions and Flows in Speech Enhancement',
+      type: 'image/png',
+      width: 2048,
+      height: 445
+    }
+  }
+} as const;
+const social = socialPreviews[paper];
 ---
-<BaseLayout title={`${publication.title} — Qing Yao`} description={description} bodyClass={`${variant}-body`}>
+<BaseLayout title={`${publication.title} — Qing Yao`} description={description} bodyClass={`${variant}-body`} socialTitle={social.title} socialImage={social.image} twitterCard="summary_large_image">
   <FloatingDemoHeader title={publication.title} publication={publication.venueFull} titleTarget={`${variant}-title`} resourcesTarget={`${variant}-resources`}>
     <DemoLinks variant={variant as 'rsb' | 'cof'} items={resources} floating fullTextOnly ariaLabel="Read the full paper" />
   </FloatingDemoHeader>

@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
-	site: 'https://yorch233.github.io',
+	site: 'https://yorch233.me',
 	output: 'static',
 	devToolbar: {
 		enabled: false
