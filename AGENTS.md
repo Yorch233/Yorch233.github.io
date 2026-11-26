@@ -37,13 +37,13 @@ Use “Demo” consistently for both pages in News and resource entry points;
 both page kickers read “Paper Demo”.
 Do not describe CoF as an unpublished teaser or promise audio it does not host.
 
-- `src/data/profile.json`: identity, biography, news, awards and contact.
+- `src/data/profile.js`: identity, biography, news, awards and contact.
 - `src/data/publications.js`: publication metadata, links and citations.
 - `src/data/cof-results.json`: author-supplied CoF evaluations, kept at original precision.
 - `src/data/cof-audio.js`: CoF 4 NFE audio sample groups and methods for the shared `AudioDemoIsland` card.
 - `src/data/demo-guide.js`: demo section destinations and labels.
 - `design.md`: visual principles and interaction behavior.
-- `src/components/preact/MeetYo.jsx`: homepage navigation and composition.
+- `src/components/preact/HomePage.jsx`: homepage navigation and composition.
 - `src/components/preact/HomeCards.jsx`: section content.
 - `src/lib/yo-state.js`: pure mascot transitions, legal random chains and cooldowns.
 - `src/components/preact/yoMachine.js`: lifecycle events and discrete scheduling.
@@ -58,8 +58,8 @@ Do not turn a previous implementation detail into a permanent requirement.
 
 ## Product and design
 
-The personal introduction is the homepage priority: all About Me content is
-visible on the welcome page, with Publications still easy to reach. Yo is a small
+The personal introduction is the homepage priority: About Me shows a concise
+biography that names the research directions, with Publications easy to reach. Yo is a small
 companion, introduced as Qing's Bot. Content must be immediately reachable
 without interacting with him.
 Use direct labels and accurate destination descriptions.
@@ -77,17 +77,50 @@ Use the established ice-white/blue palette and the bundled official MiSans Latin
 cut as the default font, followed by the system CJK and system fallback stacks
 for headings, prose and controls. Keep soft toy depth, achromatic glass floating
 header capsules and rounded reading cards.
-Use three glass tiers: clear optical glass for floating header and return capsules, translucent tinted glass for body buttons, and native frosted glass on compact screens. Keep labels and focus outside the filtered layer; support white, blue, green (#31D73F) and custom tints. Each tier has a sharp upper highlight and soft lower reflection, with subtle colored spill.
-Use opacity and translucent gradient layers for softening backgrounds, scrims, dialogs and ordinary glass; do not add blur unless frosted glass is explicitly requested. On narrow screens the Homepage header capsules and bottom navigation bar go frosted (light 12px blur), with a softly tinted selection; at desktop size the Homepage header capsules retain optical refraction with 1px backdrop blur, while the primary navigation uses 5px blur above 720px. Compact demo capsules and body buttons keep their explicitly frosted tier.
-Homepage reading-card secondary actions use transparent outline capsules instead of raised glass. Publication resource pills are borderless with gray labels that turn blue on hover or focus, and their brand marks use the same color. Each paper shows a TLDR line; its abstract stays hidden until an inline Expand/Collapse text button reveals or hides it. Awards detail toggles are borderless text buttons with plus/minus icons; Contact research profiles retain their original glass rows, platform icons and right arrows, without shadows. Preserve filled blue primary actions.
+Use one liquid-glass material, defined by the personal-identity capsule in the left header: a 150° sheen over a translucent fill with a single optical blur and the shared meniscus rim. Homepage and Demo header capsules, Demo return capsules and section toggles reuse it. Body buttons borrow the same sheen and rim without adding backdrop blur. Compact glass controls keep native frosted glass. Keep labels and focus outside the filtered layer, and support white, blue, green (#31D73F) and custom tints. Glass surfaces have a sharp upper highlight and soft lower reflection with subtle colored spill.
+Use opacity and translucent gradient layers for softening backgrounds, scrims, dialogs and ordinary glass; do not add blur unless frosted glass is explicitly requested. On narrow screens the Homepage header capsules and bottom navigation bar go frosted (light 12px blur); at desktop size the Homepage header capsules retain optical refraction with the material's 4px backdrop blur, while the primary navigation uses 5px blur above 720px. Compact demo capsules and body buttons keep their explicitly frosted tier.
+Homepage reading-card secondary actions use transparent outline capsules instead of raised glass. Publication resource pills are borderless with gray labels that turn blue on hover or focus, and their brand marks use the same color. Each paper shows a TLDR line; its abstract stays hidden until an inline Expand/Collapse text button reveals or hides it. Awards detail toggles are borderless text buttons with plus/minus icons; Contact research profiles keep equal-height glass rows with platform icons and right arrows, without shadows, and each row names the platform beside its handle or identifier. Preserve filled blue primary actions. The Contact panel places the address and mail action above the research profiles, with no copy action or location line.
 Keep the background minimal and low contrast so content remains the focus.
-Default to light mode; preserve an explicitly saved theme. The welcome page follows the selected light reference: a large portrait
-left of the complete introduction, full-width interest and action rows,
-and Yo floating at the bottom-right on desktop. Phones hide the homepage companion
-and skip its automatic welcome dialog. At compact widths (up to 960px), place
-the portrait beside the name and, where space permits, the profile links. On narrow
-phones the links may span the full width below the identity row.
-The biography spans the full width below them. Keep hierarchy and spacing consistent.
+Default to light mode; preserve an explicitly saved theme. The homepage uses
+the daytime sky in light mode and the night sky in dark mode, with a single
+theme switch. About Me adds an upper cloud layer above the sky panorama; it
+keeps drifting, and both layers pause in hidden tabs and stop under reduced
+motion. About Me opens with the
+portrait, name, academic role, email and three profile links. On desktop, the
+portrait floats in a column of its own beside the identity and biography, with
+its upper silhouette extending beyond the circular backdrop; the
+name, role, contact links and Biography share one text edge, so the eye travels
+straight from the name into the prose. The contact links share one row. The
+name is the one display-size line on the page, and the contact links stay at
+metadata size. Narrow screens stack the portrait, name and role above the
+contact links, which wrap in reading order above Biography. Its viewport-width
+liquid-glass surface follows its content and fades into the sky below. On
+narrow screens the portrait and name scroll
+away naturally and the sticky compact brand appears directly once they leave the
+viewport. A deliberate scroll across the hero threshold completes that handoff
+in either direction; a new gesture interrupts it and history restoration stays
+exact. The desktop header is persistent on every page, About Me included: the
+brand and all five links sit in the sticky glass capsule from the first paint,
+with About Me current on the welcome page, and the appearance controls keep
+their own capsule beside it. On narrow screens, the five destinations remain in
+the bottom navigation.
+Place Biography within the hero as one reading column beneath the identity,
+aligned with the name and without a heading of its own. Show the original
+from profile.js
+verbatim, including its emphasis: each marked term is one unit that keeps the
+term color from end to end, so a research direction of several words reads as
+a single thing; only its head phrases take the bold weight, and the first head
+carries the icon. Let research terms wrap naturally to avoid large gaps. The opening paragraph leads
+at lead size as a standfirst; the words do not
+change. The biography is the only place the welcome page states the research
+directions: do not add a separate research panel that repeats them.
+Show the latest News as a timeline with event-type icons and direct links to
+the relevant published paper, arXiv preprint and Demo when available. Resolve
+those destinations from the publication metadata. Number homepage publication
+references and let visitors copy each Chicago-style citation in one click.
+Yo floats at the bottom-right on desktop. Phones hide the homepage companion
+and skip its automatic welcome dialog.
+Keep hierarchy and spacing consistent.
 Scope homepage styles under `.home-ref`; academic
 pages keep their own typography and layout.
 
@@ -128,23 +161,29 @@ line in reading passages; avoid justified prose on narrow screens. Verify at
 targets regardless of label size.
 
 The five section hashes are `#about`, `#news`, `#publications`, `#awards` and
-`#contact`; do not reintroduce the removed `#papers` alias. About Me is
-the welcome page: `#about` returns there. Do not duplicate it as a reading
-card or a welcome-page button. Order navigation About Me, News,
+`#contact`; do not reintroduce the removed `#papers` alias. About Me is the welcome page, and `#about` returns there. Order navigation About Me, News,
 Publications, Awards, Contact. On narrow screens, keep all five destinations visible
 in a bottom navigation bar, with icons above compact labels. Keep its outer
 glass shell frosted on narrow screens (the desktop shell keeps its clear
 optical refraction). On narrow screens the five destinations fill equal-width,
-50px-high cells with icons above compact visible text labels. The softly tinted,
-fully rounded selection grows with its cell, leaving small side insets where
+50px-high cells with icons above compact visible text labels. Preserve contrast
+in every state. Use the theme's blue accent for hovered and selected labels:
+deep blue on light glass and pale blue on dark glass. Keep the selected capsule
+visibly highlighted with a translucent glass fill. Hover adds a soft tint
+without a border; keep the focus outline for keyboard navigation.
+The fully rounded selection grows with its cell, leaving small side insets where
 space permits, and stays centered on the active destination;
 desktop uses the original glass selection, 12px taller than
 its shell. Center both vertically. Reserve space for content
 and position Yo above it. Links,
-keyboard focus and browser Back/Forward must agree. Content switches
-immediately; do not add artificial loading delays to local content.
-Use natural section heights and document scrolling on every screen size;
-do not constrain the homepage to one viewport or add vertical card scroll panes.
+keyboard focus and browser Back/Forward must agree. About Me contains the
+introduction without summary panels for other sections; News, Publications,
+Awards and Contact remain available through navigation.
+Fit About Me within one viewport on desktop when the available space permits;
+short or narrow screens retain natural document scrolling. Do not add vertical
+card scroll panes.
+A section's reading card is never stretched past its content: a short section
+ends where its content ends and the further-reading links follow directly below.
 Keep touch targets usable, focus visible, and primary actions reachable.
 The first-visit Yo introduction is dismissible and remembers dismissal. Direct
 reading links bypass it. Do not add a footer introduction link. Keep dialog focus contained
@@ -154,9 +193,12 @@ Yo uses Fluffy with round glasses and a small blue bow tie throughout the site, 
 switch. Ignore legacy appearance preferences. Use one circular crop of Qing Yao’s
 existing cartoon portrait for the homepage brand avatar, all browser favicons
 and the touch icon. Keep Yo’s companion and demo artwork separate.
-The loader is a plain white splash showing Qing’s cartoon avatar floating gently
-above a small gray "Loading" word and a five-bar blue wave; it stays
-visible for at least 777ms, with a static avatar and wave under reduced motion. Stop the avatar animation when the loader hides. Demo watermarks use native Fluffy artwork.
+The homepage loader centers a small frosted-glass spinning ring with a transparent
+center over a gradually frosted sky. After it fades, visible homepage
+content rises and fades in by screen row. Both Demo loaders use a blue spinner
+on white and crossfade into the paper. Keep the
+splash visible for at least 777ms, show a static indicator under reduced motion,
+and stop the indicator when the loader hides.
 The animated character uses pure SVG geometry and paint, without embedded raster
 textures. Match the approved Fluffy silhouette and shading; keep static branding
 cutouts separate from the animated rig.
@@ -169,13 +211,11 @@ Use the approved Yo state definitions in `src/lib/yo-state.js` and the existing 
 motion. Returning to browsing resumes it without stale reactions. Mouse activity counts only over the reading card; side whitespace and Yo himself never interrupt his state, while keyboard input always does. Pointer
 coordinates belong in refs, not render state. Clean up timers and observers.
 
-The header CV button opens a welcome-style dialog without changing sections.
-`profile.json` stores its download URL in `cv`; null means the download button
-is disabled with “Temporarily missing.” and a working Close button.
+Do not show CV entry points on the homepage.
 
 Use truthful copy: unavailable resources need a useful alternative, not a
-fake download or dead control. The homepage footer pairs `© {current year} Qing Yao`
-with `Yo has the final say.`, using a decorative gray Yo icon before his name.
+fake download or dead control. The footer displays `© {current year} Qing Yao`
+in black on the Demo pages and in a sky-readable theme color on the homepage.
 
 ## Demo boundaries
 

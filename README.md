@@ -39,7 +39,7 @@ The production output is written to `dist/`.
 
 | File or directory | Purpose |
 | --- | --- |
-| `src/data/profile.json` | Biography, interests, news, education, awards, contact and CV link |
+| `src/data/profile.js` | Biography, interests, news, education, awards, contact and CV link |
 | `src/data/publications.js` | Publication metadata, resource links and citations |
 | `src/data/rsb.js` | RSB audio sample groups and methods |
 | `src/data/cof-audio.js` | CoF audio sample groups, methods and sampling budgets |
@@ -51,7 +51,7 @@ The production output is written to `dist/`.
 | `public/` | Portrait, figures, audio, icons and other static assets |
 | `tests/e2e/` | Browser interaction and responsive layout checks |
 
-The optional `cv` field in `profile.json` accepts a document URL. When it is
+The optional `cv` field in `profile.js` accepts a document URL. When it is
 `null`, the CV dialog displays an unavailable message and disables downloading.
 Visual and interaction conventions are documented in [design.md](design.md).
 
