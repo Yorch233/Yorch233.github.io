@@ -3,7 +3,9 @@ import { createPortal } from 'preact/compat';
 import UiIcon from './UiIcon.jsx';
 import MobileAudioDemo from './MobileAudioDemo.jsx';
 import SpectrumView from './SpectrumView.jsx';
-import { assetUrl, loadOpus, getDecodeContext, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, waveformDataCache, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle } from './AudioDemoShared.jsx';
+import { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle } from './AudioDemoShared.jsx';
+import { COLLAPSE_DURATION, COLLAPSE_EASING } from '../../lib/collapse-motion.js';
+import { popChip } from '../../lib/chip-pop.js';
 
 function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budgetKey, onBudgetChange }) {
 	const [selectedMethod, setSelectedMethod] = useState('Measurement');
@@ -102,25 +104,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	);
 
 	const waveformFor = useCallback(
-		async (method) => {
-			const url = assetUrl(basePath, method, sampleName, 'opus');
-			if (!waveformDataCache.has(url)) {
-				const pending = (async () => {
-					const resource = await loadOpus(url);
-					const context = getDecodeContext();
-					const audioBuffer = await context.decodeAudioData(resource.buffer.slice(0));
-					const values = await analyzeWaveform(audioBuffer.getChannelData(0));
-					return { values, duration: audioBuffer.duration };
-				})();
-				// Mobile and desktop share this cache. Remove only the failed
-				// pending entry so an existing control can retry later.
-				pending.catch(() => {
-					if (waveformDataCache.get(url) === pending) waveformDataCache.delete(url);
-				});
-				waveformDataCache.set(url, pending);
-			}
-			return waveformDataCache.get(url);
-		},
+		(method) => loadWaveform(basePath, method, sampleName, analyzeWaveform),
 		[analyzeWaveform, basePath, sampleName]
 	);
 
@@ -314,7 +298,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		else current.pause();
 	};
 
-	const handleMethodClick = async (method) => {
+	const handleMethodClick = async (method, element) => {
 		if (selectedMethod === method && resources[method]) {
 			await togglePlayback();
 			return;
@@ -322,6 +306,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		audioRef.current?.pause();
 		playbackIntentRef.current += 1;
 		setSelectedMethod(method);
+		popChip(element);
 		setPinnedLegend(null);
 		pendingPlayRef.current = true;
 		if (!resources[method]) {
@@ -611,7 +596,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 								style={{ '--method-color': colorFor(method.key) }}
 								data-family={method.family || undefined}
 								aria-pressed={selectedMethod === method.key}
-								onClick={() => handleMethodClick(method.key)}
+								onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 							>
 								<span class="chip-label">{method.label}</span>
 								{statuses[method.key] === 'loading' ? (
@@ -638,7 +623,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 									style={{ '--method-color': colorFor(method.key) }}
 									data-family={method.family || undefined}
 									aria-pressed={selectedMethod === method.key}
-									onClick={() => handleMethodClick(method.key)}
+									onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 								>
 									<span class="chip-label">{method.label}</span>
 									{statuses[method.key] === 'loading' ? (
@@ -993,7 +978,7 @@ function DatasetGroup({ group, methods, basePath, budgets }) {
 					el.style.height = `${target}px`;
 					const sweep = el.animate(
 						[{ height: `${from}px` }, { height: `${target}px` }],
-						{ duration: 320, easing: ease }
+						{ duration: COLLAPSE_DURATION, easing: COLLAPSE_EASING }
 					);
 					[...el.querySelectorAll('.wave-compare')].forEach((card, cardIndex) => {
 						if (cardIndex === 0) return;
@@ -1036,7 +1021,7 @@ function DatasetGroup({ group, methods, basePath, budgets }) {
 						el.style.height = `${measureList(el)}px`;
 						const sweep = el.animate(
 							[{ height: `${from}px` }, { height: `${measureList(el)}px` }],
-							{ duration: 300, easing: ease }
+							{ duration: COLLAPSE_DURATION, easing: COLLAPSE_EASING }
 						);
 						el.querySelector('.wave-compare')?.animate(
 							[{ opacity: 0.6, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],

@@ -392,7 +392,7 @@ display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px; max
    the badge inverted to white. */
 body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip {
 	border-color: #dfe3e9 !important; background: #fff !important; box-shadow: var(--control-shadow) !important; color: var(--ink) !important;
-	transition: box-shadow 0.45s cubic-bezier(0.3, 0.7, 0.25, 1), color 0.45s cubic-bezier(0.3, 0.7, 0.25, 1);
+	transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s cubic-bezier(0.3, 0.7, 0.25, 1), color 0.2s, border-color 0.2s;
 }
 .audio-demo-island .wave-compare .method-chip:hover:not(.active, .playing) { color: var(--accent-deep) !important; }
 body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.active, .playing) {
@@ -412,7 +412,7 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.
 	background: var(--method-color, var(--accent)) !important;
 	box-shadow: none !important;
 	clip-path: circle(0% at 0% 50%);
-	transition: clip-path 0.45s cubic-bezier(0.3, 0.7, 0.25, 1);
+	transition: clip-path 0.2s cubic-bezier(0.3, 0.7, 0.25, 1);
 	pointer-events: none;
 }
 .audio-demo-island .wave-compare .method-chip:is(.active, .playing)::before {
