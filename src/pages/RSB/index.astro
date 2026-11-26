@@ -153,6 +153,7 @@ const figures = [
 								aria-roledescription="slide"
 								aria-label={`${index + 1} of ${figures.length}`}
 								aria-hidden={index === 0 ? 'false' : 'true'}
+								inert={index !== 0}
 							>
 								<div class="rsb-figure-media">
 									<button
@@ -308,13 +309,23 @@ const figures = [
 
 				let activeIndex = 0;
 				const showFigure = (requestedIndex) => {
-					activeIndex = (requestedIndex + slides.length) % slides.length;
+					const nextIndex = (requestedIndex + slides.length) % slides.length;
+					// Focus follows a slide that becomes inactive under the keyboard.
+					const focusedSlide = slides.find((slide) => slide.contains(document.activeElement));
+					activeIndex = nextIndex;
 					track.style.transform = `translateX(-${activeIndex * 100}%)`;
-					slides.forEach((slide, index) => slide.setAttribute('aria-hidden', String(index !== activeIndex)));
+					slides.forEach((slide, index) => {
+						const inactive = index !== activeIndex;
+						// aria-hidden hides the slide from assistive technology;
+						// inert also removes its button from Tab order and pointers.
+						slide.setAttribute('aria-hidden', String(inactive));
+						slide.inert = inactive;
+					});
 					dots.forEach((dot, index) => {
 						if (index === activeIndex) dot.setAttribute('aria-current', 'true');
 						else dot.removeAttribute('aria-current');
 					});
+					if (focusedSlide && focusedSlide !== slides[activeIndex]) slides[activeIndex].querySelector('[data-figure-open]')?.focus();
 					count.textContent = `${activeIndex + 1} / ${slides.length}`;
 				};
 

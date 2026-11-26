@@ -25,6 +25,13 @@ const { variant, headingId, bibtex } = Astro.props;
       status.textContent = 'BibTeX copied to clipboard.';
       timer = setTimeout(() => { status.textContent = ''; }, 2000);
     });
+    // Keep the instruction until the next attempt: the BibTeX stays visible
+    // right below, so a denied clipboard never becomes a silent dead control.
+    citation.addEventListener('copy:error', () => {
+      if (!status) return;
+      clearTimeout(timer);
+      status.textContent = 'Copy is unavailable. Select the BibTeX below and copy it manually.';
+    });
     window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
   });
 </script>

@@ -23,6 +23,9 @@ const assetUrl = (basePath, method, sampleName, kind) => {
 	return `${basePath}/${method}/${fileName}`;
 };
 
+// The cache deduplicates concurrent requests and evicts failures for retry.
+// It is intentionally unbounded: the whole Opus corpus is ~12 MB, while
+// revoking a URL that a card still holds in component state would break playback.
 const loadOpus = (url) => {
 	if (!audioResourceCache.has(url)) {
 		audioResourceCache.set(
@@ -151,6 +154,16 @@ const useWaveformWorker = () => {
         if (disposedRef.current) return Promise.reject(new Error('Waveform view closed'));
 		if (!workerRef.current) {
 			const worker = new Worker(new URL('../../workers/waveform.worker.js', import.meta.url), { type: 'module' });
+			workerRef.current = worker;
+			const fail = event => {
+				event?.preventDefault?.();
+				worker.terminate();
+				if (workerRef.current === worker) workerRef.current = null;
+				pendingRef.current.forEach(({ reject }) => reject(new Error('Waveform analysis failed')));
+				pendingRef.current.clear();
+			};
+			worker.onerror = fail;
+			worker.onmessageerror = fail;
 			worker.onmessage = ({ data }) => {
 				const pending = pendingRef.current.get(data.id);
 				if (!pending) return;
@@ -158,14 +171,19 @@ const useWaveformWorker = () => {
 				if (data.error) pending.reject(new Error(data.error));
 				else pending.resolve(data.waveform);
 			};
-			workerRef.current = worker;
 		}
 
 		const id = ++waveformRequestId;
 		const transferable = samples.slice().buffer;
 		return new Promise((resolve, reject) => {
 			pendingRef.current.set(id, { resolve, reject });
-			workerRef.current.postMessage({ id, samples: transferable, pointCount }, [transferable]);
+			try {
+				const worker = workerRef.current;
+				worker.postMessage({ id, samples: transferable, pointCount }, [transferable]);
+			} catch (error) {
+				pendingRef.current.delete(id);
+				reject(error);
+			}
 		});
 	}, []);
 };

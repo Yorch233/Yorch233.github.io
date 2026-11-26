@@ -106,7 +106,10 @@ export default function HomePage() {
 		companion.current?.querySelector('.yo-cloud')?.focus({ preventScroll: true });
 	}, [clearFeedback]);
 	useEffect(() => {
-		const escape = event => { if (event.key === 'Escape' && awake && !welcomeOpen && !document.querySelector('dialog[open]')) tuck(); };
+		// Escape closes one layer only. An open action menu owns it and returns
+		// focus to Yo; both handlers live on document, where stopPropagation in
+		// the menu cannot reach this listener, so check the menu explicitly.
+		const escape = event => { if (event.key === 'Escape' && awake && !welcomeOpen && !document.querySelector('dialog[open], .yo-actions-panel:not([hidden])')) tuck(); };
 		document.addEventListener('keydown', escape);
 		return () => document.removeEventListener('keydown', escape);
 	}, [awake, welcomeOpen, tuck]);
@@ -134,7 +137,7 @@ export default function HomePage() {
 		let target = entry.focus ? document.querySelector(entry.focus) : null;
 		if (!target?.getClientRects().length || target.closest('[hidden], [inert]')) {
 			if (entry.topic) target = heading.current;
-			else if (entry.hash === '#about') target = document.querySelector('.hero-name');
+			else if (!entry.hash || entry.hash === '#about') target = document.querySelector('.hero-name');
 			else target = document.querySelector(`.toplink[href="#${entry.returnTopic}"]`) ?? document.querySelector('.brand');
 		}
 		target?.focus({ preventScroll: true });
@@ -170,7 +173,7 @@ export default function HomePage() {
 			restoreFrame.current = requestAnimationFrame(settle);
 		});
 	}, [cancelRestore, clearFeedback, focusEntry]);
-	const open = useCallback((id, writeHistory = true, focus = true) => {
+	const open = useCallback((id, writeHistory = true, focus = true, landing = null) => {
 		const destination = topicFor(id)?.id ?? null;
 		const next = destination === 'about' ? null : destination;
 		if (!restoring.current) saveCurrent();
@@ -181,13 +184,20 @@ export default function HomePage() {
 		const hash = destination ? '#' + destination : '';
 		const changed = writeHistory && location.hash !== hash;
 		if (changed || !currentEntry.current) {
+			// Brand and #about return to the welcome page and land on the
+			// name; closing a reading card returns to the chip that opened
+			// the section. The selector is stored with the entry so history
+			// restoration keeps the same landing.
+			const focused = landing === 'welcome' ? '.hero-name'
+				: landing === 'return' ? `.toplink[href="#${returnTopic.current}"]`
+					: null;
 			const entry = {
 				id: `${performance.timeOrigin}-${++entrySequence.current}`,
 				hash: writeHistory ? hash : location.hash,
 				topic: next,
 				returnTopic: returnTopic.current,
 				scrollY: 0,
-				focus: null,
+				focus: focused,
 				reading: copyReadingState(readingRef.current)
 			};
 			if (changed) history.pushState(withHomeEntry(history.state, entry), '', location.pathname + location.search + hash);
@@ -249,7 +259,7 @@ export default function HomePage() {
 			const id = href?.startsWith('#') ? href.slice(1) : null;
 			if (!link.matches('.brand') && !topicFor(id)) return;
 			event.preventDefault();
-			open(link.matches('.brand') ? null : id);
+			open(link.matches('.brand') ? null : id, true, true, link.matches('.brand') ? 'welcome' : null);
 		};
 		const scroll = () => {
 			if (!restoring.current && currentEntry.current?.hash === location.hash) currentEntry.current.scrollY = window.scrollY;
@@ -424,7 +434,7 @@ export default function HomePage() {
 				<article class="home-reading-card" aria-labelledby="section-heading" key={topic} data-yo-say={selected.line}>
 					<header class="home-reading-card-head">
 						<div class="home-reading-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
-						<button class="home-reading-close" type="button" data-yo-say="Back to Qing's introduction. I'll come along!" onClick={() => open(null)}><Icon id="arrow-left" />Home</button>
+						<button class="home-reading-close" type="button" data-yo-say="Back to Qing's introduction. I'll come along!" onClick={() => open(null, true, true, 'return')}><Icon id="arrow-left" />Home</button>
 					</header>
 					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>

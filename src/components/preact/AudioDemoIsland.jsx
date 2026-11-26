@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import UiIcon from './UiIcon.jsx';
 import MobileAudioDemo from './MobileAudioDemo.jsx';
@@ -42,6 +42,16 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const pendingPlayRef = useRef(false);
 	const playbackIntentRef = useRef(0);
 	const tooltipTimerRef = useRef(0);
+	const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+	const methodDescriptionId = useCallback((method) => `method-description-${instanceId}-${method}`, [instanceId]);
+	const volumePanelId = `wave-volume-${instanceId}`;
+	const volumeButtonRef = useRef(null);
+	const volumeSliderRef = useRef(null);
+	const focusVolumeSliderRef = useRef(false);
+	// One state drives the popover and its ARIA disclosure semantics. Escape
+	// dismisses it until the pointer or focus leaves and returns.
+	const volumeState = useRef({ hovered: false, focused: false, dismissed: false });
+	const [volumeOpen, setVolumeOpen] = useState(false);
 	const analyzeWaveform = useWaveformWorker();
 	if (identityRef.current.basePath !== basePath || identityRef.current.sampleName !== sampleName) {
 		identityRef.current = { basePath, sampleName };
@@ -286,16 +296,25 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			if (!isCurrentAudio(request.identity, request.generation) || selectedMethodRef.current !== request.method) return;
 			return;
 		}
-		await ensureAudioGraph();
-		if (!isCurrentAudio(request.identity, request.generation) || selectedMethodRef.current !== request.method || playbackIntentRef.current !== intent) return;
-		const current = audioRef.current;
-		if (!current) return;
-		if (hasEnded) {
-			current.currentTime = 0;
-			setHasEnded(false);
+		try {
+			await ensureAudioGraph();
+			if (!isCurrentAudio(request.identity, request.generation) || selectedMethodRef.current !== request.method || playbackIntentRef.current !== intent) return;
+			const current = audioRef.current;
+			if (!current) return;
+			if (hasEnded) {
+				current.currentTime = 0;
+				setHasEnded(false);
+			}
+			if (!current.paused) {
+				current.pause();
+				return;
+			}
+			await current.play();
+		} catch {
+			// A newer pause or selection rejects play() with AbortError, and a
+			// restrictive policy can reject it too. The source stays selected
+			// for a retry; neither case is an uncaught application error.
 		}
-		if (current.paused) await current.play();
-		else current.pause();
 	};
 
 	const handleMethodClick = async (method, element) => {
@@ -321,22 +340,47 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		}
 	};
 
-	const handleMethodHover = (event, method) => {
+	const showMethodTip = (element, method) => {
 		window.clearTimeout(tooltipTimerRef.current);
-		const rect = event.currentTarget.getBoundingClientRect();
-		tooltipTimerRef.current = window.setTimeout(() => {
-			setTooltip({
-				text: methods.find((item) => item.key === method)?.description || '',
-				x: Math.min(window.innerWidth - Math.min(320, window.innerWidth - 24) - 12, Math.max(12, rect.left)),
-				y: rect.bottom + 8
-			});
-		}, 1000);
+		const rect = element.getBoundingClientRect();
+		setTooltip({
+			text: methods.find((item) => item.key === method)?.description || '',
+			x: Math.min(window.innerWidth - Math.min(320, window.innerWidth - 24) - 12, Math.max(12, rect.left)),
+			y: rect.bottom + 8
+		});
+	};
+
+	const handleMethodHover = (event, method) => {
+		// Capture the element, not the event: currentTarget is cleared once
+		// dispatch finishes, before the hover delay elapses.
+		const element = event.currentTarget;
+		window.clearTimeout(tooltipTimerRef.current);
+		tooltipTimerRef.current = window.setTimeout(() => showMethodTip(element, method), 1000);
 	};
 
 	const handleMethodLeave = () => {
 		window.clearTimeout(tooltipTimerRef.current);
 		setTooltip(null);
 	};
+
+	const syncVolumeOpen = () => {
+		const { hovered, focused, dismissed } = volumeState.current;
+		setVolumeOpen(!dismissed && (hovered || focused));
+	};
+
+	const showVolumeSlider = () => {
+		focusVolumeSliderRef.current = true;
+		volumeState.current.dismissed = false;
+		syncVolumeOpen();
+	};
+
+	// The closed popover is inert, so its slider can only be focused after
+	// the commit that opens it; focusing synchronously would race the DOM.
+	useEffect(() => {
+		if (!volumeOpen || !focusVolumeSliderRef.current) return;
+		focusVolumeSliderRef.current = false;
+		volumeSliderRef.current?.focus({ preventScroll: true });
+	}, [volumeOpen]);
 
 	const drawWaveform = useCallback(() => {
 		const canvas = canvasRef.current;
@@ -345,8 +389,14 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		const width = canvas.clientWidth || 880;
 		const height = canvas.clientHeight || 160;
 		const dpr = Math.min(2, window.devicePixelRatio || 1);
-		canvas.width = Math.round(width * dpr);
-		canvas.height = Math.round(height * dpr);
+		// Resizing a canvas also clears it. Only real size changes need that;
+		// a playing frame must not reallocate the bitmap sixty times a second.
+		const pixelWidth = Math.round(width * dpr);
+		const pixelHeight = Math.round(height * dpr);
+		if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+			canvas.width = pixelWidth;
+			canvas.height = pixelHeight;
+		}
 		const context = canvas.getContext('2d');
 		context.setTransform(dpr, 0, 0, dpr, 0, 0);
 		context.clearRect(0, 0, width, height);
@@ -435,6 +485,11 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		context.stroke();
 	}, [activeLegend, colorFor, comparing, currentTime, duration, isPlayheadHover, sampleName, selectedMethod, waveforms]);
 
+	// The observer outlives every frame-level dependency of the drawing
+	// function, so playback re-renders redraw without rebuilding observers.
+	const drawWaveformRef = useRef(() => {});
+	drawWaveformRef.current = drawWaveform;
+
 	useEffect(() => {
 		drawWaveform();
 	}, [drawWaveform, viewMode]);
@@ -442,10 +497,10 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas || typeof ResizeObserver === 'undefined') return;
-		const observer = new ResizeObserver(drawWaveform);
+		const observer = new ResizeObserver(() => drawWaveformRef.current());
 		observer.observe(canvas);
 		return () => observer.disconnect();
-	}, [drawWaveform, viewMode]);
+	}, [viewMode]);
 
 	/* Natural content height, read from the branch children: the wrapper's own
 	   height is animated (WAAPI) and scrollHeight never reads below the lock,
@@ -596,6 +651,9 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 								style={{ '--method-color': colorFor(method.key) }}
 								data-family={method.family || undefined}
 								aria-pressed={selectedMethod === method.key}
+								aria-describedby={methodDescriptionId(method.key)}
+								onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) showMethodTip(event.currentTarget, method.key); }}
+								onBlur={handleMethodLeave}
 								onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 							>
 								<span class="chip-label">{method.label}</span>
@@ -607,6 +665,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 									</span>
 								)}
 							</button>
+							<span id={methodDescriptionId(method.key)} class="method-description">{method.description}</span>
 						</div>
 					))}
 				</div>
@@ -623,6 +682,9 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 									style={{ '--method-color': colorFor(method.key) }}
 									data-family={method.family || undefined}
 									aria-pressed={selectedMethod === method.key}
+									aria-describedby={methodDescriptionId(method.key)}
+									onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) showMethodTip(event.currentTarget, method.key); }}
+									onBlur={handleMethodLeave}
 									onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 								>
 									<span class="chip-label">{method.label}</span>
@@ -634,6 +696,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 										</span>
 									)}
 								</button>
+								<span id={methodDescriptionId(method.key)} class="method-description">{method.description}</span>
 							</div>
 						))}
 					</div>
@@ -641,7 +704,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			</div>
 
 			{tooltip?.text && (
-				<div class="method-tip-global" style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}>
+				<div class="method-tip-global" aria-hidden="true" style={{ left: `${tooltip.x}px`, top: `${tooltip.y}px` }}>
 					{tooltip.text}
 				</div>
 			)}
@@ -766,11 +829,27 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 						)}
 					</div>
 					<span class="time-label">-{formatTime(remainingTime)}</span>
-					<div class="volume-control">
-						<button type="button" class="volume-button" aria-label={volume <= 0 ? 'Mute' : 'Volume'}>
+					<div
+						class={`volume-control${volumeOpen ? ' volume-open' : ''}`}
+						onPointerEnter={(event) => { if (event.pointerType !== 'touch') { volumeState.current.hovered = true; syncVolumeOpen(); } }}
+						onPointerLeave={(event) => { if (event.pointerType !== 'touch') { volumeState.current.hovered = false; volumeState.current.dismissed = false; syncVolumeOpen(); } }}
+						onFocusIn={() => { volumeState.current.focused = true; syncVolumeOpen(); }}
+						onFocusOut={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { volumeState.current.focused = false; volumeState.current.dismissed = false; syncVolumeOpen(); } }}
+						onKeyDown={(event) => {
+							if (event.key !== 'Escape') return;
+							event.preventDefault();
+							volumeState.current.dismissed = true;
+							syncVolumeOpen();
+							volumeButtonRef.current?.focus({ preventScroll: true });
+						}}
+					>
+						<button ref={volumeButtonRef} type="button" class="volume-button" onClick={showVolumeSlider}
+							aria-label={`Volume, ${Math.round(volume)} percent`}
+							aria-expanded={volumeOpen}
+							aria-controls={volumePanelId}>
 							<UiIcon id={volumeIcon} />
 						</button>
-						<div class="volume-popover">
+						<div class="volume-popover" id={volumePanelId} inert={!volumeOpen}>
 							<div class="volume-label">{Math.round(volume)}</div>
 							<div class="volume-slider-wrap">
 								<div class="volume-ticks" aria-hidden="true">
@@ -787,6 +866,9 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 									value={volume}
 									onInput={(event) => setVolume(Number(event.currentTarget.value))}
 									aria-label="Global volume"
+									aria-orientation="vertical"
+									aria-valuetext={`${Math.round(volume)}%`}
+									ref={volumeSliderRef}
 								/>
 							</div>
 							<div class="volume-scale">0–200</div>
