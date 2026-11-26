@@ -1,20 +1,36 @@
-{
-  "avatar": "/profile/profile-refined.webp",
+export default {
+  "avatar": "/profile/about-reference-portrait.webp",
   "name": "Qing Yao",
   "cv": null,
   "summary": "I research speech enhancement with diffusion models, turning noisy recordings into clear, natural sound.",
+  "heroRole": "Jiangsu University",
   "monogram": "QY",
   "role": "PhD Student in Speech & Audio Processing",
   "location": "Zhenjiang, China",
   "bio": [
-    "Hi, I'm Qing Yao, a Ph.D. student at Jiangsu University. My research focuses on **generative speech enhancement**, aiming to achieve high-fidelity speech reconstruction through efficient generative modeling.",
-    "I explore two complementary directions: **continuous diffusion models**, particularly Schrödinger bridges, operating in the complex-valued time–frequency domain, and **discrete masked diffusion models** operating on acoustic tokens extracted from neural audio codecs.",
+    "I'm a Ph.D. student at Jiangsu University. My research focuses on **generative speech enhancement**, aiming to achieve high-fidelity speech reconstruction through efficient generative modeling.",
+    "I explore two complementary directions. The first studies **diffusion generative modeling** for speech enhancement using complex-valued speech spectrograms, focusing on the training–inference mismatch and the realism–fidelity trade-off. The second explores speech enhancement using **neural audio codecs and masked diffusion modeling** with discrete speech tokens, focusing on quantization bottlenecks and training efficiency.",
     "Motivated by the ill-posed nature of speech enhancement, I seek to develop generative approaches that reconcile reconstruction fidelity, perceptual naturalness, and computational efficiency, while improving generalization across diverse acoustic conditions."
   ],
   "interests": [
-    "Speech Enhancement",
-    "Diffusion Generative Modeling",
-    "Masked Diffusion Models"
+    {
+      "label": "Speech Enhancement",
+      "illustration": "speech-enhancement",
+      "description": "Recovering clean speech from degraded recordings by removing noise and other distortions. Enhancement can work on waveforms, spectra or latent representations.",
+      "yoHint": "A little less noise, a little more clarity. Qing researches clearer, more natural speech."
+    },
+    {
+      "label": "Diffusion Generative Modeling",
+      "illustration": "diffusion-generative",
+      "description": "Studying diffusion generative models on complex-valued speech spectrograms, with a focus on training–inference mismatch and the trade-off between realism and fidelity.",
+      "yoHint": "Qing studies how diffusion models can make speech spectrograms clearer."
+    },
+    {
+      "label": "Neural Audio Codec",
+      "illustration": "neural-audio-coding",
+      "description": "Studying speech representations learned by neural audio codecs and using masked diffusion to model their discrete audio tokens.",
+      "yoHint": "Qing studies speech tokens from neural audio codecs and how masked diffusion can model them."
+    }
   ],
   "contact": {
     "institution": "Jiangsu University",
@@ -35,16 +51,25 @@
   "news": [
     {
       "date": "2026 · Sep",
+      "headline": "Corrective Forcing preprint released on arXiv",
+      "kind": "preprint",
+      "paperSlug": "CoF",
       "yoHint": "CoF is on arXiv now! You can take a look at the paper, code and Demo.",
       "html": "The preprint <em>“Corrective Forcing: Unified Post-Training for Diffusions and Flows in Generative Speech Enhancement”</em> is now available on <a href=\"https://arxiv.org/abs/2609.24651\" target=\"_blank\" rel=\"noopener\">arXiv</a>, with <a href=\"https://github.com/Yorch233/CoF/\" target=\"_blank\" rel=\"noopener\">open-source code</a> and a <a href=\"/CoF/\">Demo</a>."
     },
     {
       "date": "2026",
+      "headline": "Regularized Schrödinger Bridge accepted by IEEE TASLP",
+      "kind": "publication",
+      "paperSlug": "RSB",
       "yoHint": "RSB was accepted to IEEE TASLP! That’s a lovely milestone for Qing.",
-      "html": "Our paper <em>“Regularized Schrödinger Bridge via Distortion-Perception Perturbation for High-Fidelity Speech Enhancement”</em> is accepted to <a href=\"#publications\">IEEE TASLP</a>."
+      "html": "Our paper <em>“Regularized Schrödinger Bridge via Distortion-Perception Perturbation for High-Fidelity Speech Enhancement”</em> is accepted to IEEE TASLP."
     },
     {
       "date": "2025 · Nov",
+      "headline": "Regularized Schrödinger Bridge preprint released on arXiv",
+      "kind": "preprint",
+      "paperSlug": "RSB",
       "yoHint": "The RSB preprint arrived with code and a Demo. Have a listen!",
       "html": "The preprint <em>“Regularized Schrödinger Bridge via Distortion-Perception Perturbation for High-Fidelity Speech Enhancement”</em> was released on <a href=\"https://arxiv.org/abs/2511.11686\" target=\"_blank\" rel=\"noopener\">arXiv</a>, with <a href=\"https://github.com/Yorch233/RSB\" target=\"_blank\" rel=\"noopener\">open-source code</a> and a <a href=\"/RSB/\">Demo</a>."
     },
@@ -93,4 +118,4 @@
       "technologies": "Natural language understanding and static code analysis."
     }
   ]
-}
+};

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { advanceYo, initialYoState, transitionYo, yoMood, selectYoChain, YO_STATES } from './yo-state.js';
+import { advanceYo, initialYoState, transitionYo, yoMood, yoRequested, selectYoChain, YO_STATES } from './yo-state.js';
 import { yoPose, YO_PROPS } from './yo-pose.js';
 
 const draws = (...values: number[]) => {
@@ -75,6 +75,20 @@ test('direct feedback wins over narration and never resumes a canceled prop chai
 	state = advanceYo(state, 14201, {}, () => .5);
 	expect(state.chain.length).toBe(0);
 	expect(state.reaction).toBeNull();
+});
+
+test('only requested reactions protect their narration, chain steps included', () => {
+	expect(yoRequested(initialYoState())).toBe(false);
+	let state = transitionYo(initialYoState(), { type: 'react', mood: 'hungry' }, 1000);
+	expect(yoRequested(state)).toBe(true);
+	state = advanceYo(state, state.until, {}, () => .5);
+	expect(state.reaction).toBe('eat-burger');
+	expect(yoRequested(state)).toBe(true);
+	state = transitionYo(initialYoState(), { type: 'react', mood: 'speaking', priority: 2 }, 1000);
+	expect(yoRequested(state)).toBe(false);
+	state = advanceYo(initialYoState(), 12000, {}, draws(.5, .5));
+	expect(state.reaction).toBe('daydreaming');
+	expect(yoRequested(state)).toBe(false);
 });
 
 test('every reaction state lasts at least two seconds', () => {

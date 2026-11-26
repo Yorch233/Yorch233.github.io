@@ -22,6 +22,13 @@ export const uiIconCatalog = [
     "secondary": "#bfdfff"
   },
   {
+    "id": "publication",
+    "label": "Publications",
+    "group": "Navigation",
+    "color": "#3189f5",
+    "secondary": "#bfdfff"
+  },
+  {
     "id": "news",
     "label": "News",
     "group": "Navigation",
@@ -309,6 +316,34 @@ export const uiIconCatalog = [
     "secondary": "#bfdfff"
   },
   {
+    "id": "sunrise",
+    "label": "Morning sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff"
+  },
+  {
+    "id": "daytime",
+    "label": "Daytime sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff"
+  },
+  {
+    "id": "sunset",
+    "label": "Evening sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff"
+  },
+  {
+    "id": "night",
+    "label": "Night sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff"
+  },
+  {
     "id": "yo",
     "label": "Yo · Qing's Bot",
     "group": "Appearance",
@@ -468,5 +503,12 @@ export const uiIconCatalog = [
     "group": "Research",
     "color": "#c38247",
     "secondary": "#f5dfc6"
+  },
+  {
+    "id": "neural-codec",
+    "label": "Neural Audio Codec",
+    "group": "Research",
+    "color": "#2f9e77",
+    "secondary": "#cdf2e4"
   }
 ];

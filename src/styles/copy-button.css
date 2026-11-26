@@ -1,0 +1,42 @@
+/* Shared copy-to-clipboard confirmation. A button with .copy-button swaps its
+   copy glyph for a green check (spring scale) while the label crossfades from
+   Copy to Copied. The page script toggles .is-copied for about 1.4s. */
+.copy-button-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.copy-button-glyph {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 180ms ease, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* Keep both glyphs as the icon system's line artwork in the button's own
+   colour; the copied button color is the green confirmation. */
+.copy-button .copy-button-glyph .ui-icon { color: inherit !important; }
+.copy-button .copy-button-glyph .ui-icon > .ui-icon__line { display: block !important; }
+.copy-button .copy-button-glyph .ui-icon > .ui-icon__filled { display: none !important; }
+.copy-button-glyph-check { opacity: 0; transform: scale(.4); }
+.copy-button.is-copied .copy-button-glyph-copy { opacity: 0; transform: scale(.68); }
+.copy-button.is-copied .copy-button-glyph-check { opacity: 1; transform: scale(1); }
+
+.copy-button-label { display: inline-grid; }
+.copy-button-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition: opacity 180ms ease, transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.copy-button-label-done { opacity: 0; transform: translateY(6px) scale(.94); }
+.copy-button.is-copied .copy-button-label-copy { opacity: 0; transform: translateY(-6px) scale(.94); }
+.copy-button.is-copied .copy-button-label-done { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-button-glyph,
+  .copy-button-label > span,
+  .copy-button .ui-icon { transition: none; }
+}

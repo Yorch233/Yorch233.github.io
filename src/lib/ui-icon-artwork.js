@@ -13,6 +13,15 @@ const outline = body => `<g fill="none" stroke="currentColor" stroke-width="1.7"
 const stroke = (d, tone = 'currentColor', width = 1.8) => `<path fill="none" stroke="${tone}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${tone.includes('secondary') ? ' data-icon-tone="secondary"' : ''} d="${d}"/>`;
 const pair = (line, filled) => ({ line: outline(line), filled });
 const cloud = 'M6.3 20a4.3 4.3 0 0 1-.4-8.6 6 6 0 0 1 11.8-.2A4.4 4.4 0 0 1 18 20Z';
+// Sky scenes for the background picker: each hangs above one horizon, which
+// keeps them apart from the plain sun and moon of the theme switch.
+const skyHorizon = 'M3.5 19.5h17';
+const skyGround = rect(5, 20.7, 14, 1.4, .7, secondary);
+const skyHalfSun = 'M7 19.5a5 5 0 0 1 10 0';
+const skyRiseRays = 'M4.8 13.8l1.4 1.1M19.2 13.8l-1.4 1.1';
+const skyDayRays = 'M12 2v1.7M7.2 4 6 2.8M16.8 4 18 2.8M4.8 9H3M19.2 9H21M7.2 14 6 15.2M16.8 14 18 15.2';
+const skyStar = 'M19 3.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5Z';
+const skyScope = body => `<g transform="translate(4.1 3.2) scale(.62)">${body}</g>`;
 const speaker = 'M3.5 9H7l6-5v16l-6-5H3.5Z';
 const speakerFilled = p('M3.5 9H7l5.2-4.4a.8.8 0 0 1 1.3.6v13.6a.8.8 0 0 1-1.3.6L7 15H3.5A1.5 1.5 0 0 1 2 13.5v-3A1.5 1.5 0 0 1 3.5 9Z');
 const arrowLine = 'M3.5 12h17M13.5 5l7 7-7 7';
@@ -33,7 +42,8 @@ export const uiIconArtwork = {
   [circle(2.5, 7, .9, secondary), circle(3.5, 12, .9, secondary), circle(2.5, 17, .9, secondary), circle(6.5, 5, .9, secondary), circle(6.5, 19, .9, secondary), circle(8, 9, 1.3, secondary), circle(8, 15, 1.3, secondary)].join('') + circle(11, 12, 1.8) + circle(19, 12, 4)),
  'masked-diffusion': pair([3, 9, 15].flatMap(y => [2, 8, 14].filter(x => y !== 3 || x !== 14).map(x => rect(x, y, 4.5, 4.5, 1, ''))).join('') + '<g transform="rotate(12 19.5 4.5)"><rect x="17" y="2" width="5" height="5" rx="1"/></g>',
   [3, 9, 15].flatMap(y => [2, 8, 14].filter(x => y !== 3 || x !== 14).map(x => rect(x, y, 4.5, 4.5, 1, secondary))).join('') + '<g transform="rotate(12 19.5 4.5)">' + rect(17, 2, 5, 5, 1) + '</g>'),
- denoising: pair([circle(3, 8, 1, ''), circle(6, 5, 1, ''), circle(3, 16, 1, ''), circle(6, 19, 1, ''), circle(6.5, 12, 1.2, '')].join('') + path('M10 9v6M14 3v18M18 6v12M22 10v4'),
+ 'neural-codec': pair(outline(rect(5.5, 5.5, 13, 13, 3, '')) + stroke('M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3') + stroke('M8.5 12h1.6l1.4-3.2 1.9 6 1.5-4 1.1 1.2h1.5', 'currentColor', 1.4),
+  rect(5.5, 5.5, 13, 13, 3, secondary) + stroke('M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3', 'currentColor', 1.7) + p('M8.5 12.9h1.6l1.3-3 1.8 5.6 1.4-3.7 1 1.1h1.4')), denoising: pair([circle(3, 8, 1, ''), circle(6, 5, 1, ''), circle(3, 16, 1, ''), circle(6, 19, 1, ''), circle(6.5, 12, 1.2, '')].join('') + path('M10 9v6M14 3v18M18 6v12M22 10v4'),
   [circle(3, 8, 1, secondary), circle(6, 5, 1, secondary), circle(3, 16, 1, secondary), circle(6, 19, 1, secondary), circle(6.5, 12, 1.2, secondary)].join('') + rect(8.8, 8, 2.4, 8, 1.2) + rect(12.8, 2, 2.4, 20, 1.2) + rect(16.8, 5, 2.4, 14, 1.2) + rect(20.8, 9, 2.4, 6, 1.2)),
  dereverberation: pair(path('M2.5 10v4M6.5 6v12M10.5 2v20M14.5 8v8M18.5 6v12M22 9v6'),
   rect(1.3, 9, 2.4, 6, 1.2) + rect(5.3, 5, 2.4, 14, 1.2) + rect(9.3, 1, 2.4, 22, 1.2) + rect(13.3, 7, 2.4, 10, 1.2) + rect(17.5, 5, 2, 14, 1, secondary) + rect(21, 8, 2, 8, 1, secondary)),
@@ -61,24 +71,27 @@ export const uiIconArtwork = {
   s(yoSilhouette) + yoGlasses + yoEyes + stroke(yoBow, 'currentColor', 1.6) + rect(11.1, 18.9, 1.8, 1.8, .5)),
  home: pair(path('M3 10.2 12 3l9 7.2M5 9v11h5v-6h4v6h5V9'),
   p('M5 9.4 12 4l7 5.4V20a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1Z') + s('M2.8 9.6 11.2 3a1.3 1.3 0 0 1 1.6 0l8.4 6.6a1.4 1.4 0 0 1-1.7 2.2L12 5.9l-7.5 5.9a1.4 1.4 0 0 1-1.7-2.2Z')),
- user: pair(circle(12, 7, 3.8, '') + path('M4 20a8 8 0 0 1 16 0Z'),
-  circle(12, 6.9, 4.1) + s('M3.6 19.6a8.4 8.4 0 0 1 16.8 0 .9.9 0 0 1-.9.9h-15a.9.9 0 0 1-.9-.9Z')),
+ // Homepage navigation and CV share a balanced outline and duotone grid.
+ user: pair(circle(12, 7.1, 3.5, '') + path('M4.5 20a7.5 7.5 0 0 1 15 0Z'),
+  circle(12, 7, 3.8) + s('M4.1 19.6a7.9 7.9 0 0 1 15.8 0 .9.9 0 0 1-.9.9H5a.9.9 0 0 1-.9-.9Z') + stroke('M4.6 19.8a7.4 7.4 0 0 1 14.8 0', 'currentColor', 1.4)),
  file: pair(path('M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 12h8M8 16h6'),
   p('M14 2.5H6a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 6 21.5h12a2.5 2.5 0 0 0 2.5-2.5V9Z') + s('M14 2.5V7a2 2 0 0 0 2 2h4.5Z') + stroke('M8 12h8M8 16h6', 'var(--ui-icon-secondary)')),
- news: pair(path('M6 5h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8h3Zm0 3v11M10 9h7M14 13h3M14 17h3M9 13h2v4H9Z'),
-  rect(6, 4, 15, 17, 2) + s('M3 8h2v11a1 1 0 0 1-2 0Z') + rect(9, 8, 9, 1.8, .8, secondary) + rect(9, 12, 3.7, 6, .8, secondary) + rect(14, 12.2, 4, 1.6, .8, secondary) + rect(14, 16, 4, 1.6, .8, secondary)),
+ publication: pair(path('M5 18V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H7.5a2.5 2.5 0 1 0 0 5H19M8.5 7.5h7M8.5 11h7'),
+  s('M7.5 16.5H20v5H7.5a2.5 2.5 0 0 1 0-5Z') + p('M5 18V5a2.5 2.5 0 0 1 2.5-2.5H17A2.5 2.5 0 0 1 19.5 5v12H7.5A2.5 2.5 0 0 0 5 19Z') + stroke('M8.5 7.5h7M8.5 11h7M7.5 20h10', 'var(--ui-icon-secondary)', 1.6)),
+ news: pair(path('M6 5h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8h3Zm0 3v11M9.5 9.5h4v4h-4ZM16 10h2M16 13h2M9.5 17h8.5'),
+  rect(5.5, 4, 16, 17, 2.2, secondary) + stroke('M5.5 7.5H3v11a2.5 2.5 0 0 0 5 0', 'currentColor', 2) + rect(9, 8, 4.2, 5.2, .8) + rect(15, 8.5, 3.5, 1.6, .8) + rect(15, 11.8, 3.5, 1.6, .8) + rect(9, 16, 9.5, 1.6, .8)),
  announcement: pair(path('M4 12c3-1.2 5.5-4 7-7M4 16c3-1 6.6-.4 10 1M4 12a2.1 2.1 0 0 0 0 4M6.5 16l2 5h1l-1.4-5.3M17 6l3-3M18 10h4M18 14l4 1.5M17 18l2 3') + '<ellipse cx="12.5" cy="11" rx="2.5" ry="6.3" transform="rotate(-18 12.5 11)"/>',
   p('M6.1 15.1 8 21.3q.3.8 1 .5l.7-.4-1.4-6.5Z') +
   '<path fill="currentColor" opacity=".72" d="M3.8 11.9C6.6 10.8 9 8 10.5 5.4c.6-1.1 1.4-1.2 2.3-.3 2.2 2.2 3.8 7.6 2.6 10.8-.4 1.2-1.1 1.6-2.3 1.1-3.2-1.4-6.2-1.9-8.8-1.3C2 16.3 1.4 12.9 3.8 11.9Z"/>' +
   '<ellipse cx="12.5" cy="11" rx="2" ry="5.8" transform="rotate(-18 12.5 11)" fill="currentColor"/>' +
   '<path fill="currentColor" opacity=".48" d="m11.1 9.7 2.3.4.9 2-2 2.1Z"/>' +
   s('m16.1 6.5 4-4.1.9 2.4-4.1 3.1Zm1.2 2.9 5.7-.4-.2 1.9-5.4-.4Zm.5 3.3 5.2 1.1-.5 2.5-5.3-2.4Zm-1.5 3.8 3.7 3.6-1.7 1.6-3-4.2Z')),
- trophy: pair(path('M6 3h12v5a6 6 0 0 1-12 0ZM6 5H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4M12 14v4M8 21v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1Z'),
-  stroke('M6 5H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4', 'var(--ui-icon-secondary)', 2.4) + p('M6 2.8h12V8a6 6 0 0 1-12 0Z') + rect(10.7, 13, 2.6, 5, .7) + p('M8 18h8l1 3H7Z')),
- mail: pair('<rect x="3" y="5" width="18" height="14" rx="2"/>' + path('m3.8 6.5 7 5.6a2 2 0 0 0 2.4 0l7-5.6'),
+ trophy: pair(path('M6 3.5h12V8a6 6 0 0 1-12 0ZM6 5.5H3.5v1.8a4 4 0 0 0 3.4 4m11.1-5.8h2.5v1.8a4 4 0 0 1-3.4 4M12 14v4M8 21v-.8a2.2 2.2 0 0 1 2.2-2.2h3.6a2.2 2.2 0 0 1 2.2 2.2v.8Z'),
+  stroke('M6 5.5H3.5v1.8a4 4 0 0 0 3.4 4m11.1-5.8h2.5v1.8a4 4 0 0 1-3.4 4', 'var(--ui-icon-secondary)', 2.4) + p('M6 3a.6.6 0 0 1 .6-.6h10.8a.6.6 0 0 1 .6.6v5a6 6 0 0 1-12 0Z') + rect(10.8, 13, 2.4, 5.5, .8, secondary) + p('M9 17.8h6l1.6 3H7.4Z')),
+ mail: pair('<rect x="2.8" y="5" width="18.4" height="14" rx="2.3"/>' + path('m3.6 6.5 7.2 5.6a2 2 0 0 0 2.4 0l7.2-5.6'),
   rect(2.5, 4.5, 19, 15, 2.4) + s('M4.9 4.5h14.2a2.4 2.4 0 0 1 2.3 1.7l-8.2 6.5a2 2 0 0 1-2.4 0L2.6 6.2a2.4 2.4 0 0 1 2.3-1.7Z')),
- cv: pair('<rect x="2.5" y="4.5" width="19" height="15" rx="2"/>' + circle(7.6, 9, 1.8, '') + path('M4.8 15a2.8 2.8 0 0 1 5.6 0ZM13.5 8h4.5M13.5 12h4.5M13.5 16h3'),
-  rect(2.5, 4.5, 19, 15, 2.4) + circle(7.5, 9, 2, secondary) + s('M4.6 15.6a2.9 2.9 0 0 1 5.8 0Z') + stroke('M13.5 8h4.5M13.5 12h4.5M13.5 16h3', 'var(--ui-icon-secondary)')),
+ cv: pair('<rect x="2.5" y="4.5" width="19" height="15" rx="2.2"/>' + circle(7.7, 9, 1.8, '') + path('M4.9 15a2.8 2.8 0 0 1 5.6 0ZM13.5 9h4.5M13.5 13h4.5M13.5 16h3'),
+  rect(2.5, 4.5, 19, 15, 2.5, secondary) + circle(7.7, 9.2, 1.9) + p('M4.7 15.3a3 3 0 0 1 6 0 .5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5Z') + stroke('M13.2 9h4.8M13.2 12.5h4.8M13.2 16h3.2', 'currentColor', 1.6)),
  cap: pair(path('m2 8 10-5 10 5-10 5ZM6 10v6a10 10 0 0 0 12 0v-6M21 9v8m0 0-1 3h2Z'),
   s('M6 9h12v7a10 10 0 0 1-12 0Z') + p('m2 7.5 9.4-4.7a1.3 1.3 0 0 1 1.2 0L22 7.5 12 12.8Z') + stroke('M21 8v9', 'currentColor', 1.6) + circle(21, 18, 1.3)),
  people: pair(circle(8, 7, 3.2, '') + circle(17, 9, 2.6, '') + path('M2 20a6 6 0 0 1 12 0Zm12-5a5 5 0 0 1 8 4v1h-6'),
@@ -158,8 +171,16 @@ export const uiIconArtwork = {
   circle(12, 12, 5) + stroke('M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4', 'var(--ui-icon-secondary)', 2.3)),
  moon: pair(path('M20.5 15a9 9 0 1 1-11-12.1 9.7 9.7 0 0 0 11 12.1Z'),
   p('M20.8 14.6A9.5 9.5 0 1 1 10.2 2.5a9.4 9.4 0 0 0 10.6 12.1Z') + s('M10.2 2.5a9.4 9.4 0 0 0 10.6 12.1 7 7 0 0 1-10.6-12.1Z')),
- cloud: pair(path('M10 6a5 5 0 0 1 9 3 4 4 0 0 1 1 7') + path(cloud),
+ cloud: pair(path(cloud),
   s('M7.5 9a5.8 5.8 0 0 1 11.3-.9 4.3 4.3 0 0 1 1 8.4H8Z') + p(cloud)),
+ sunrise: pair(path('M12 3v6M9.7 5.3 12 3l2.3 2.3') + path(skyRiseRays) + path(skyHalfSun) + path(skyHorizon),
+  s(skyHalfSun + 'Z') + stroke('M12 3v6M9.7 5.3 12 3l2.3 2.3' + skyRiseRays + skyHalfSun + skyHorizon) + skyGround),
+ sunset: pair(path('M12 3v6M9.7 6.7 12 9l2.3-2.3') + path(skyRiseRays) + path(skyHalfSun) + path(skyHorizon),
+  s(skyHalfSun + 'Z') + stroke('M12 3v6M9.7 6.7 12 9l2.3-2.3' + skyRiseRays + skyHalfSun + skyHorizon) + skyGround),
+ daytime: pair(circle(12, 9, 3.8, '') + path(skyDayRays) + path(skyHorizon),
+  circle(12, 9, 3.8, secondary) + stroke(skyDayRays + skyHorizon) + skyGround),
+ night: pair(skyScope(path('M20.5 15a9 9 0 1 1-11-12.1 9.7 9.7 0 0 0 11 12.1Z')) + path('M19 3.8v4M17 5.8h4') + path(skyHorizon),
+  skyScope(p('M20.8 14.6A9.5 9.5 0 1 1 10.2 2.5a9.4 9.4 0 0 0 10.6 12.1Z') + s('M10.2 2.5a9.4 9.4 0 0 0 10.6 12.1 7 7 0 0 1-10.6-12.1Z')) + p(skyStar) + stroke(skyHorizon) + skyGround),
  sparkle: pair('<g data-sparkle="large">' + path('M9 5c1 5 3 7 7 8-4 1-6 3-7 8-1-5-3-7-7-8 4-1 6-3 7-8Z') + '</g><g data-sparkle="small">' + path('M19 2c.5 2.5 1.5 3.5 4 4-2.5.5-3.5 1.5-4 4-.5-2.5-1.5-3.5-4-4 2.5-.5 3.5-1.5 4-4Z') + '</g>',
   '<g data-sparkle="large">' + p('M9 5c1 5 3 7 7 8-4 1-6 3-7 8-1-5-3-7-7-8 4-1 6-3 7-8Z') + '</g><g data-sparkle="small">' + s('M19 2c.5 2.5 1.5 3.5 4 4-2.5.5-3.5 1.5-4 4-.5-2.5-1.5-3.5-4-4 2.5-.5 3.5-1.5 4-4Z') + '</g>'),
  'arrow-right': pair(path(arrowLine), arrowFill),

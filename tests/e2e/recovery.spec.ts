@@ -41,7 +41,7 @@ test.describe('Reading and audio recovery', () => {
 		await expect(papers.nth(1).locator('.pub-abstract')).toBeHidden();
 		await page.locator('.toplink[href="#news"]').click();
 		await expect(page.locator('.news-toggle')).toHaveAttribute('aria-expanded', 'true');
-		await expect(page.locator('.meet-card')).toHaveCount(1);
+		await expect(page.locator('.home-reading-card')).toHaveCount(1);
 		await expect(page.locator('.pub')).toHaveCount(0);
 	});
 
@@ -101,21 +101,39 @@ test.describe('Reading and audio recovery', () => {
 		await expect(page.locator('#main-content')).toBeFocused();
 	});
 
-	for (const theme of ['light', 'dark'] as const) {
-		test(`cold ${theme} visits preload only the matching cloud texture`, async ({ page }) => {
+	test('Back to the homepage skip link restores focus to the main content', async ({ page }) => {
+		await seenWelcome(page);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/#about');
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+		await page.locator('.skip-link').focus();
+		await page.locator('.skip-link').press('Enter');
+		await expect(page).toHaveURL(/#main-content$/);
+		await page.locator('.toplink[href="#news"]').click();
+		await expect(page.locator('#section-heading')).toHaveText('News');
+		await page.goBack();
+		await expect(page).toHaveURL(/#main-content$/);
+		await expect(page.locator('#main-content')).toBeFocused();
+	});
+
+	for (const [theme, expected] of [['light', 'day'], ['dark', 'night']]) {
+		test(`cold ${theme} visits preload only the ${expected} panorama`, async ({ page }) => {
 			const textures: string[] = [];
 			page.on('request', request => {
-				if (/\/backgrounds\/cloud-(sky|dusk)-v1\.webp$/.test(request.url())) textures.push(request.url());
+				if (/\/backgrounds\/sky-.*-panorama-v1\.webp$/.test(request.url())) textures.push(request.url());
 			});
 			await seenWelcome(page);
-			await page.addInitScript(value => localStorage.setItem('home-theme.v1', value), theme);
+			await page.addInitScript(({ theme }) => {
+				localStorage.setItem('home-theme.v1', theme);
+				Date.prototype.getHours = () => 13;
+			}, { theme });
 			await page.goto('/');
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 			await expect(page.locator('html')).toHaveClass(/is-revealed/);
-			const asset = theme === 'dark' ? 'cloud-dusk-v1.webp' : 'cloud-sky-v1.webp';
+			const asset = `sky-${expected}-panorama-v1.webp`;
 			await expect.poll(() => textures.length).toBeGreaterThan(0);
 			expect(textures.every(url => url.endsWith(asset))).toBe(true);
-			await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute('href', `/backgrounds/${asset}`);
+			await expect(page.locator('link[rel="preload"][as="image"][href*="panorama"]')).toHaveAttribute('href', `/backgrounds/${asset}`);
 		});
 	}
 

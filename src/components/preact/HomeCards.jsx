@@ -1,82 +1,115 @@
-import { useId, useRef, useState } from 'preact/hooks';
-import profile from '../../data/profile.json';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import profile from '../../data/profile.js';
 import { publications } from '../../data/publications.js';
 import UiIcon from './UiIcon.jsx';
 import CitationDialog from './CitationDialog.jsx';
+import Collapse from './Collapse.jsx';
 import Timeline from './Timeline.jsx';
+import { NewsKind, NewsResources } from './NewsDetails.jsx';
 import DemoLink from './DemoLink.jsx';
+import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '../../lib/collapse-motion.js';
 
 export const Icon = UiIcon;
 const rich = (text) => ({ __html: text });
-const renderBio = (text) => text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => part.startsWith('**') && part.endsWith('**')
-	? <strong key={index}>{part.slice(2, -2)}</strong>
-	: part);
-const bioHints = [
-	'Qing works on generative speech enhancement and aims for clear, faithful audio.',
-	'He explores continuous diffusion like Schrödinger bridges and discrete models that work with audio codec tokens.',
-	'He wants speech to sound natural, stay faithful and work efficiently across different acoustic conditions.'
-];
-const EmailLink = () => <a class="profile-email" data-yo-say="This is Qing's email address. Send him a note any time." href={'mailto:' + profile.contact.email}><Icon id="mail" /><span>{profile.contact.email}</span></a>;
-const GithubLink = () => <a class="profile-github" aria-label="GitHub: Yorch233" data-yo-say="Explore Qing's projects and open-source work on GitHub." href={profile.contact.github} target="_blank" rel="noopener"><Icon id="github" /><span>Yorch233</span></a>;
-const HuggingFaceLink = () => <a class="profile-huggingface" aria-label="Hugging Face: Yorch233" data-yo-say="Visit Qing's Hugging Face profile for models and research resources." href={profile.contact.huggingFace} target="_blank" rel="noopener"><Icon id="huggingface" /><span>Yorch233</span></a>;
-const OrcidLink = ({ className }) => <a class={className} data-yo-say="You can find Qing's research record through his ORCID." href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener"><Icon id="orcid" /><span>ORCID: {profile.contact.orcid}</span></a>;
-const interestHints = {
-	'Speech Enhancement': 'A little less noise, a little more clarity. Qing researches clearer, more natural speech.',
-	'Diffusion Generative Modeling': 'Qing looks at how diffusion models can bring clearer speech back from a noisy recording.',
-	'Masked Diffusion Models': 'Qing is also exploring masked diffusion models to help clean up speech.'
-};
 const paperHints = {
 	RSB: 'RSB aims to make speech clearer while keeping it close to the original and natural to hear. It also works on the mistakes that can pile up over several sampling steps.',
 	CoF: 'CoF gives diffusion and flow models extra training on the paths they generate themselves. The idea is to help them handle the states they meet when you actually use them.'
 };
-const interestArtwork = {
-	'Speech Enhancement': '/research-icons/v1/speech-enhancement-128.png',
-	'Diffusion Generative Modeling': '/research-icons/v1/diffusion-generative-128.png',
-	'Masked Diffusion Models': '/research-icons/v1/masked-diffusion-128.png'
-};
-const compactInterestLabels = {
-	'Speech Enhancement': ['Speech', 'Enhancement'],
-	'Diffusion Generative Modeling': ['Generative', 'Diffusion'],
-	'Masked Diffusion Models': ['Masked', 'Diffusion']
-};
-
-export function AboutCard({ welcome = false }) {
-	const biography = <>{profile.bio.map((paragraph, index) => <p class={index === 0 ? 'lede' : 'about-copy'} data-yo-say={bioHints[index]} key={`bio-${index}`}>{renderBio(paragraph)}</p>)}</>;
-	const meta = <div class="meta profile-meta">
-		<div class="profile-identifiers" aria-label="ORCID, email, GitHub and Hugging Face">
-			<OrcidLink className="profile-orcid" />
-			<EmailLink />
-			<GithubLink />
-			<HuggingFaceLink />
-		</div>
-	</div>;
-	return <>
-		{welcome ? <div class="profile-overview">
-			<div class="profile-portrait" data-yo-say="That's Qing! I'm the little cloud keeping him company."><img class="hero-avatar" src={profile.avatar} alt="" width="320" height="320" decoding="async" /></div>
-			<div class="profile-story">
-				<p class="hero-kicker" data-yo-say="Start here: meet Qing and get to know his research."><span aria-hidden="true">—</span> About Me</p>
-			<h1 class="hero-name" tabIndex={-1} data-yo-say="This is Qing Yao! He's a PhD student working on speech and generative models.">{profile.name}</h1>
-				{meta}{biography}
-			</div>
-		</div> : <>{meta}{biography}</>}
-		<section class="research-focus" aria-labelledby="research-focus-title" data-yo-say="Here’s what Qing likes working on. Hover one and I'll tell you a little more.">
-			<h3 id="research-focus-title">Research interests</h3>
-			<div class="interests">{profile.interests.map(interest => <span class="chip" key={interest} data-yo-say={interestHints[interest]}>{welcome && <img class="research-interest-art" src={interestArtwork[interest]} alt="" width="128" height="128" loading="lazy" decoding="async" />}<span class="research-interest-label">{interest}</span><span class="research-interest-compact" aria-hidden="true">{(compactInterestLabels[interest] || [interest]).map(line => <span key={line}>{line}</span>)}</span></span>)}</div>
-		</section>
-	</>;
-}
-
 export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () => {} } = {}) {
 	const timelineId = useId();
-	const items = (all ? profile.news : profile.news.slice(0, 4)).map(item => {
+	const listRef = useRef(null);
+	const sweepRef = useRef(null);
+	const pendingRef = useRef(null);
+	const [closing, setClosing] = useState(false);
+	const showingAll = all || closing;
+	const items = (showingAll ? profile.news : profile.news.slice(0, 4)).map(item => {
 		const award = item.awardId ? profile.awards.find(entry => entry.id === item.awardId) : null;
-		return { ...item, id: item.awardId, award, yoHint: item.yoHint || award?.yoHint };
+		const paper = item.paperSlug ? publications.find(entry => entry.slug === item.paperSlug) : null;
+		return { ...item, id: item.awardId, award, paper, yoHint: item.yoHint || award?.yoHint };
 	});
+	useEffect(() => () => {
+		sweepRef.current?.cancel();
+		sweepRef.current = null;
+	}, []);
+	const toggle = () => {
+		const wrapper = listRef.current;
+		if (!wrapper) {
+			setAll(!all);
+			return;
+		}
+		if (prefersReducedMotion()) {
+			setClosing(false);
+			setAll(!all);
+			return;
+		}
+		// Capture the live height before Preact swaps the item set; the layout
+		// effect below runs once the new list is in the DOM.
+		pendingRef.current = { close: all, from: wrapper.getBoundingClientRect().height };
+		if (all) {
+			setClosing(true);
+			setAll(false);
+		} else {
+			setAll(true);
+		}
+	};
+	// One shared spring sweeps the timeline between the four latest items and
+	// the full list. The extra items stay mounted while the list collapses,
+	// then render out once the list reaches the four-item height.
+	useLayoutEffect(() => {
+		const pending = pendingRef.current;
+		pendingRef.current = null;
+		const wrapper = listRef.current;
+		if (!pending || !wrapper) return;
+		sweepRef.current?.cancel();
+		sweepRef.current = null;
+		wrapper.style.overflow = 'hidden';
+		wrapper.inert = pending.close;
+		const natural = measureNaturalHeight(wrapper);
+		let target = natural;
+		if (pending.close) {
+			const fourth = wrapper.querySelectorAll('.timeline-item')[3];
+			target = fourth
+				? fourth.getBoundingClientRect().bottom
+					- parseFloat(getComputedStyle(fourth).paddingBottom || '0')
+					- wrapper.getBoundingClientRect().top
+				: 0;
+		}
+		if (typeof wrapper.animate !== 'function' || Math.abs(target - pending.from) < 1) {
+			wrapper.style.overflow = '';
+			wrapper.inert = false;
+			if (pending.close) setClosing(false);
+			return;
+		}
+		const animation = wrapper.animate(
+			[{ height: `${pending.from}px` }, { height: `${target}px` }],
+			{ duration: COLLAPSE_DURATION, easing: COLLAPSE_EASING }
+		);
+		sweepRef.current = animation;
+		animation.finished.then(() => {
+			if (sweepRef.current !== animation) return;
+			sweepRef.current = null;
+			wrapper.inert = false;
+			if (!pending.close) {
+				wrapper.style.overflow = '';
+				return;
+			}
+			// Hold the four-item height until the list re-renders without the
+			// extra items, so releasing the inline height causes no jump.
+			wrapper.style.height = `${target}px`;
+			setClosing(false);
+			requestAnimationFrame(() => {
+				wrapper.style.height = '';
+				wrapper.style.overflow = '';
+			});
+		}).catch(() => {});
+	}, [all, closing]);
 	return <>
-		<Timeline id={timelineId} items={items} renderItem={item => item.award
-			? <p>Received a <span class="accent">{item.award.title}</span> in <AwardCompetition item={item.award} />, as {item.award.role.toLowerCase()} and {item.award.contribution.toLowerCase()}. <a href="#awards" data-yo-say="Want to see what the team built? Take a look at the award details.">View award details</a>.</p>
-			: <p dangerouslySetInnerHTML={rich(item.html)} />} />
-		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={() => setAll(!all)}>
+		<div class="news-collapse" ref={listRef}>
+			<Timeline id={timelineId} items={items} renderType={item => <NewsKind item={item} />} renderItem={item => item.award
+				? <p>Received a <span class="accent">{item.award.title}</span> in <AwardCompetition item={item.award} />, as {item.award.role.toLowerCase()} and {item.award.contribution.toLowerCase()}. <a href="#awards" data-yo-say="Want to see what the team built? Take a look at the award details.">View award details</a>.</p>
+				: <><p dangerouslySetInnerHTML={rich(item.html)} />{item.kind === 'publication' && <NewsResources item={item} paper={item.paper} />}</>} />
+		</div>
+		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
 			{all ? 'Show less' : 'View all news'} <Icon id={all ? 'arrow-up' : 'arrow-down'} />
 		</button>}
 	</>;
@@ -168,13 +201,13 @@ function PublicationAbstract({ paper, expanded = false, onExpandedChange }) {
 				data-yo-say="Open this to read the complete abstract."
 				onClick={() => toggle(true)}>Expand</button>}
 		</p>
-		<div class="pub-abstract" id={abstractId} hidden={!expanded}>
+		<Collapse open={expanded} id={abstractId} class="pub-abstract">
 			<p class="pub-summary" data-yo-say={paperHints[paper.slug]}><span class="pub-inline-tag">Abstract</span>{paper.abstract}</p>
 			{expanded && <button type="button" ref={expandedToggle} class="pub-abstract-toggle" aria-expanded={true}
 				aria-controls={abstractId} aria-label={'Collapse abstract for ' + paper.slug}
 				data-yo-say="You can tuck the abstract away again."
 				onClick={() => toggle(false)}>Collapse</button>}
-		</div>
+		</Collapse>
 	</>;
 }
 
@@ -209,17 +242,33 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 	</>;
 }
 
+// The profile rows name the platform and show its account, so a visitor can
+// find Qing there without following the link.
+const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
+
 export function ContactCard() {
 	return <div class="card-contact">
 		<div class="contact-primary">
-			<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app."><Icon id="mail" /><span class="contact-email">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</span></a>
-			<p class="contact-location" data-yo-say={'Qing is based in ' + profile.location + '.'}><Icon id="pin" /><span>{profile.location}</span></p>
+			<div class="contact-identity">
+				<div class="contact-portrait"><img src={profile.avatar} alt="" width="160" height="160" /></div>
+				<div class="contact-person">
+					<h3>{profile.name}</h3>
+					<p>{profile.role}</p>
+					<p>{profile.heroRole}</p>
+				</div>
+			</div>
+			<div class="contact-banner-content">
+				<p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>
+				<div class="contact-actions">
+					<a class="contact-address contact-mail" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app."><i class="contact-mail-fill" aria-hidden="true" /><Icon id="mail" /><span>Email Qing</span></a>
+				</div>
+			</div>
 		</div>
 		<section class="contact-social" aria-labelledby="contact-profiles-title">
 			<h3 id="contact-profiles-title">Research profiles</h3>
 			<div class="contact-profile-list">
-				<a class="contact-profile" href={profile.contact.github} target="_blank" rel="noopener" data-yo-say="Explore Qing's projects and open-source work on GitHub."><Icon id="github" /><span class="contact-profile-copy"><strong>GitHub</strong></span><Icon id="arrow-right" /></a>
-				<a class="contact-profile" href={profile.contact.huggingFace} target="_blank" rel="noopener" data-yo-say="Visit Qing's Hugging Face profile for models and research resources."><Icon id="huggingface" /><span class="contact-profile-copy"><strong>Hugging Face</strong></span><Icon id="arrow-right" /></a>
+				<a class="contact-profile" href={profile.contact.github} target="_blank" rel="noopener" data-yo-say="Explore Qing's projects and open-source work on GitHub."><Icon id="github" /><span class="contact-profile-copy"><strong>GitHub</strong><span>{profileHandle(profile.contact.github)}</span></span><Icon id="arrow-right" /></a>
+				<a class="contact-profile" href={profile.contact.huggingFace} target="_blank" rel="noopener" data-yo-say="Visit Qing's Hugging Face profile for models and research resources."><Icon id="huggingface" /><span class="contact-profile-copy"><strong>Hugging Face</strong><span>{profileHandle(profile.contact.huggingFace)}</span></span><Icon id="arrow-right" /></a>
 				<a class="contact-profile" href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener" data-yo-say="You can find Qing's research record through his ORCID."><Icon id="orcid" /><span class="contact-profile-copy"><strong>ORCID</strong><span>{profile.contact.orcid}</span></span><Icon id="arrow-right" /></a>
 			</div>
 		</section>

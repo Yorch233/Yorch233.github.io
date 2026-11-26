@@ -23,7 +23,9 @@ test('independent history entries keep distinct reading positions and expansion 
 	const later = withHomeEntry(before, { ...entry(), id: 'entry-2', scrollY: 0, reading: copyReadingState() });
 	expect(readHomeEntry(before)?.scrollY).toBe(650);
 	expect(readHomeEntry(before)?.reading.abstracts.CoF).toBe(true);
+	expect(readHomeEntry(before)?.reading.news).toBe(true);
 	expect(readHomeEntry(later)?.scrollY).toBe(0);
+	expect(readHomeEntry(later)?.reading.news).toBe(false);
 	expect(readHomeEntry(later)?.reading.abstracts.CoF).toBeUndefined();
 });
 

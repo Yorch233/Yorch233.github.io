@@ -15,6 +15,9 @@ const YO_GROUPS = [
 const cooldown = { boring: 120000, 'eat-burger': 360000, 'drink-coffee': 180000, happy: 5000, embarrassed: 20000 };
 const aliases = { spacey: 'daydreaming', sleepy: 'waiting', surprised: 'happy', listening: 'waiting' };
 const normalizeYoMood = mood => aliases[mood] || mood;
+// A requested reaction (priority 3 or above) outranks narration and survives
+// the reading context; automatic chains and speech do not.
+export const yoRequested = state => state.reaction !== null && state.priority >= 3;
 export const initialYoState = (now = 0) => ({
 	lastActivity: now, reaction: null, until: 0, priority: 0,
 	chain: [], group: null, lastGroup: null, cooldowns: {}, starts: [],
@@ -101,7 +104,7 @@ export function yoMood(state, now, { reading = false, paused = false, audio = fa
 	if (state.presence !== 'visible') return state.presence;
 	const reaction = now < state.until ? state.reaction : null;
 	if (audio) return 'waiting';
-	if (reading) return reaction && state.priority >= 3 ? reaction : pending || state.pendingAt !== null && now - state.pendingAt >= 300 ? 'waiting' : 'studying';
+	if (reading) return reaction && yoRequested(state) ? reaction : pending || state.pendingAt !== null && now - state.pendingAt >= 300 ? 'waiting' : 'studying';
 	if (reaction) return reaction;
 	if (paused) return 'idle';
 	if (pending || state.pendingAt !== null && now - state.pendingAt >= 300) return 'waiting';

@@ -1,14 +1,17 @@
-// CSS owns the drift; hidden tabs retain their position without running motion.
-const syncCloudVisibility = () => {
-	document.documentElement.dataset.cloudsPaused = String(document.hidden);
+// Pause the decorative cloud motion in hidden tabs and resume on return.
+const root = document.documentElement;
+const abort = new AbortController();
+const syncVisibility = () => { root.dataset.cloudsPaused = String(document.hidden); };
+
+syncVisibility();
+document.addEventListener('visibilitychange', syncVisibility, { signal: abort.signal });
+window.addEventListener('pageshow', syncVisibility, { signal: abort.signal });
+
+const dispose = () => {
+	abort.abort();
+	delete root.dataset.cloudsPaused;
 };
-syncCloudVisibility();
-document.addEventListener('visibilitychange', syncCloudVisibility);
-const disposeClouds = () => {
-	document.removeEventListener('visibilitychange', syncCloudVisibility);
-	delete document.documentElement.dataset.cloudsPaused;
-};
-document.addEventListener('astro:before-swap', disposeClouds, { once: true });
-window.addEventListener('pagehide', (event) => {
-	if (!event.persisted) disposeClouds();
-}, { once: true });
+document.addEventListener('astro:before-swap', dispose, { signal: abort.signal, once: true });
+window.addEventListener('pagehide', event => {
+	if (!event.persisted) dispose();
+}, { signal: abort.signal });

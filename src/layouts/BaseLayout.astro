@@ -4,8 +4,11 @@ import '../styles/motion.css';
 import '../styles/components.css';
 import '../styles/ui-icons.css';
 import '../styles/glass-tiers.css';
+import '../styles/desktop-glass.css';
 import '../styles/selection.css';
-import { SITE_FAVICON_URL, SITE_LOGO_URL, SITE_TOUCH_ICON_URL } from '../lib/site-logo.js';
+import '../styles/copy-button.css';
+import { SITE_FAVICON_URL, SITE_TOUCH_ICON_URL } from '../lib/site-logo.js';
+import profile from '../data/profile.js';
 interface Props {
 	title: string;
 	description?: string;
@@ -17,6 +20,7 @@ const {
 	description = 'Qing Yao — diffusion-based generative modeling and speech enhancement.',
 	bodyClass = ''
 } = Astro.props;
+const isHome = bodyClass === 'home-ref';
 ---
 
 <!doctype html>
@@ -25,24 +29,35 @@ const {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
-		<meta name="theme-color" content={bodyClass === 'home-ref' ? '#f7faff' : '#fcfbf8'} />
-		{bodyClass === 'home-ref' && <script is:inline>
+		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
+		{isHome && <script is:inline>
 			(function () {
 				var theme;
 				try { theme = localStorage.getItem('home-theme.v1'); } catch {}
 				if (theme !== 'light' && theme !== 'dark') theme = 'light';
 				document.documentElement.dataset.theme = theme;
 				document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#111b2b' : '#f7faff');
+			})();
+		</script>}
+		{isHome && <script is:inline>
+			(function () {
+				var dark = document.documentElement.dataset.theme === 'dark';
 				var background = document.createElement('link');
 				background.rel = 'preload';
 				background.as = 'image';
-				background.href = theme === 'dark' ? '/backgrounds/cloud-dusk-v1.webp' : '/backgrounds/cloud-sky-v1.webp';
+				background.href = '/backgrounds/sky-' + (dark ? 'night' : 'day') + '-panorama-v1.webp';
 				background.setAttribute('fetchpriority', 'high');
 				document.head.appendChild(background);
+				var haze = document.createElement('link');
+				haze.rel = 'preload';
+				haze.as = 'image';
+				haze.href = '/backgrounds/cloud-' + (dark ? 'dusk' : 'sky') + '-v1.webp';
+				document.head.appendChild(haze);
 			})();
 		</script>}
 		<link rel="icon" href={SITE_FAVICON_URL} type="image/svg+xml" />
 		<link rel="apple-touch-icon" href={SITE_TOUCH_ICON_URL} sizes="180x180" />
+		{isHome && <link rel="preload" href={profile.avatar} as="image" />}
 		<link rel="preload" href="/fonts/MiSans-Latin-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="license" href="/fonts/MiSans-License.pdf" title="MiSans font license" />
 		<title>{title}</title>
@@ -50,93 +65,56 @@ const {
 		<script is:inline>document.documentElement.classList.add("js","is-loading");</script>
 	</head>
 	<body class={bodyClass}>
-		<div class="page-loader" aria-hidden="true">
-			<div class="page-loader-inner">
-				<img class="page-loader-avatar" src={SITE_LOGO_URL} width="80" height="80" alt="" decoding="async" fetchpriority="high" />
-				<span class="page-loader-wordmark">Loading</span>
-				<span class="page-loader-wave"><span></span><span></span><span></span><span></span><span></span></span>
+		<div class:list={['page-loader', isHome ? 'page-loader--home' : 'page-loader--demo']} aria-hidden="true">
+			<div class="page-loader-content">
+				{isHome ? <>
+					<span class="page-loader-avatar"><img src={profile.avatar} alt="" width="160" height="160" decoding="async" /></span>
+					<span class="page-loader-name">{profile.name}</span>
+					<span class="page-loader-progress"><span></span></span>
+				</> : <span class="page-loader-spinner"></span>}
 			</div>
 		</div>
 		<slot />
 		<script is:inline>
 			(function () {
 				var de = document.documentElement;
-				var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-				var fired = false;
-				var revealContainers = [
-					'.layout', '#main-content', '.meet', '.meet-main', '.meet-greet', '.home-about', '.home-explore',
-					'.meet-card', '.meet-card-head', '.card-body', '.meet-more',
-					'.rsb-page', '.cof-page', '.rsb-article', '.cof-article', '.rsb-hero', '.cof-hero',
-					'.rsb-section', '.cof-section'
-				];
-				var fixedUi = '.meet-yo, .topbar .actions-pill';
-				var containsFixedUi = function (element) {
-					var found = element.querySelectorAll(fixedUi);
-					for (var i = 0; i < found.length; i += 1) {
-						if (getComputedStyle(found[i]).position === 'fixed') return true;
-					}
-					return false;
-				};
-				var prepareRows = function () {
-					if (reduce) return 0;
-					var elements = new Set();
-					revealContainers.forEach(function (selector) {
-						document.querySelectorAll(selector).forEach(function (container) {
-					Array.prototype.forEach.call(container.children, function (element) {
-						if (/^(SCRIPT|STYLE|TEMPLATE)$/.test(element.tagName)) return;
-						/* Demo blocks own their scroll-triggered fade; the row reveal
-						   would force them visible with !important. */
-						if ((element.classList.contains('rsb-fade') || element.classList.contains('cof-fade')) && !element.classList.contains('is-revealed')) return;
-								var style = getComputedStyle(element);
-								if (style.display === 'none' || style.visibility === 'hidden' || style.position === 'absolute' || style.position === 'fixed') return;
-								/* A reveal transform turns its element into the containing block
-								   for fixed descendants, floating the homepage companion and the
-								   compact bottom nav mid-screen until is-revealed snaps them back.
-								   Skip ancestors of fixed UI; their children still reveal. Keep
-								   fixedUi in sync with fixed-position elements inside these
-								   containers. */
-								if (containsFixedUi(element)) return;
-								var rect = element.getBoundingClientRect();
-								if (rect.width && rect.height) elements.add(element);
-							});
-						});
-					});
-					var ordered = Array.from(elements).map(function (element) {
-						return { element: element, top: element.getBoundingClientRect().top + window.scrollY };
-					}).sort(function (a, b) { return a.top - b.top; });
-					var rows = [];
-					ordered.forEach(function (entry) {
-						var row = rows[rows.length - 1];
-						if (!row || entry.top - row.top > 12) rows.push(row = { top: entry.top, elements: [] });
-						row.elements.push(entry.element);
-					});
-					rows.forEach(function (row, index) {
-						row.elements.forEach(function (element) {
-							element.classList.add('page-reveal-row');
-							element.style.setProperty('--page-reveal-delay', Math.min(index * 42, 1260) + 'ms');
-						});
-					});
-					return Math.min(Math.max(rows.length - 1, 0) * 42, 1260) + 420;
-				};
+				var loader = document.querySelector('.page-loader');
 				var ready = function () {
-					if (fired) return;
-					fired = true;
-					var revealDuration = prepareRows();
-					/* Phase 2: fade the white splash, then reveal horizontal rows from top to bottom. */
+					var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+					var home = loader.classList.contains('page-loader--home');
+					var duration = parseFloat(getComputedStyle(loader).getPropertyValue('--loader-handoff')) || 0;
 					de.classList.add('is-ready', 'is-revealing');
-					de.classList.remove('is-loading');
-					setTimeout(function () {
-						de.classList.remove('is-revealing');
-						de.classList.add('is-revealed');
-						window.dispatchEvent(new CustomEvent('page:ready'));
-					}, reduce ? 0 : revealDuration);
+					if (!home) de.classList.remove('is-loading');
+					var finish = function () {
+						clearTimeout(fallback);
+						loader.removeEventListener('transitionend', onLoaderEnd);
+						loader.hidden = true;
+						de.classList.remove('is-loading', 'is-revealing');
+						var entrance = { finished: [] };
+						if (!reduced && home) {
+							window.dispatchEvent(new CustomEvent('home:entrance', { detail: entrance }));
+						}
+						Promise.all(entrance.finished).then(function () {
+							de.classList.add('is-revealed');
+							window.dispatchEvent(new CustomEvent('page:ready'));
+						});
+					};
+					var onLoaderEnd = function (event) {
+						if (event.target === loader && event.propertyName === 'opacity') finish();
+					};
+					var fallback;
+					if (reduced) finish();
+					else {
+						loader.addEventListener('transitionend', onLoaderEnd);
+						fallback = setTimeout(finish, duration + 80);
+					}
 				};
 				var fonts = document.fonts ? document.fonts.ready.catch(function () {}) : Promise.resolve();
 				var fontDeadline = Promise.race([fonts, new Promise(function (r) { setTimeout(r, 1500); })]);
 				// Start the minimum after a paint opportunity, including reduced motion.
 				var minimumVisible = new Promise(function (resolve) {
 					requestAnimationFrame(function () {
-						requestAnimationFrame(function () { setTimeout(resolve, 777); });
+						requestAnimationFrame(function () { setTimeout(resolve, loader.classList.contains('page-loader--home') ? 1500 : 777); });
 					});
 				});
 				Promise.all([fontDeadline, minimumVisible]).then(ready);

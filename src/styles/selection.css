@@ -17,8 +17,8 @@ input[type='range'] {
 /* Page chrome and loading state. */
 .page-loader,
 .home-clouds,
-.home-ref :is(.skip-link, .brand, .toplink, .meet-more-label, .topic-pill, .link-pill, .chip),
-.home-ref .meet-yo,
+.home-ref :is(.skip-link, .brand, .toplink, .topic-pill, .link-pill, .chip),
+.home-ref .yo-companion,
 .home-ref .yo-welcome,
 .home-ref .citation-dialog :is(.citation-header, .citation-tabs, .citation-footer) {
   -webkit-user-select: none;

@@ -1,0 +1,87 @@
+/* Homepage: a quiet cartoon companion and soft toy-like controls.
+   Override shared tokens here so academic demos keep their own styling. */
+body.home-ref {
+  isolation: isolate;
+  min-height: 100dvh; overflow: visible;
+  background-color: var(--bg); color: var(--ink);
+  color-scheme: light; --card-head: #fafcff; --primary: #2f68c4; --primary-hover: #24549e; --primary-rim: #24549e;
+  --bg: #f7faff; --surface: #fff; --ink: #25364d; --muted: #5e6e84;
+  --line: #dce6f2; --line-soft: #edf2f8;
+  --accent: #2f68c4; --accent-deep: #24549e;
+  --accent-soft: #edf4ff; --accent-line: #b9cfee;
+  --accent-bright-soft: #f0f6ff;
+  --amber: #e9a84b; --amber-ink: #3a2a12;
+  --display: var(--sans);
+  --radius-s: 12px; --radius-m: 20px; --radius-l: 32px;
+  --text-1: 13px; --text-2: 16px; --text-3: 20px;
+  --text-4: 28px; --text-5: 36px; --text-6: 52px;
+  --font-body: 360; --font-ui: 420; --font-heading: 540; --font-display: 550;
+  --panel-radius: 32px; --panel-inset: 20px;
+  --nested-radius: calc(var(--panel-radius) - var(--panel-inset));
+  --space-1: 4px; --space-2: 8px; --space-3: 12px;
+  --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-7: 32px;
+  --home-shadow: 0 16px 32px -24px rgba(51, 85, 131, .22);
+  --control-rim: #e3ebf6;
+  --control-shadow: 0 3px 0 var(--control-rim);
+}
+.home-ref .layout {
+  --home-layout-width: 1360px;
+  --home-layout-gutter: 40px;
+  --home-layout-start: max(var(--home-layout-gutter), env(safe-area-inset-left, 0px));
+  --home-layout-end: max(var(--home-layout-gutter), env(safe-area-inset-right, 0px));
+  --home-reading-width: 960px;
+  @media screen and (min-width: 1920px) {
+    --home-reading-width: 1160px;
+  }
+  width: min(100%, var(--home-layout-width));
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top, 0px) var(--home-layout-end) env(safe-area-inset-bottom, 0px) var(--home-layout-start);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.home-ref main { min-width: 0; min-height: 0; padding: 24px 0 32px; }
+.home-ref a { text-underline-offset: 4px; }
+.home-ref button { cursor: pointer; }
+.home-ref :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.skip-link {
+  position: fixed; top: 8px; left: 16px; z-index: 50;
+  padding: 10px 16px; border-radius: var(--radius-s);
+  background: var(--ink); color: white; transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; }
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); flex-shrink: 0; padding: 8px 16px 8px 10px; text-decoration: none; }
+.brand-avatar { display: block; border-radius: 50%; object-fit: cover; }
+.brand span { font: var(--font-heading) var(--text-3)/1.2 var(--display); letter-spacing: -.02em; }
+.actions-pill { position: relative; display: flex; align-items: center; gap: 4px; padding: 5px; z-index: 40; }
+.home-nav-links { display: flex; align-items: center; gap: 2px; }
+.toplink {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 999px;
+  font-size: var(--text-1); font-weight: var(--font-ui); color: var(--muted); text-decoration: none;
+  transition: color 160ms, background 160ms;
+}
+.toplink:hover, .toplink[aria-current] { color: var(--accent); background: var(--accent-soft); }
+
+/* The welcome page contains the introduction; navigation opens reading cards. */
+.home-stage { width: min(100%, var(--home-reading-width)); margin-inline: auto; }
+.home-main { min-height: 0; min-width: 0; height: auto; display: flex; flex-direction: column; justify-content: flex-start; }
+.home-overview { width: 100%; overflow: visible; }
+.home-stage:has(.home-main[data-view="home"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+.home-stage:has(.home-main[data-view="section"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+/* The welcome dialog retains the filled primary action used by the homepage. */
+.topic-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: 48px;
+  padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font-size: var(--text-2); text-align: center; white-space: nowrap; text-decoration: none;
+  box-shadow: 0 2px 3px rgba(51, 85, 131, .025);
+  transition: background 160ms, border-color 160ms, box-shadow 160ms;
+}
+.topic-pill--primary {
+  min-height: 52px; padding: 12px 24px;
+  border-color: var(--accent); background: var(--accent); color: white;
+  box-shadow: 0 4px 12px -6px rgba(47, 104, 196, .4);
+}
+.topic-pill--primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.topic-pill--primary:active { box-shadow: 0 1px 0 var(--accent-deep); }

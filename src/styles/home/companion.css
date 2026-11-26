@@ -1,0 +1,39 @@
+/* Yo stays within reach, independently of the document's reading position.
+   The 50px strip beneath him holds the menu trigger and the bye control. */
+.home-ref .layout { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.home-ref .home-stage .yo-companion { position: fixed; z-index: 35; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 128px; min-height: 0; margin: 0; padding: 0 0 42px; border: 0; display: block; opacity: 1; pointer-events: none; }
+.home-ref .home-stage .yo-companion-avatar { width: 128px; margin: 0; padding: 0; transform: none; opacity: 1; pointer-events: auto; }
+.home-ref .home-stage .yo-companion-bubble { position: absolute; bottom: calc(100% + 8px); right: 0; width: max-content; max-width: min(240px, calc(100vw - 40px)); margin: 0; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 18px 18px 8px 18px; background: var(--surface); color: var(--muted); box-shadow: 0 8px 24px -12px var(--glass-shadow); font: 380 12px/1.6 var(--sans); text-align: left; animation: none; opacity: 0; visibility: hidden; transition: opacity 140ms ease, visibility 140ms ease; }
+.home-ref .home-stage .yo-companion:is(:hover, :focus-within, [data-feedback=true]) .yo-companion-bubble { opacity: 1; visibility: visible; }
+.home-ref .home-stage:has(.home-main[data-view="section"]) { grid-template-rows: auto; }
+.home-ref .home-stage:has(.home-main[data-view="section"]) .home-main { grid-row: 1; }
+.home-ref .home-stage .yo-companion[data-peeking=true] { right: 0; bottom: max(28px, env(safe-area-inset-bottom)); width: 112px; padding-bottom: 0; }
+.home-ref .home-stage .yo-companion[data-peeking=true] .yo-companion-avatar { width: 112px; }
+.home-ref .home-stage .yo-companion[data-peeking=true] .yo-companion-bubble { visibility: hidden; pointer-events: none; }
+.home-ref .home-stage .yo-companion-hi { right: calc(100% - 64px); bottom: calc(100% - 8px); }
+.home-ref .home-stage .yo-companion-bubble { pointer-events: auto; }
+.home-ref .home-stage .yo-companion > .yo-dialogue-close { position: absolute; z-index: 2; bottom: 6px; left: calc(50% + 2px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); pointer-events: auto; cursor: pointer; transition: width 180ms ease; }
+.home-ref .home-stage .yo-dialogue-close .yo-bye-icon { flex: none; width: 18px; height: 18px; transition: transform 180ms ease; }
+.home-ref .home-stage .yo-bye-label { flex: none; width: 0; overflow: hidden; opacity: 0; color: var(--muted); font: 450 13px/1 var(--sans); white-space: nowrap; transition: width 180ms ease, margin-left 180ms ease, opacity 140ms ease; }
+.home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) { width: 56px; }
+.home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) .yo-bye-label { width: 26px; margin-left: 4px; opacity: 1; }
+.home-ref .home-stage .yo-dialogue-close:hover .yo-bye-icon { transform: rotate(-12deg); }
+.home-ref .home-stage .yo-dialogue-close:active .yo-bye-icon { transform: rotate(6deg) scale(.92); }
+.home-ref .home-stage .yo-companion > .yo-dialogue-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-height: 520px) {
+  .home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) { width: 54px; }
+  .home-ref .home-stage .yo-bye-label { width: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ref .home-stage .yo-dialogue-close, .home-ref .home-stage .yo-bye-label { transition: none; }
+  .home-ref .home-stage .yo-dialogue-close .yo-bye-icon { transition: none; }
+  .home-ref .home-stage .yo-dialogue-close:is(:hover, :active) .yo-bye-icon { transform: none; }
+}
+@media (max-width: 720px) {
+  .home-ref .home-stage .yo-companion { right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .home-ref .home-stage .yo-companion, .home-ref .home-stage .yo-companion-avatar { width: 72px; }
+}
+@media (max-height: 520px) {
+  .home-ref .home-stage .yo-companion, .home-ref .home-stage .yo-companion-avatar { width: 72px; }
+}
+@media print { .home-ref .header-tools, .home-ref .home-stage .yo-companion { display: none; } .home-ref .layout { padding-bottom: 0; } }

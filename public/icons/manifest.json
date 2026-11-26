@@ -33,6 +33,17 @@
     }
   },
   {
+    "id": "publication",
+    "label": "Publications",
+    "group": "Navigation",
+    "color": "#3189f5",
+    "secondary": "#bfdfff",
+    "variants": {
+      "active-filled": "/icons/publication-active-filled.svg",
+      "inactive": "/icons/publication-inactive.svg"
+    }
+  },
+  {
     "id": "news",
     "label": "News",
     "group": "Navigation",
@@ -484,6 +495,50 @@
     }
   },
   {
+    "id": "sunrise",
+    "label": "Morning sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff",
+    "variants": {
+      "active-filled": "/icons/sunrise-active-filled.svg",
+      "inactive": "/icons/sunrise-inactive.svg"
+    }
+  },
+  {
+    "id": "daytime",
+    "label": "Daytime sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff",
+    "variants": {
+      "active-filled": "/icons/daytime-active-filled.svg",
+      "inactive": "/icons/daytime-inactive.svg"
+    }
+  },
+  {
+    "id": "sunset",
+    "label": "Evening sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff",
+    "variants": {
+      "active-filled": "/icons/sunset-active-filled.svg",
+      "inactive": "/icons/sunset-inactive.svg"
+    }
+  },
+  {
+    "id": "night",
+    "label": "Night sky",
+    "group": "Appearance",
+    "color": "#3189f5",
+    "secondary": "#bfdfff",
+    "variants": {
+      "active-filled": "/icons/night-active-filled.svg",
+      "inactive": "/icons/night-inactive.svg"
+    }
+  },
+  {
     "id": "yo",
     "label": "Yo · Qing's Bot",
     "group": "Appearance",
@@ -734,6 +789,17 @@
     "variants": {
       "active-filled": "/icons/masked-diffusion-active-filled.svg",
       "inactive": "/icons/masked-diffusion-inactive.svg"
+    }
+  },
+  {
+    "id": "neural-codec",
+    "label": "Neural Audio Codec",
+    "group": "Research",
+    "color": "#2f9e77",
+    "secondary": "#cdf2e4",
+    "variants": {
+      "active-filled": "/icons/neural-codec-active-filled.svg",
+      "inactive": "/icons/neural-codec-inactive.svg"
     }
   }
 ]

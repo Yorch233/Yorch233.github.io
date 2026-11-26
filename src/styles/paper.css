@@ -17,9 +17,15 @@
   color: var(--ink); color-scheme: light;
 }
 
-/* Shared RSB method-pill controls. */
+/* Shared RSB method-pill controls. Selection feedback animates the pressed
+   chip's transform directly, so this transition only smooths its colors and
+   shadow; the pop itself uses the same spring curve. */
 .method-chip {
-  border: 1px solid transparent; background: var(--bg); min-height: 44px; padding: 8px 12px; border-radius: 999px; font: 450 var(--text-1)/1.4 var(--sans); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; transition: background 160ms ease, box-shadow 160ms ease;
+  border: 1px solid transparent; background: var(--bg); min-height: 44px; padding: 8px 12px; border-radius: 999px; font: 450 var(--text-1)/1.4 var(--sans); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .method-chip { transition: none; }
 }
 .method-chip-secondary { background: var(--bg); }
 .method-chip:hover, .method-chip.active, .method-chip.playing {
@@ -61,10 +67,6 @@ position: relative; min-width: 0; max-width: 1120px; margin: 0 auto; padding: 0;
 /* Reserve the classic-scrollbar gutter like the homepage does, so the reveal
    sequence or lazy Demo content never shifts the centered column sideways. */
 html:has(:is(.rsb-body, .cof-body)) { scrollbar-gutter: stable; }
-
-:is(.rsb-watermark, .cof-watermark) {
-position: absolute; top: 80px; right: 0; z-index: -1; width: 180px; height: 180px; opacity: .035; pointer-events: none; user-select: none;
-}
 
 :is(.rsb-hero, .cof-hero) {
 position: relative; z-index: 1; padding-bottom: 0;

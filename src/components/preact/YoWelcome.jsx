@@ -32,7 +32,7 @@ export default function YoWelcome({ onOpenChange }) {
 		closing.current = false;
 		entrance.current?.cancel();
 		entrance.current = reducedMotion.current?.matches || document.hidden || !dialog.current.animate ? null
-			: dialog.current.animate(WELCOME_FRAMES, { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' });
+				: dialog.current.animate(WELCOME_FRAMES, { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'both' });
 		setVisible(true);
 		onOpenChange(true);
 		greet();
@@ -80,7 +80,7 @@ export default function YoWelcome({ onOpenChange }) {
 		try { seen = localStorage.getItem(SEEN_KEY) === 'seen'; } catch { /* Still offer the introduction. */ }
 		// Direct links go straight to the requested reading section. The modal
 		// lives in the browser's top layer, so it must wait for the page loader
-		// to hand off (page:ready) instead of covering the white splash.
+		// to hand off (page:ready) instead of covering the splash.
 		let waiting = false;
 		if (!seen && !matchMedia('(max-width: 960px)').matches && (!location.hash || location.hash === '#about')) {
 			if (document.documentElement.classList.contains('is-revealed')) open();
