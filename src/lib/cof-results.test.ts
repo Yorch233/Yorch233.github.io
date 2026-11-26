@@ -43,15 +43,24 @@ test('comparisons preserve baseline budgets and negative input references', () =
 	}
 });
 
-test('CSV includes every budget and reference with the requested precision', () => {
+test('CSV exports every curve and reference at source precision', () => {
 	const rows = resultsCsv().trim().split('\n').map(row => row.split(','));
 	expect(rows.length).toBe(57);
 	for (const row of rows.slice(1)) {
 		expect(row.length).toBe(8);
-		for (let column = 3; column < 8; column++) {
-			if (row[column] !== '') expect(row[column]).toMatch(column === 5 ? /^-?\d+\.\d$/ : /^-?\d+\.\d{2}$/);
-		}
+		const [dataset, method, budget] = row as [string, string, string];
+		const model = series.find(item => item.label === method);
+		const baseline = baselineStyles.find(item => item.short === method);
+		metrics.forEach((metric, index) => {
+			const exported = row[index + 3];
+			if (method === 'Clean reference' && metric !== 'WER') { expect(exported).toBe(''); return; }
+			const expected = model ? valueAt(dataset, metric, model.key, Number(budget))
+				: baseline ? baselines[dataset]![baseline.label]![metric]
+					: method === 'Unprocessed' ? (results.unprocessed as Record<string, Record<string, number>>)[dataset]![metric]
+						: (results.clean as Record<string, Record<string, number>>)[dataset]![metric];
+			expect(Number(exported), `${dataset} ${method} ${budget} ${metric}`).toBe(expected);
+		});
 	}
 	expect(rows.some(row => row[1] === 'StoRM' && row[2] === '100+1')).toBe(true);
-	expect(rows.some(row => row[0] === 'WSJ0+REVERB' && row[1] === 'Clean reference' && row[7] === '5.80')).toBe(true);
+	expect(rows.some(row => row[0] === 'WSJ0+WHAM' && row[1] === 'CoF (SB-VE)' && row[2] === '1' && row[3] === '2.7629')).toBe(true);
 });
