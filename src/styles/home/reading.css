@@ -103,6 +103,21 @@
 }
 /* Quiet controls and a deliberate fallback for zoom and very short windows. */
 .home-ref .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.home-ref .home-static-fallback { display: grid; gap: 24px; width: min(100%, var(--home-reading-width)); margin: 24px auto 48px; }
+html.home-hydrated .home-ref .home-static-fallback { display: none; }
+html:not(.home-hydrated) .home-ref .layout:has(.home-static-fallback) { display: flex; flex-direction: column; }
+html:not(.home-hydrated) .home-ref .home-stage { display: block; }
+html:not(.home-hydrated) .home-ref :is(.yo-companion, .header-tools) { display: none; }
+.home-ref .home-static-section { scroll-margin-top: 100px; padding: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--home-shadow); line-height: 1.7; overflow-wrap: anywhere; }
+.home-ref .home-static-section h2 { margin: 0 0 20px; font: var(--font-heading) var(--text-4)/1.25 var(--display); }
+.home-ref .home-static-section h3 { margin: 0; font: var(--font-heading) var(--text-3)/1.3 var(--display); }
+.home-ref .home-static-section p { margin: 8px 0; }
+.home-ref .home-static-section pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 monospace; }
+.home-ref .home-static-section a { color: var(--accent); }
+.home-ref .home-static-section summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+.home-ref .home-static-list { display: grid; gap: 20px; margin: 0; padding-left: 24px; }
+.home-ref .home-static-paper + .home-static-paper { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line-soft); }
+.home-ref .home-static-date { color: var(--muted); font-size: var(--text-1); }
 .home-ref .card-body:focus-visible { outline-offset: -4px; }
 @media (prefers-reduced-motion: reduce) {
   .home-ref *, .home-ref *::before, .home-ref *::after { animation: none !important; transition: none !important; }

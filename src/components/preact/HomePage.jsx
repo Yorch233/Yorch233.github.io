@@ -282,7 +282,9 @@ export default function HomePage() {
 		document.addEventListener('click', navigate);
 		const interruptions = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 		interruptions.forEach(type => document.addEventListener(type, interrupt, { passive: true }));
+		document.documentElement.classList.add('home-hydrated');
 		return () => {
+			document.documentElement.classList.remove('home-hydrated');
 			history.scrollRestoration = previousRestoration;
 			window.removeEventListener('hashchange', onHistory);
 			window.removeEventListener('popstate', onHistory);
@@ -440,7 +442,7 @@ export default function HomePage() {
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>
 				</article>
 			</> : <div class="home-overview">
-				<section class="home-about" aria-label="About Me"><AboutMe /></section>
+				<section id="about" class="home-about" aria-label="About Me"><AboutMe /></section>
 			</div>}
 		</div>
 		<div ref={companion} class="yo-companion" data-welcoming={welcomeOpen ? 'true' : undefined} inert={compactScreen} aria-hidden={compactScreen ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
