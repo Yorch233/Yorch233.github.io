@@ -1,5 +1,8 @@
 export default {
   "avatar": "/profile/about-reference-portrait.webp",
+  "avatarSmall": "/profile/about-reference-portrait-384.webp",
+  "avatarSrcset": "/profile/about-reference-portrait-384.webp 384w, /profile/about-reference-portrait-768.webp 768w",
+  "avatarSizes": "(min-width: 1320px) 363px, (min-width: 961px) 27.5vw, 150px",
   "name": "Qing Yao",
   "cv": null,
   "summary": "I research speech enhancement with diffusion models, turning noisy recordings into clear, natural sound.",

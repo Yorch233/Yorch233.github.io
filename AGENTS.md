@@ -204,6 +204,9 @@ textures. Match the approved Fluffy silhouette and shading; keep static branding
 cutouts separate from the animated rig.
 `npm run logo:build` regenerates the native Yo SVGs and Qing’s portrait browser
 icons (and runs automatically before production builds).
+`npm run profile:build` regenerates the 384px and 768px homepage portrait
+variants from the original, which remains the social-sharing image. It also
+runs automatically before production builds.
 Favicon SVGs must work without external resources.
 Do not reintroduce individual wardrobe settings.
 

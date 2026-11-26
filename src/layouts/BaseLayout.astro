@@ -96,7 +96,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.
 		</script>}
 		<link rel="icon" href={SITE_FAVICON_URL} type="image/svg+xml" />
 		<link rel="apple-touch-icon" href={SITE_TOUCH_ICON_URL} sizes="180x180" />
-		{isHome && <link rel="preload" href={profile.avatar} as="image" />}
+		{isHome && <link rel="preload" href={profile.avatarSmall} imagesrcset={profile.avatarSrcset} imagesizes={profile.avatarSizes} as="image" />}
 		<link rel="preload" href="/fonts/MiSans-Latin-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="license" href="/fonts/MiSans-License.pdf" title="MiSans font license" />
 		<title>{title}</title>
@@ -107,7 +107,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.
 		<div class:list={['page-loader', isHome ? 'page-loader--home' : 'page-loader--demo']} aria-hidden="true">
 			<div class="page-loader-content">
 				{isHome ? <>
-					<span class="page-loader-avatar"><img src={profile.avatar} alt="" width="160" height="160" decoding="async" /></span>
+					<span class="page-loader-avatar"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" /></span>
 					<span class="page-loader-name">{profile.name}</span>
 					<span class="page-loader-progress"><span></span></span>
 				</> : <span class="page-loader-spinner"></span>}

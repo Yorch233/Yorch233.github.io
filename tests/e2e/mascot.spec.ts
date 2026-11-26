@@ -63,7 +63,8 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await check(page, "document.querySelector('.yo-cloud')?.dataset.form === 'fluffy' && !document.querySelector('[data-yo-form]') && document.querySelector('link[rel=icon]').href.includes('/qing-avatar.svg')", 'Fixed Fluffy branding is inconsistent.');
 		await waitForExpr(page, "document.querySelector('.brand-avatar').complete && document.querySelector('.brand-avatar').naturalWidth > 0", 'The brand avatar never loaded.');
 		await check(page, `document.querySelector('.brand-avatar').getAttribute('src') === ${JSON.stringify(SITE_LOGO_URL)} &&
-			document.querySelector('.about-portrait img').getAttribute('src') === ${JSON.stringify(profile.avatar)} &&
+			document.querySelector('.about-portrait img').getAttribute('src') === ${JSON.stringify(profile.avatarSmall)} &&
+			document.querySelector('.about-portrait img').getAttribute('srcset') === ${JSON.stringify(profile.avatarSrcset)} &&
 			document.querySelector('link[rel=icon]').getAttribute('href') === ${JSON.stringify(SITE_FAVICON_URL)} &&
 			document.querySelector('link[rel=apple-touch-icon]').getAttribute('href') === ${JSON.stringify(SITE_TOUCH_ICON_URL)}`, 'Qing’s cartoon branding or portrait is missing.');
 		await check(page, `(() => {
