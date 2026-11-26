@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "astro dev",
-		"prebuild": "npm run logo:build && npm run icons:build",
+		"prebuild": "npm run logo:build && npm run icons:build && npm run profile:build",
 		"build": "astro check && astro build",
 		"preview": "astro preview",
 		"check": "astro check",
@@ -16,7 +16,8 @@
 		"test": "npm run check && npm run lint && npm run test:unit && npm run test:e2e",
 		"audio:build": "./scripts/encode-audio.sh",
 		"logo:build": "node scripts/build-yo-logo.mjs",
-		"icons:build": "node scripts/build-ui-icons.mjs"
+		"icons:build": "node scripts/build-ui-icons.mjs",
+		"profile:build": "node scripts/build-profile-images.mjs"
 	},
 	"dependencies": {
 		"@astrojs/preact": "^6.0.1",

@@ -79,7 +79,7 @@ export default function AboutMe() {
       <div class="about-intro">
         <div class="about-portrait-slot">
           <div class="about-portrait" data-yo-say="That's Qing! I'm the little cloud keeping him company.">
-            <img src={profile.avatar} alt="" width="1349" height="1166" decoding="async" />
+            <img src={profile.avatarSmall} srcSet={profile.avatarSrcset} sizes={profile.avatarSizes} alt="" width="1349" height="1166" decoding="async" />
           </div>
         </div>
         {/* The name, role and contact links form one text column beside the portrait. */}

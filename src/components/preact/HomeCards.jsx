@@ -250,7 +250,7 @@ export function ContactCard() {
 	return <div class="card-contact">
 		<div class="contact-primary">
 			<div class="contact-identity">
-				<div class="contact-portrait"><img src={profile.avatar} alt="" width="160" height="160" /></div>
+				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" /></div>
 				<div class="contact-person">
 					<h3>{profile.name}</h3>
 					<p>{profile.role}</p>

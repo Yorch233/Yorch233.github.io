@@ -70,12 +70,14 @@ npm run audio:build -- RSB
 npm run audio:build -- CoF
 ```
 
-The logo and native SVG icon registry are regenerated automatically before a
-production build. They can also be refreshed separately:
+The logo, native SVG icon registry and responsive portrait variants are
+regenerated automatically before a production build. They can also be refreshed
+separately:
 
 ```bash
 npm run logo:build
 npm run icons:build
+npm run profile:build
 ```
 
 Local design references, GUI screenshots and editor metadata are excluded from
