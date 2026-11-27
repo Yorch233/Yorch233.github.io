@@ -721,9 +721,11 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		const travel = Math.max(1, rect.width - thumbRadius * 2);
 		const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left - thumbRadius) / travel));
 		/* Viewport coordinates: the tooltip renders at the document root level
-		   (position: fixed), so panel edges can never clip it. */
+		   (position: fixed), so panel edges can never clip it. The top edge needs
+		   the same guard: a bar scrolled against the viewport top would otherwise
+		   lift the tooltip off screen. */
 		const x = Math.min(window.innerWidth - 44, Math.max(44, rect.left + thumbRadius + ratio * travel));
-		setProgressHover({ x, y: rect.top, time: ratio * duration });
+		setProgressHover({ x, y: Math.max(48, rect.top), time: ratio * duration });
 	};
 
 	const handleLegendClick = (legend) => setPinnedLegend((current) => (current === legend ? null : legend));
