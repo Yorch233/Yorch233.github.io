@@ -48,10 +48,13 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 	const tooltipTimerRef = useRef(0);
 	const tooltipAnchorRef = useRef(null);
 	const tooltipRef = useRef(null);
+	const focusedMethodTipRef = useRef(null);
+	const hoveredMethodTipRef = useRef(null);
 	const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 	const methodDescriptionId = useCallback((method) => `method-description-${instanceId}-${method}`, [instanceId]);
 	const volumePanelId = `wave-volume-${instanceId}`;
 	const volumeButtonRef = useRef(null);
+	const volumeControlRef = useRef(null);
 	const volumeSliderRef = useRef(null);
 	const focusVolumeSliderRef = useRef(false);
 	// One state drives the popover and its ARIA disclosure semantics. Escape
@@ -420,13 +423,43 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		// Capture the element, not the event: currentTarget is cleared once
 		// dispatch finishes, before the hover delay elapses.
 		const element = event.currentTarget;
+		const hover = { element, method };
+		hoveredMethodTipRef.current = hover;
 		window.clearTimeout(tooltipTimerRef.current);
-		tooltipTimerRef.current = window.setTimeout(() => showMethodTip(element, method), 1000);
+		if (focusedMethodTipRef.current) return;
+		tooltipTimerRef.current = window.setTimeout(() => {
+			if (!focusedMethodTipRef.current && hoveredMethodTipRef.current === hover) showMethodTip(element, method);
+		}, 1000);
 	};
 
 	const handleMethodLeave = () => {
+		hoveredMethodTipRef.current = null;
+		window.clearTimeout(tooltipTimerRef.current);
+		const focused = focusedMethodTipRef.current;
+		if (focused && focused.element.isConnected && document.activeElement === focused.element) {
+			showMethodTip(focused.element, focused.method);
+			return;
+		}
+		setTooltip(null);
+	};
+
+	const handleMethodFocus = (event, method) => {
+		const element = event.currentTarget;
+		if (!element.matches(':focus-visible')) return;
+		focusedMethodTipRef.current = { element, method };
+		showMethodTip(element, method);
+	};
+
+	const handleMethodBlur = () => {
+		focusedMethodTipRef.current = null;
 		window.clearTimeout(tooltipTimerRef.current);
 		setTooltip(null);
+		const hover = hoveredMethodTipRef.current;
+		if (hover) {
+			tooltipTimerRef.current = window.setTimeout(() => {
+				if (!focusedMethodTipRef.current && hoveredMethodTipRef.current === hover) showMethodTip(hover.element, hover.method);
+			}, 1000);
+		}
 	};
 
 	const syncVolumeOpen = () => {
@@ -441,7 +474,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 			return;
 		}
 		focusVolumeSliderRef.current = true;
-		syncVolumeOpen();
+		setVolumeOpen(true);
 	};
 
 	// The closed popover is inert, so its slider can only be focused after
@@ -450,6 +483,17 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 		if (!volumeOpen || !focusVolumeSliderRef.current) return;
 		focusVolumeSliderRef.current = false;
 		volumeSliderRef.current?.focus({ preventScroll: true });
+	}, [volumeOpen]);
+
+	useEffect(() => {
+		if (!volumeOpen) return undefined;
+		const dismissOutside = (event) => {
+			if (volumeControlRef.current?.contains(event.target)) return;
+			volumeState.current.dismissed = true;
+			setVolumeOpen(false);
+		};
+		document.addEventListener('pointerdown', dismissOutside, true);
+		return () => document.removeEventListener('pointerdown', dismissOutside, true);
 	}, [volumeOpen]);
 
 	const drawWaveform = useCallback(() => {
@@ -730,8 +774,8 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 								data-family={method.family || undefined}
 								aria-pressed={selectedMethod === method.key}
 								aria-describedby={methodDescriptionId(method.key)}
-								onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) showMethodTip(event.currentTarget, method.key); }}
-								onBlur={handleMethodLeave}
+								onFocus={(event) => handleMethodFocus(event, method.key)}
+								onBlur={handleMethodBlur}
 								onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 							>
 								<span class="chip-label">{method.label}</span>
@@ -761,8 +805,8 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 									data-family={method.family || undefined}
 									aria-pressed={selectedMethod === method.key}
 									aria-describedby={methodDescriptionId(method.key)}
-									onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) showMethodTip(event.currentTarget, method.key); }}
-									onBlur={handleMethodLeave}
+									onFocus={(event) => handleMethodFocus(event, method.key)}
+									onBlur={handleMethodBlur}
 									onClick={(event) => handleMethodClick(method.key, event.currentTarget)}
 								>
 									<span class="chip-label">{method.label}</span>
@@ -908,11 +952,12 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 					</div>
 					<span class="time-label">-{formatTime(remainingTime)}</span>
 					<div
+						ref={volumeControlRef}
 						class={`volume-control${volumeOpen ? ' volume-open' : ''}`}
 						onPointerEnter={(event) => { if (event.pointerType !== 'touch') { volumeState.current.hovered = true; syncVolumeOpen(); } }}
-						onPointerLeave={(event) => { if (event.pointerType !== 'touch') { volumeState.current.hovered = false; volumeState.current.dismissed = false; syncVolumeOpen(); } }}
+						onPointerLeave={(event) => { if (event.pointerType !== 'touch') { volumeState.current.hovered = false; if (!volumeState.current.focused) volumeState.current.dismissed = false; syncVolumeOpen(); } }}
 						onFocusIn={() => { volumeState.current.focused = true; syncVolumeOpen(); }}
-						onFocusOut={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { volumeState.current.focused = false; volumeState.current.dismissed = false; syncVolumeOpen(); } }}
+						onFocusOut={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) { volumeState.current.focused = false; if (!volumeState.current.hovered) volumeState.current.dismissed = false; syncVolumeOpen(); } }}
 						onKeyDown={(event) => {
 							if (event.key !== 'Escape') return;
 							event.preventDefault();

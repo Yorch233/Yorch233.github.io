@@ -50,9 +50,36 @@ test.describe('RSB demo', () => {
 		await page.keyboard.press('Escape');
 		await expect(volume).toBeFocused();
 		await expect(volume).toHaveAttribute('aria-expanded', 'false');
+		await page.mouse.move(0, 0);
+		await expect(volume).toHaveAttribute('aria-expanded', 'false');
 		await page.keyboard.press('Enter');
 		await expect(slider).toBeFocused();
 		await expect(volume).toHaveAttribute('aria-expanded', 'true');
+	});
+
+	test('volume activation works without hover or focus and dismisses outside', async ({ page }) => {
+		const card = await openRsbAudio(page);
+		const volume = card.locator('.volume-button');
+		await volume.evaluate((button: HTMLButtonElement) => button.click());
+		await expect(volume).toHaveAttribute('aria-expanded', 'true');
+		await page.locator('#audio-heading').click();
+		await expect(volume).toHaveAttribute('aria-expanded', 'false');
+	});
+
+	test('a keyboard method hint remains visible after the pointer leaves', async ({ page }) => {
+		const card = await openRsbAudio(page);
+		const chip = card.locator('.method-chip').nth(1);
+		await chip.focus();
+		await page.keyboard.press('Tab');
+		const focusedChip = card.locator('.method-chip:focus-visible');
+		const description = await focusedChip.evaluate(node => document.getElementById(node.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+		const tip = page.locator('.method-tip-global');
+		await expect(tip).toHaveText(description);
+		const box = await focusedChip.boundingBox();
+		if (!box) throw new Error('Focused method chip has no visible bounds.');
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.move(0, 0);
+		await expect(tip).toHaveText(description);
 	});
 
 	test('waveform playback redraws without rebuilding its ResizeObserver', async ({ page }) => {
