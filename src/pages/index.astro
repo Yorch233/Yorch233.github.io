@@ -25,7 +25,7 @@ import '../styles/home.css';
 				<a class="brand" href="/" aria-label="Qing Yao, home" data-yo-say="Back to Qing's introduction. Nice to meet you!"><img class="brand-avatar" src={SITE_LOGO_URL} alt="" width="38" height="38" decoding="async" /><span>{profile.name}</span></a>
 				<nav class="actions-pill" aria-label="Primary" data-yo-say="Choose a section to explore Qing's work. I'll come along!">
 					<div class="home-nav-links" id="home-nav-links">
-					<a class="toplink" href="#about" aria-current="location" data-yo-say="Meet Qing and discover his research interests."><HomeNavIcon id="user" /><span class="nav-label">About Me</span></a>
+					<a class="toplink" href="#about" data-yo-say="Meet Qing and discover his research interests."><HomeNavIcon id="user" /><span class="nav-label">About Me</span></a>
 					<a class="toplink" href="#news" data-yo-say="The latest from Qing's research."><HomeNavIcon id="news" /><span class="nav-label">News</span></a>
 					<a class="toplink" href="#publications" data-yo-say="Qing's papers, code and Demos."><HomeNavIcon id="file" /><span class="nav-label">Publications</span></a>
 					<a class="toplink" href="#awards" data-yo-say="A few highlights from Qing's journey."><HomeNavIcon id="trophy" /><span class="nav-label">Awards</span></a>
@@ -34,6 +34,24 @@ import '../styles/home.css';
 					</div>
 				</nav>
 			</div>
+			<script is:inline>
+				(() => {
+					const track = document.getElementById('home-nav-links');
+					if (!track) return;
+					const links = [...track.querySelectorAll('.toplink')];
+					const updateCurrent = () => {
+						if (document.documentElement.classList.contains('home-hydrated')) return;
+						const selected = links.find((link) => link.getAttribute('href') === (location.hash || '#about'));
+						if (!selected) return;
+						links.forEach((link) => {
+							if (link === selected) link.setAttribute('aria-current', 'location');
+							else link.removeAttribute('aria-current');
+						});
+					};
+					updateCurrent();
+					addEventListener('hashchange', updateCurrent);
+				})();
+			</script>
 			<div class="header-tools">
 				<div class="home-utilities floating-capsule" role="group" aria-label="Appearance">
 					<button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" data-yo-say="Light or dark? Pick the view that feels comfy.">

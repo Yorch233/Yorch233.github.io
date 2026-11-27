@@ -23,6 +23,7 @@
   transition: transform 300ms cubic-bezier(.22, 1, .36, 1), width 300ms cubic-bezier(.22, 1, .36, 1);
 }
 .home-ref .home-nav-indicator[data-instant=true] { transition: none; }
+.home-ref .home-nav-links:not(:has(.toplink[aria-current])) .home-nav-indicator { visibility: hidden; }
 .home-ref .home-nav-glass { display: none; }
 .home-ref .topbar .toplink {
   position: relative; z-index: 1; color: var(--nav-link-ink, var(--ink));
