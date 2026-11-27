@@ -6,6 +6,7 @@ test.describe('Homepage without JavaScript', () => {
 
   test('every navigation destination and publication remains readable', async ({ page }) => {
     await page.goto('/#publications');
+    await expect(page.locator('.toplink[aria-current]')).toHaveCount(0);
     for (const id of ['about', 'news', 'publications', 'awards', 'contact']) {
       await expect(page.locator(`#${id}`)).toBeVisible();
       await expect(page.locator(`.toplink[href="#${id}"]`)).toHaveAttribute('href', `#${id}`);
@@ -16,6 +17,7 @@ test.describe('Homepage without JavaScript', () => {
     await expect(abstract.locator('p')).toBeVisible();
     await page.locator('.toplink[href="#contact"]').click();
     await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('.toplink[aria-current]')).toHaveCount(0);
     await expect(page.locator('#contact a[href^="mailto:"]')).toBeVisible();
   });
 });
@@ -28,5 +30,6 @@ test('a failed homepage island leaves the static sections available', async ({ p
   await expect(page.locator('#publications')).toBeVisible();
   await page.locator('.toplink[href="#awards"]').click();
   await expect(page).toHaveURL(/#awards$/);
+  await expect(page.locator('.toplink[aria-current]')).toHaveAttribute('href', '#awards');
   await expect(page.locator('#awards')).toBeVisible();
 });
