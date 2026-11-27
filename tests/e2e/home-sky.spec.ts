@@ -61,7 +61,7 @@ test('upper clouds repeat with a soft joint and loop without a jump', async ({ p
   await expect(track).toHaveCSS('animation-play-state', 'paused');
 });
 
-test('returning to About Me fades the drifting upper clouds in', async ({ page }) => {
+test('returning to About Me brings the drifting upper clouds in gradually', async ({ page }) => {
   await seenWelcome(page);
   await page.goto('/#about');
   const mist = page.locator('.home-clouds-mist');
@@ -70,15 +70,69 @@ test('returning to About Me fades the drifting upper clouds in', async ({ page }
 
   await page.getByRole('link', { name: 'News', exact: true }).first().click();
   await expect(mist).toHaveCSS('opacity', '0');
-  await expect(mist).toHaveCSS('transition-duration', '1.4s');
-  await expect(mist).toHaveCSS('transition-timing-function', 'ease');
+  const hiddenOffset = await mist.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42);
+  expect(hiddenOffset).toBeGreaterThan(0);
 
   await page.getByRole('link', { name: 'About Me', exact: true }).first().click();
-  await expect.poll(() => mist.evaluate(element => {
-    const opacity = element.getAnimations().find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'opacity');
-    return opacity?.effect?.getTiming().easing;
-  })).toBe('cubic-bezier(0.4, 0, 0.2, 1)');
-  await expect(mist).toHaveCSS('transition-duration', '2s');
+  // Pause the live transitions as soon as they start so the intermediate
+  // frame can be checked reliably even on a busy test runner.
+  await page.waitForFunction(() => {
+    const mist = document.querySelector('.home-clouds-mist');
+    const sky = document.querySelector('.home-clouds');
+    const hero = document.querySelector('.home-hero');
+    const transitions = (mist?.getAnimations() ?? []).filter(animation => 'transitionProperty' in animation && ['opacity', 'transform'].includes(String(animation.transitionProperty)));
+    const lowerCloud = (sky?.getAnimations({ subtree: true }) ?? []).find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'opacity' && animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement === '::after');
+    const glass = (hero?.getAnimations({ subtree: true }) ?? []).find(animation => 'animationName' in animation && animation.animationName === 'home-hero-glass-arrive');
+    if (transitions.length !== 2 || !lowerCloud || !glass) return false;
+    [...transitions, lowerCloud, glass].forEach(animation => animation.pause());
+    return true;
+  });
+  const halfway = await page.evaluate(async () => {
+    const mist = document.querySelector('.home-clouds-mist')!;
+    const sky = document.querySelector('.home-clouds')!;
+    const hero = document.querySelector('.home-hero')!;
+    const transitions = mist.getAnimations().filter(animation => 'transitionProperty' in animation && ['opacity', 'transform'].includes(String(animation.transitionProperty)));
+    const lowerCloud = sky.getAnimations({ subtree: true }).find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'opacity' && animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement === '::after')!;
+    const glass = hero.getAnimations({ subtree: true }).find(animation => 'animationName' in animation && animation.animationName === 'home-hero-glass-arrive')!;
+    const arrivals = [...transitions, lowerCloud, glass];
+    for (const animation of arrivals) {
+      const duration = animation.effect?.getTiming().duration;
+      if (typeof duration !== 'number') throw new Error('Cloud transition has no fixed duration');
+      animation.currentTime = duration / 2;
+    }
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const style = getComputedStyle(mist);
+    const frame = {
+      opacity: Number(style.opacity),
+      offset: new DOMMatrixReadOnly(style.transform).m42,
+      lowerCloud: Number(getComputedStyle(sky, '::after').opacity),
+      glass: Number(getComputedStyle(hero, '::before').opacity)
+    };
+    arrivals.forEach(animation => animation.play());
+    return frame;
+  });
+  expect(halfway.opacity).toBeGreaterThan(0);
+  expect(halfway.opacity).toBeLessThan(1);
+  expect(halfway.offset).toBeGreaterThan(0);
+  expect(halfway.offset).toBeLessThan(hiddenOffset);
+  expect(halfway.lowerCloud).toBeGreaterThan(0);
+  expect(halfway.lowerCloud).toBeLessThan(0.62);
+  expect(halfway.glass).toBeGreaterThan(0);
+  expect(halfway.glass).toBeLessThan(1);
   await expect(mist).toHaveCSS('opacity', '1');
   await expect(mist).toHaveCSS('transform', 'none');
+});
+
+test('returning to About Me skips cloud transitions with reduced motion', async ({ page }) => {
+  await seenWelcome(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#news');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+  const mist = page.locator('.home-clouds-mist');
+  await expect(mist).toHaveCSS('opacity', '0');
+  await page.getByRole('link', { name: 'About Me', exact: true }).first().click();
+  await expect(mist).toHaveCSS('opacity', '1');
+  await expect(mist).toHaveCSS('transform', 'none');
+  expect(await mist.evaluate(element => element.getAnimations().length)).toBe(0);
+  await expect.poll(() => page.locator('.home-hero').evaluate(element => getComputedStyle(element, '::before').opacity)).toBe('1');
 });

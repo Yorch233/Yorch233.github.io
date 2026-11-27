@@ -74,7 +74,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			document.documentElement.dataset.sectionMotionCount = '0';
 			document.addEventListener('animationstart', event => {
 				const target = event.target;
-				if (!(target instanceof HTMLElement) || !target.matches('.home-reading-card, .home-about')) return;
+				if (!(target instanceof HTMLElement) || !target.matches('.home-reading-card, .home-about .about-portrait')) return;
 				const count = Number(document.documentElement.dataset.sectionMotionCount);
 				document.documentElement.dataset.sectionMotionCount = String(count + 1);
 			});
@@ -93,6 +93,59 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await waitForExpr(page, "location.hash === '#news' && document.querySelector('#section-heading')?.textContent === 'News'", 'Reduced motion delayed the News section.');
 		await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 		expect(await page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount)), 'Section motion ran under reduced motion.').toBe(6);
+	});
+
+	test('section cards and About Me content rise and fade in without moving the sky', async ({ page }) => {
+		await seenWelcome(page);
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/#about');
+		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+
+		const inspectEntrance = async (selector: string, count: number) => {
+			const elements = page.locator(selector);
+			await expect(elements).toHaveCount(count);
+			await expect.poll(() => elements.evaluateAll(nodes => nodes.filter(node => node.getAnimations().some(animation => 'animationName' in animation && animation.animationName === 'home-content-arrive')).length)).toBe(count);
+			const frames = await elements.evaluateAll(async nodes => {
+				const entries = nodes.map(node => ({ node, animation: node.getAnimations().find(animation => 'animationName' in animation && animation.animationName === 'home-content-arrive')! }));
+				for (const { animation } of entries) {
+					animation.pause();
+					const { delay, duration } = animation.effect!.getTiming();
+					if (typeof duration !== 'number') throw new Error('Content entrance has no fixed duration');
+					animation.currentTime = (delay ?? 0) + duration / 4;
+				}
+				await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+				const frames = entries.map(({ node }) => {
+					const style = getComputedStyle(node);
+					return { opacity: Number(style.opacity), offset: new DOMMatrixReadOnly(style.transform).m42 };
+				});
+				entries.forEach(({ animation }) => animation.finish());
+				return frames;
+			});
+			for (const frame of frames) {
+				expect(frame.opacity).toBeGreaterThan(0);
+				expect(frame.opacity).toBeLessThan(1);
+				expect(frame.offset).toBeGreaterThan(0);
+			}
+		};
+
+		for (const section of ['news', 'publications', 'awards', 'contact']) {
+			await page.locator(`.toplink[href="#${section}"]`).click();
+			await inspectEntrance('.home-reading-card', 1);
+		}
+		await page.locator('.toplink[href="#about"]').click();
+		await inspectEntrance('.home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full)', 5);
+		await expect(page.locator('.home-hero')).toHaveCSS('transform', 'none');
+		await expect(page.locator('.home-clouds')).toHaveCSS('transform', 'none');
+
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.locator('.toplink[href="#news"]').click();
+		await expect(page.locator('.home-reading-card')).toHaveCSS('animation-name', 'none');
+		await page.locator('.toplink[href="#about"]').click();
+		const content = page.locator('.home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full)');
+		for (const element of await content.all()) {
+			await expect(element).toHaveCSS('animation-name', 'none');
+			await expect(element).toHaveCSS('opacity', '1');
+		}
 	});
 
 	test('the floating header and footer hold one position across sections', async ({ page }) => {

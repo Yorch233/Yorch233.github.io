@@ -17,8 +17,9 @@ html[data-theme=dark] .home-ref .home-clouds {
   position: absolute;
   inset: 0;
   opacity: 1;
-  /* Let the returning clouds emerge gradually, like mist. */
-  transition: opacity 2s cubic-bezier(.4, 0, .2, 1);
+  transform: none;
+  /* Let the returning clouds rise gently while they emerge. */
+  transition: opacity 2s cubic-bezier(.4, 0, .2, 1), transform 2s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
   --foreground-cloud: url('/backgrounds/cloud-sky-v1.webp');
   --foreground-grade: saturate(.68) brightness(1.14);
@@ -67,7 +68,8 @@ html.is-loading .home-ref .home-clouds-mist { opacity: 0; }
 /* Opening a reading section fades the layer out a little faster. */
 html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds-mist {
   opacity: 0;
-  transition: opacity 1.4s ease;
+  transform: translateY(20px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
 }
 /* Hidden tabs hold the upper clouds in place. */
 html[data-clouds-paused=true] .home-ref .home-clouds-mist-track { animation-play-state: paused; }
@@ -80,7 +82,7 @@ html[data-clouds-paused=true] .home-ref .home-clouds-mist-track { animation-play
   background: url('/backgrounds/cloud-sky-v1.webp') center 70% / cover no-repeat;
   opacity: .62;
   mask-image: linear-gradient(transparent, #000 52%, #000);
-  transition: opacity 500ms ease;
+  transition: opacity 2s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
 }
 html[data-theme=dark] .home-ref .home-clouds::after {
@@ -89,7 +91,10 @@ html[data-theme=dark] .home-ref .home-clouds::after {
   filter: brightness(.85) saturate(.78);
   opacity: .3;
 }
-html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after { opacity: 0; }
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
 .home-ref .home-clouds-track {
   position: absolute;
   inset: 0 auto 0 0;

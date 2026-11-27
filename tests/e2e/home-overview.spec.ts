@@ -254,7 +254,10 @@ test('contact offers the address, mail action and named research profiles', asyn
   const rows = page.locator('.contact-profile');
   await expect(rows).toHaveCount(3);
   await expect(rows.locator('strong')).toHaveText(['GitHub', 'Hugging Face', 'ORCID']);
-  await expect(rows.locator('.contact-profile-copy > span')).toHaveText(['@Yorch233', '@Yorch233', profile.contact.orcid]);
+  await expect(rows.locator('.contact-profile-copy > span')).toHaveText(['@Yorch233', '@Yorch233']);
+  const orcid = rows.nth(2);
+  await expect(orcid).toHaveAttribute('href', `https://orcid.org/${profile.contact.orcid}`);
+  await expect(orcid).not.toContainText(profile.contact.orcid);
   for (const width of [1280, 768, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const heights = await rows.evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
