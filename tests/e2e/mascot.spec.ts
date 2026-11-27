@@ -377,6 +377,11 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'false'", 'Yo never came fully into view.');
 		await page.waitForTimeout(4600);
 		await page.mouse.move(8, 600);
+		// Software-rendered CI runners cannot hit 60fps on this page, so compare
+		// the animated frame rate with the page's own idle rate. The guard is
+		// looking for a stalled main thread, not a slower machine.
+		const idleFrames = await framesPerSecond();
+		const frameFloor = Math.max(12, idleFrames * 0.5);
 		await click('.yo-actions-trigger');
 		await waitForExpr(page, "!document.querySelector('.yo-actions-panel').hidden", 'The action menu never opened.');
 		const choice = await centre('[data-yo-action="coding"]');
@@ -395,7 +400,8 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await page.mouse.move(awards.x, awards.y, { steps: 6 });
 		await page.waitForTimeout(600);
 		expect(await bubbleLine(), 'A hover hint interrupted the running animation.').toBe(line);
-		expect(await framesPerSecond(), 'The main thread stalled during the animation.').toBeGreaterThan(30);
+		const animationFrames = await framesPerSecond();
+		expect(animationFrames, `The main thread stalled during the animation (${animationFrames} fps, ${idleFrames} fps idle).`).toBeGreaterThan(frameFloor);
 		// Once the animation ends, hover narration takes the bubble back.
 		await waitForExpr(page, "document.querySelector('.yo-companion-avatar .yo-cloud').dataset.mood !== 'coding'", 'The coding animation never ended.', 12_000);
 		await waitForExpr(page, "document.querySelector('.yo-companion-bubble').textContent.includes('A few highlights')", 'Hover narration did not resume after the animation.');
@@ -417,7 +423,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 			};
 			requestAnimationFrame(tick);
 		})`);
-		expect(settled.frames, 'The main thread stalled under a pointer resting on the bubble.').toBeGreaterThan(30);
+		expect(settled.frames, `The main thread stalled under a pointer resting on the bubble (${settled.frames} fps, ${idleFrames} fps idle).`).toBeGreaterThan(frameFloor);
 		expect(settled.flips + Number(!settled.stable), 'The bubble kept changing its own hint while the pointer rested on it.').toBe(0);
 	});
 });

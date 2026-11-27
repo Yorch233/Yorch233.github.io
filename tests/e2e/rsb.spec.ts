@@ -378,18 +378,17 @@ test.describe('RSB demo', () => {
 					card.querySelectorAll('.method-chip[aria-pressed=true]').length === 1;
 			})()`, `RSB waveform controls overflow or lose readable text/touch targets at ${width}x${height}.`);
 			await waitForExpr(page, "Number(document.querySelector('.progress-bar').max) > 0", 'Playback duration never arrived.');
-			const seekTarget = await page.evaluate<{ x: number; y: number }>(`(() => {
+			const seekOffset = await page.evaluate<{ x: number; y: number }>(`(() => {
 				const input = document.querySelector('.progress-bar');
 				input.closest('.wave-compare').querySelector('audio').pause();
 				input.scrollIntoView({ block: 'center' });
 				const bounds = input.getBoundingClientRect();
 				const radius = parseFloat(getComputedStyle(input.parentElement).getPropertyValue('--progress-thumb-size')) / 2;
-				window.__seekTarget = { x: bounds.left + radius + (bounds.width - radius * 2) * 0.75, y: bounds.top + bounds.height / 2 };
-				return window.__seekTarget;
+				return { x: radius + (bounds.width - radius * 2) * 0.75, y: bounds.height / 2 };
 			})()`);
-			await page.mouse.move(seekTarget.x, seekTarget.y);
-			await page.mouse.down();
-			await page.mouse.up();
+			/* Locator clicks wait for the bar to stop moving, so the 75% point
+			   cannot be measured against one layout and dispatched into another. */
+			await page.locator('.progress-bar').first().click({ position: seekOffset });
 			await waitForExpr(page, `(() => {
 				const input = document.querySelector('.progress-bar'), track = input.parentElement;
 				const audio = input.closest('.wave-compare') && input.closest('.wave-compare').querySelector('audio');

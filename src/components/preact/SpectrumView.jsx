@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { getDecodeContext, loadOpus } from './AudioDemoShared.jsx';
+import { decodeAnalysisAudio, loadOpus } from './AudioDemoShared.jsx';
 import { spectrumFrequencyPosition } from '../../lib/spectrum.js';
 import '../../styles/spectrum.css';
 import SpectrumInfo from './SpectrumInfo.jsx';
@@ -180,7 +180,7 @@ export default function SpectrumView({ tracks, time = 0, playing = false, audioR
         const resource = await loadOpus(track.url);
         if (cancelled || session.disposed) return;
         if (index === currentTracks.length - 1) session.audioUrl = resource.objectUrl;
-        const decoded = await getDecodeContext().decodeAudioData(resource.buffer.slice(0));
+        const decoded = await decodeAnalysisAudio(resource.buffer.slice(0));
         if (cancelled || session.disposed) return;
         const worker = new Worker(new URL('../../workers/spectrum.worker.js', import.meta.url), { type: 'module' });
         session.workers[index] = worker;

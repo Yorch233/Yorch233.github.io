@@ -17,8 +17,11 @@ test('compact navigation and resources stay reachable without overflow', async (
       await expect(nav.locator('.nav-label')).toBeVisible();
       const label = await nav.locator('.nav-label').boundingBox();
       const selection = await page.locator('.home-nav-indicator').boundingBox();
-      expect(label!.x).toBeGreaterThanOrEqual(selection!.x);
-      expect(label!.x + label!.width).toBeLessThanOrEqual(selection!.x + selection!.width);
+      /* Text metrics differ by a fraction of a pixel between platforms; the
+         label must sit inside the capsule without matching its edges exactly. */
+      const subpixel = 0.5;
+      expect(label!.x).toBeGreaterThanOrEqual(selection!.x - subpixel);
+      expect(label!.x + label!.width).toBeLessThanOrEqual(selection!.x + selection!.width + subpixel);
       expect(label!.y + label!.height).toBeLessThanOrEqual(selection!.y + selection!.height);
       for (const button of await page.locator('.pub-links .compact-ghost').all()) {
         const box = await button.boundingBox();
