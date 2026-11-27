@@ -53,6 +53,19 @@ const getDecodeContext = () => {
 	return decodeContext;
 };
 
+// Analysis must not follow the output device. decodeAudioData resamples to the
+// AudioContext rate, so on a 44.1 kHz machine the same Opus sample would report
+// a different bin width and Nyquist frequency than on a 48 kHz one. The corpus
+// is 48 kHz Opus, so decode it offline at that rate and keep every readout
+// identical across machines.
+let analysisContext;
+const decodeAnalysisAudio = (buffer) => {
+	const OfflineContext = window.OfflineAudioContext || Reflect.get(window, 'webkitOfflineAudioContext');
+	if (!OfflineContext) return getDecodeContext().decodeAudioData(buffer);
+	if (!analysisContext) analysisContext = new OfflineContext(1, 1, 48000);
+	return analysisContext.decodeAudioData(buffer);
+};
+
 // Desktop and mobile visualizations share one pending analysis per audio URL.
 const loadWaveform = (basePath, method, sampleName, analyze) => {
 	const url = assetUrl(basePath, method, sampleName, 'opus');
@@ -409,4 +422,4 @@ function SegmentedToggle({ fieldClass, label, icon, value, options, onChange, ar
 }
 
 
-export { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle };
+export { assetUrl, loadOpus, loadWaveform, getDecodeContext, decodeAnalysisAudio, formatTime, sampleMeta, mixColor, getSpectrumTracks, useGlobalVolume, useWaveformWorker, defaultMethodColor, measurementColor, SynchronizedSpectrogram, SegmentedToggle };
