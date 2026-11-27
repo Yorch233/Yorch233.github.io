@@ -242,8 +242,7 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 	</>;
 }
 
-// The profile rows name the platform and show its account, so a visitor can
-// find Qing there without following the link.
+// GitHub and Hugging Face show their handles beside the platform name.
 const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
 
 export function ContactCard() {
@@ -269,7 +268,7 @@ export function ContactCard() {
 			<div class="contact-profile-list">
 				<a class="contact-profile" href={profile.contact.github} target="_blank" rel="noopener" data-yo-say="Explore Qing's projects and open-source work on GitHub."><Icon id="github" /><span class="contact-profile-copy"><strong>GitHub</strong><span>{profileHandle(profile.contact.github)}</span></span><Icon id="arrow-right" /></a>
 				<a class="contact-profile" href={profile.contact.huggingFace} target="_blank" rel="noopener" data-yo-say="Visit Qing's Hugging Face profile for models and research resources."><Icon id="huggingface" /><span class="contact-profile-copy"><strong>Hugging Face</strong><span>{profileHandle(profile.contact.huggingFace)}</span></span><Icon id="arrow-right" /></a>
-				<a class="contact-profile" href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener" data-yo-say="You can find Qing's research record through his ORCID."><Icon id="orcid" /><span class="contact-profile-copy"><strong>ORCID</strong><span>{profile.contact.orcid}</span></span><Icon id="arrow-right" /></a>
+				<a class="contact-profile" href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener" data-yo-say="You can find Qing's research record through his ORCID."><Icon id="orcid" /><span class="contact-profile-copy"><strong>ORCID</strong></span><Icon id="arrow-right" /></a>
 			</div>
 		</section>
 	</div>;

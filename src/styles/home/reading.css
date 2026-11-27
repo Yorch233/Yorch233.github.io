@@ -67,18 +67,19 @@
 .contact-mail:hover { background: var(--accent-deep); }
 .contact-email { min-width: 0; overflow-wrap: anywhere; }
 @keyframes bubble-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-/* Only the incoming reading card moves; content and navigation change at once. */
+/* Navigation responds immediately; the incoming content rises into place. */
 .home-ref .home-stage:has(.home-main[data-view="section"]) .home-reading-card {
-  animation: home-card-arrive var(--motion-enter) var(--motion-ease-standard) both;
+  animation: home-content-arrive 520ms var(--motion-ease-out) both;
   transform-origin: center top;
 }
-.home-ref .home-overview .home-about { animation: home-hero-arrive var(--motion-enter) var(--motion-ease-standard) both; }
-@keyframes home-card-arrive {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+.home-ref .home-overview .home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full) {
+  animation: home-content-arrive 520ms var(--motion-ease-out) both;
 }
-@keyframes home-hero-arrive {
-  from { opacity: .65; transform: translateY(6px); }
+.home-ref .home-overview .home-about .about-role { animation-delay: 45ms; }
+.home-ref .home-overview .home-about .about-links { animation-delay: 80ms; }
+.home-ref .home-overview .home-about .about-bio-full { animation-delay: 120ms; }
+@keyframes home-content-arrive {
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 

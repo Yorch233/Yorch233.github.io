@@ -99,6 +99,8 @@ html[data-theme=dark] .home-ref .about-page {
       var(--about-hero-sheen), radial-gradient(ellipse 75% 100% at 50% 65%, var(--about-hero-center), transparent),
       var(--about-hero-reflection), var(--about-hero-fill);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / .55) calc(100% - 32px), rgb(0 0 0 / .16) calc(100% - 12px), transparent);
+    /* Reveal the sky first, then bring the glass in with the cloud layers. */
+    animation: home-hero-glass-arrive 2s cubic-bezier(.4, 0, .2, 1) both;
     /* The translucent sheen softens the moving sky without filtering an
        entire viewport on every cloud-animation frame. */
     -webkit-backdrop-filter: none;
@@ -112,6 +114,10 @@ html[data-theme=dark] .home-ref .about-page {
     --accent-deep: #173a61;
     color: var(--about-ink);
   }
+}
+@keyframes home-hero-glass-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 /* Only the compact layout hands the hero identity over to the sticky brand;
    desktop keeps one persistent header. */
@@ -129,7 +135,7 @@ html[data-theme=dark] .home-ref .about-page {
   .home-ref .home-hero::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .home-ref .home-hero::before { background: var(--home-reading-fill); }
+  .home-ref .home-hero::before { background: var(--home-reading-fill); animation: none; }
 }
 .home-ref .about-intro {
   display: grid;

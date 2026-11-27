@@ -29,7 +29,9 @@ complete texture repeats end to end and drifts left by one texture width every
 15 seconds, and each repeat dissolves into the next along the clouds' own light,
 so no joint reads as a line. The track and cloud layers pause in hidden tabs.
 The loader uses the same cloud texture as About Me; the extra cloud layer fades
-when a reading section opens while the sky remains visible. Reduced motion
+when a reading section opens, then gently rises and fades back in on returning
+to About Me. The lower cloud bank and hero surface return gradually with it, so
+the blue sky stays visible through the handoff. Reduced motion
 uses a still sky. Cards maintain readable contrast over each background. Backgrounds
 are fixed, decorative and inert. Production assets live under `public/`. Glass
 capsules use the optical treatment described below. Avoid decorative badges
@@ -255,8 +257,8 @@ above the profile heading. Beneath it sits the 52px mail pill.
 The pill reveals an amber circle from its left edge on hover or keyboard focus
 (0.42s `cubic-bezier(.16, 1, .3, 1)`) and returns to blue when the state ends;
 reduced motion switches the fill instantly. GitHub, Hugging Face and ORCID are stacked
-glass rows of equal height with their platform icons and arrows; each names the
-platform and shows its handle or identifier beside it on one line. Keep readable contrast and
+glass rows of equal height with their platform icons and arrows. GitHub and Hugging Face
+show their handles; ORCID shows only its name. Keep readable contrast and
 natural document scrolling in both themes.
 All content uses normal document scrolling; neither the welcome area nor
 the card body has an independent vertical scroll pane or a viewport height
@@ -371,8 +373,10 @@ visible controls and reading blocks rise 12px and fade in, staggered by their
 vertical position in the viewport. The live sky stays in place. The Demos
 crossfade over 520ms and their sections keep their scroll fade. Reduced motion
 retains the same minimum with a static indicator and an immediate handoff.
-Local section switches show their content immediately while the incoming reading
-card fades and rises 6px over 280ms without scaling. The initial visible rows rise
+Local section switches update navigation immediately while the incoming reading
+card fades and rises 16px over 520ms without scaling. On return to About Me, the
+portrait and text follow the same entrance in a short reading-order sequence;
+the glass surface and sky remain independent. The initial visible rows rise
 6px and fade in over 360ms. Disclosures use a shared 280ms ease without overshoot;
 welcome and theme transitions use 420ms. Reduced motion skips these transitions.
 The distant sky panorama and the About Me upper cloud layer drift continuously;
