@@ -1,6 +1,6 @@
 import { check, expect, instrumentLoader, seenWelcome, test, trackRequests, waitForExpr } from './helpers';
-import { CITATION_FORMATS, formatCitation } from '../../src/lib/citations.js';
-import { publications } from '../../src/data/publications.js';
+import { CITATION_FORMATS, formatCitation } from '@/features/home/citations.js';
+import { publications } from '@/data/publications';
 
 const citationCount = publications.length;
 

@@ -3,8 +3,8 @@ import { prefersReducedMotion } from './collapse-motion.js';
 // Selection feedback for the demo chips: a spring pulse from the resting scale
 // up to 1.12 and back. Animating the clicked DOM node directly keeps the pulse
 // on exactly that chip while Preact re-renders its selected state and colors.
-export const CHIP_POP_SCALE = 1.12;
-export const CHIP_POP_STEP_MS = 300;
+const CHIP_POP_SCALE = 1.12;
+const CHIP_POP_STEP_MS = 300;
 
 const SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const RETURN = 'cubic-bezier(.2, .7, .25, 1)';

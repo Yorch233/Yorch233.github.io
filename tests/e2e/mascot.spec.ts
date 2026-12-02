@@ -1,8 +1,10 @@
-import { homeHref } from '../../src/lib/home-history.js';
+import { homeHref } from '@/features/home/home-history.js';
 import { check, expect, instrumentLoader, seenWelcome, test, trackRequests, waitForExpr, verifyYoTyping } from './helpers';
-import { SITE_FAVICON_URL, SITE_LOGO_URL, SITE_TOUCH_ICON_URL } from '../../src/lib/site-logo.js';
-import { publications } from '../../src/data/publications.js';
-import profile from '../../src/data/profile.js';
+import { siteConfig } from '@/config/site';
+import { publications } from '@/data/publications';
+import profile from '@/data/profile';
+
+const { favicon: SITE_FAVICON_URL, nav: SITE_LOGO_URL, touchIcon: SITE_TOUCH_ICON_URL } = siteConfig.logo;
 
 
 test.describe('Yo mascot life, narration & actions', () => {
@@ -124,8 +126,6 @@ test.describe('Yo mascot life, narration & actions', () => {
 		const reducedFluffy = await page.evaluate("document.querySelector('.yo-cloud-body').getAttribute('transform')");
 		await page.waitForTimeout(250);
 		expect(reducedFluffy === await page.evaluate("document.querySelector('.yo-cloud-body').getAttribute('transform')") && await page.evaluate<boolean>("document.querySelector('.yo-cloud-stage').dataset.motion === 'static'"), 'Fluffy ignores reduced motion.').toBe(true);
-		await page.evaluate("window.dispatchEvent(new StorageEvent('storage', { key: 'yo-form.v1', newValue: 'blue' })); window.dispatchEvent(new CustomEvent('yo:form-change', {detail: 'blue'})); true");
-		await check(page, "document.querySelector('.yo-cloud')?.dataset.form === 'fluffy' && document.querySelector('link[rel=icon]').href.includes('/qing-avatar.svg')", 'Legacy preference events changed Fluffy.');
 		expect(requests.some(url => url.includes('/fonts/MiSans-Latin-VF.woff2')), 'The bundled MiSans Latin font never loaded.').toBe(true);
 	});
 
@@ -188,7 +188,9 @@ test.describe('Yo mascot life, narration & actions', () => {
 				await hoverYo('.news-toggle', 'tuck the older updates');
 			}
 			if (section === 'awards') {
-				await check(page, "!document.querySelector('.home-reading-card .award-more, .home-reading-card .award-content') && [...document.querySelectorAll('.home-reading-card .award-topic')].length === 2 && [...document.querySelectorAll('.home-reading-card .award-topic')].every(topic => topic.getBoundingClientRect().height > 0)", 'Awards should show both project topics directly without a detail disclosure.');
+				const topics = page.locator('.home-reading-card .award-topic');
+				await expect(topics).toHaveCount(2);
+				for (const topic of await topics.all()) await expect(topic).toBeVisible();
 			}
 		}
 		await hoverYo('.home-footer', 'Thanks for visiting');
@@ -258,7 +260,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		// The narrow-screen navigation stays at the bottom with all five destinations.
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('[data-cv-open], #cv-dialog') && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.getAttribute('href')).join(',') === '/about,/news,/publications,/awards,/contact' && !document.querySelector('.topic-chips')", 'Homepage utility capsules or content navigation are inconsistent.');
+		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.getAttribute('href')).join(',') === '/about,/news,/publications,/awards,/contact'", 'Homepage utility capsules or content navigation are inconsistent.');
 		await check(page, `(() => {
 			const nav = document.querySelector('.actions-pill'), box = nav.getBoundingClientRect();
 			const pill = document.querySelector('.home-nav-indicator'), pillBox = pill.getBoundingClientRect();

@@ -1,0 +1,162 @@
+/* Shared page-motion system, loaded by BaseLayout. */
+:root {
+  --loader-handoff: 520ms;
+  --motion-ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: none;
+  place-items: center;
+  overflow: hidden;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--loader-handoff) cubic-bezier(.38, 0, .22, 1),
+    visibility 0s linear var(--loader-handoff);
+}
+html.js .page-loader:not([hidden]) { display: grid; }
+.page-loader--home {
+  --loader-handoff: 480ms;
+  background: rgb(32 50 78 / .16);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08);
+  backdrop-filter: blur(8px) saturate(1.08);
+  animation: loader-frost-in 500ms ease-out both;
+}
+@keyframes loader-frost-in {
+  from { -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); }
+  to { -webkit-backdrop-filter: blur(8px) saturate(1.08); backdrop-filter: blur(8px) saturate(1.08); }
+}
+.page-loader--demo { background: #fff; }
+.page-loader-content {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+.page-loader--home .page-loader-content { gap: 0; }
+.page-loader-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 160px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #fff, #d7eaff);
+  box-shadow: 0 16px 36px rgb(31 69 112 / .22);
+}
+.page-loader-avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgb(194 226 255 / .68);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.page-loader-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.page-loader-name {
+  margin-top: 14px;
+  color: #18385d;
+  font: 520 18px/1.4 var(--sans);
+}
+html[data-theme=dark] .page-loader-name { color: #f4f8ff; }
+.page-loader-progress {
+  position: relative;
+  width: min(200px, 60vw);
+  height: 4px;
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(45 80 121 / .25);
+}
+/* The loader script raises --loader-progress (0 to 1) as the first screen's
+   fonts and images settle; readiness completes the bar. */
+.page-loader-progress > span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #fff;
+  transform: scaleX(calc(.12 + .78 * var(--loader-progress, 0)));
+  transform-origin: left;
+  transition: transform 300ms ease-out;
+}
+html[data-theme=dark] .page-loader-progress { background: rgb(255 255 255 / .28); }
+html.is-ready .page-loader-progress > span { transform: scaleX(1); transition: transform 350ms ease-out; }
+.page-loader-spinner {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #2f68c4;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: loader-spin .75s linear infinite;
+}
+@keyframes loader-spin { to { transform: rotate(360deg); } }
+
+html.is-ready .page-loader { opacity: 0; visibility: hidden; pointer-events: none; }
+html.is-ready:not(.is-revealing) .page-loader-spinner { animation: none; }
+
+/* The homepage starts its entrance after the loader. Demos crossfade in place. */
+html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 0; visibility: hidden; }
+html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { visibility: hidden; }
+html.is-revealing :is(.rsb-page, .cof-page) {
+  animation: page-surface-in var(--loader-handoff) cubic-bezier(.3, 0, .2, 1) both;
+}
+@keyframes page-surface-in { from { opacity: 0; } to { opacity: 1; } }
+@media (forced-colors: active) {
+  .page-loader { background: Canvas; }
+  .page-loader-spinner { border: 2px solid GrayText; border-top-color: Highlight; }
+  .page-loader-name { color: CanvasText; }
+  .page-loader-progress { background: GrayText; }
+  .page-loader-progress > span { background: Highlight; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .page-loader--home { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+  .page-loader-avatar { background: #e3f0ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loader--home { animation: none; }
+  .page-loader-progress > span { transform: scaleX(.5); transition: none; }
+}
+@media print {
+  html.js .page-loader:not([hidden]) { display: none; }
+  html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 1; visibility: visible; }
+}
+
+/* ---------- scroll-triggered fade-in: demo section blocks ---------- */
+/* PaperLayout assigns .is-revealed through an IntersectionObserver as each
+   block first enters the viewport; the observer pre-reveals slightly early
+   via its bottom rootMargin and force-reveals everything as a safety net. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .rsb-fade:not(.is-revealed),
+  html.js .cof-fade:not(.is-revealed) { opacity: 0; }
+  html.js .rsb-fade.is-revealed,
+  html.js .cof-fade.is-revealed {
+    opacity: 1;
+    transition: opacity 560ms ease;
+  }
+}
+
+/* ---------- shared expand/collapse disclosure ---------- */
+/* The Preact `Collapse` component animates a measured pixel height with the
+   shared spring; these rules only define the resting states so closed content
+   clips to nothing and leaves no gap. Closed content is inert and aria-hidden,
+   so it stays out of the reading order while remaining mounted for the
+   opening animation. */
+.collapse { overflow: hidden; }
+.collapse[data-settled=true] { overflow: visible; }
+.collapse[data-settled=false] { height: 0; }
+
+/* ---------- reduced motion: static loader and instant entrances ---------- */
+@media (prefers-reduced-motion: reduce){
+  html.js .page-loader { transition: none; }
+  .page-loader-spinner,
+  html.is-revealing :is(.rsb-page, .cof-page) { animation: none; }
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
+}

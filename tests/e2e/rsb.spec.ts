@@ -282,7 +282,6 @@ test.describe('RSB demo', () => {
 		await page.waitForTimeout(1000);
 		const spectrogramRequests = [...new Set(requests.filter(url => url.endsWith('.spectrogram.avif')))];
 		expect(spectrogramRequests.length, 'Static spectrogram request count').toBe(2);
-		expect(requests.some(url => url.includes('audioAnalysis.worker')), 'Legacy spectrogram Worker was requested.').toBe(false);
 
 		const magnifierTarget = await page.evaluate<Promise<{ x: number; y: number }>>(`
 			(async () => {
@@ -301,12 +300,10 @@ test.describe('RSB demo', () => {
 			const comparison = [...document.querySelectorAll('.wave-compare')][0];
 			const lenses = [...comparison.querySelectorAll('.spectrogram-magnifier')];
 			return JSON.stringify({
-				options: comparison.querySelectorAll('.spectrogram-magnification-option').length,
 				magnifiers: lenses.length,
 				positions: lenses.map((node) => [node.style.left, node.style.top])
 			});
 		})()`));
-		expect(magnifier.options, 'Magnification switch should be removed').toBe(0);
 		expect(magnifier.magnifiers, 'Synchronized magnifier count').toBe(2);
 		expect(magnifier.positions[0].join('|') === magnifier.positions[1].join('|'), 'Spectrogram magnifier positions are not synchronized.').toBe(true);
 

@@ -1,0 +1,17 @@
+/* Element defaults that every page inherits from the tokens. */
+
+:root {
+	color-scheme: light;
+	font-family: var(--sans);
+	background: var(--bg);
+	color: var(--ink);
+}
+
+html {
+	background: var(--bg);
+}
+
+body {
+	font-weight: 330;
+	min-height: 100vh;
+}

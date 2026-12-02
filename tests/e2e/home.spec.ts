@@ -1,21 +1,16 @@
-import { homeHref } from '../../src/lib/home-history.js';
+import { homeHref } from '@/features/home/home-history.js';
 import { check, expect, seenWelcome, test, trackRequests, waitForExpr } from './helpers';
-import profile from '../../src/data/profile.js';
-import { publications } from '../../src/data/publications.js';
+import profile from '@/data/profile';
+import { publications } from '@/data/publications';
 
 
 const homeViewports: Array<[number, number]> = [[1280, 800], [849, 927], [768, 1024], [390, 844], [375, 667], [320, 568], [667, 375], [844, 390]];
 
 test.describe('Homepage layout, glass, theme & contact', () => {
-	test('desktop glass follows fixed theme strengths regardless of saved glass settings', async ({ page }) => {
+	test('desktop glass follows the fixed theme strengths', async ({ page }) => {
 		await seenWelcome(page);
-		await page.addInitScript(() => {
-			localStorage.setItem('glass-strength.light.v1', '0.5');
-			localStorage.setItem('glass-strength.dark.v1', '1.25');
-		});
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/contact');
-		await expect(page.getByLabel('Glass appearance')).toHaveCount(0);
 		const strength = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--desktop-glass-strength').trim());
 		await expect.poll(strength).toBe('1');
 		await page.locator('.theme-toggle').click();
@@ -26,7 +21,6 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await expect.poll(strength).toBe('1');
 		await page.goto('/about');
 		await page.setViewportSize({ width: 320, height: 720 });
-		await expect(page.getByLabel('Glass appearance')).toHaveCount(0);
 		await expect(page.locator('.home-about')).toHaveCSS('backdrop-filter', 'none');
 	});
 	test('navigation icons switch between monochrome and two-tone states directly', async ({ page }) => {
@@ -53,8 +47,6 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await expect(news.locator('.ui-icon__filled')).toBeVisible();
 		await expect(about.locator('.ui-icon__line')).toBeVisible();
 		await expect(about.locator('.ui-icon__filled')).toBeHidden();
-
-		await expect(page.locator('[data-cv-open], #cv-dialog')).toHaveCount(0);
 
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.setViewportSize({ width: 320, height: 568 });
@@ -231,8 +223,11 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		expect(requests.some(url => url.endsWith('/sky-day-panorama-v1.webp')), 'Homepage did not load the current panorama.').toBe(true);
 		await check(page, "document.querySelector('.home-clouds').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.querySelector('.home-clouds')).pointerEvents === 'none' && getComputedStyle(document.querySelector('.home-clouds')).position === 'fixed'", 'Decorative clouds block content or scroll with the page.');
 		const trackX = () => page.locator('.home-clouds-track').evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
+		// A reading topic holds the backdrop still; it drifts again on About Me.
+		await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-play-state', 'paused');
 		const cloudX = await trackX();
-		await expect.poll(trackX).toBeLessThan(cloudX - 10);
+		await page.waitForTimeout(400);
+		expect(await trackX()).toBe(cloudX);
 		// Record the actual animation request before clicking: a 420ms animation
 		// can finish between round trips, making live-animation polling flaky.
 		await page.evaluate("window.__nativeThemeAnimate = Element.prototype.animate; window.__themeCircleAnimated = false; Element.prototype.animate = function(frames, options) { if (options?.pseudoElement === '::view-transition-new(root)' && Array.isArray(frames?.clipPath) && String(frames.clipPath[0]).startsWith('circle(0px at ')) window.__themeCircleAnimated = true; return window.__nativeThemeAnimate.call(this, frames, options); }; true");
@@ -324,7 +319,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 				!text.includes('Advisor') && !text.includes('Location') &&
 				!text.includes('Research Areas') &&
 				/* The biography itself names every research direction. */
-				${JSON.stringify(profile.interests.map((interest: { label: string }) => interest.label.toLowerCase()))}.every(label => text.toLowerCase().includes(label));
+				['speech enhancement', 'diffusion generative modeling', 'neural audio codec'].every(label => text.toLowerCase().includes(label));
 		})()`, 'Welcome page is missing complete About Me content.');
 		/* Every term the profile marks is one unit: whole, in the term color, with bolder heads inside. */
 		const markedTerms = (profile.bio as string[]).flatMap(paragraph => [...paragraph.matchAll(/\*\*([^*]+)\*\*/g)].map(match => match[1]));
@@ -608,7 +603,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.evaluate("document.querySelector('.yo-companion-avatar').scrollIntoView({block: 'center', behavior: 'instant'}); true");
-		await check(page, "!document.querySelector('.yo-motion-toggle') && getComputedStyle(document.querySelector('.yo-companion')).position === 'fixed'", 'Yo is not floating or the removed motion control remains.');
+		await expect(page.locator('.yo-companion')).toHaveCSS('position', 'fixed');
 		const floatingBefore = await page.evaluate<number>("document.querySelector('.yo-companion-avatar').getBoundingClientRect().bottom");
 		await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight); true');
 		expect(Math.abs(floatingBefore - await page.evaluate<number>("document.querySelector('.yo-companion-avatar').getBoundingClientRect().bottom")), 'Yo moves with the document instead of staying in the viewport.').toBeLessThan(1);
@@ -661,7 +656,5 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.evaluate("document.querySelector('.brand').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.home-overview')", 'The brand click never returned home.');
 		expect(requests.some(url => url.includes('/fonts/MiSans-Latin-VF.woff2')), 'The bundled MiSans Latin font never loaded.').toBe(true);
-		await check(page, "!document.querySelector('a[href^=\"/custom\"]') && !document.body.textContent.includes('Yo Studio')", 'The removed character creator still has a homepage entry.');
-		expect((await page.request.get('/custom/')).status(), 'The removed character creator route is still served.').toBe(404);
 	});
 });

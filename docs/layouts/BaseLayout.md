@@ -1,0 +1,26 @@
+# BaseLayout
+
+Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
+
+- Own the document head, global styles, canonical URL, Open Graph and X card
+  metadata. Resolve artwork URLs against the configured site URL. A page served
+  at many addresses, such as the 404, passes `canonicalPath={null}` to omit
+  the canonical link and `og:url`. Homepage
+  defaults to the original profile portrait, and PaperLayout supplies paper-specific
+  sharing artwork. Set the saved homepage theme before first paint.
+- Use the same circular Qing portrait for the homepage brand, browser favicon,
+  and 180px touch icon. Keep the SVG favicon self-contained. The shared assets
+  come from `siteConfig.logo` in [`site.ts`](../../src/config/site.ts), distinct from Yo.
+- The homepage loader shows the avatar, name and progress line above a
+  gradually frosted, drifting sky. The paper Demos use a blue spinner on white.
+  The loader holds at least 777 ms, counted after a paint opportunity, and
+  otherwise follows the first screen loading: its fonts and images each count
+  once, each with a deadline so one stalled file never holds the page. On the
+  homepage every settled file advances the bar, which completes at readiness.
+  The handoff fade lasts its full length; read CSS time values with their unit,
+  because the build writes `520ms` as `.52s`. Reduced motion hands off at
+  readiness without the fade.
+- Reduced motion uses a static indicator and immediate handoff at readiness.
+  The homepage dispatches its row entrance before `page:ready` opens eligible
+  welcome UI. Keep the sky stationary in screen space through the handoff.
+- Check [loader timing and media preferences](../../tests/e2e/loader.spec.ts).

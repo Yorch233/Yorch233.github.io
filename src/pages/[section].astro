@@ -1,6 +1,6 @@
 ---
-import HomeShell from '../components/HomeShell.astro';
-import { homeSections } from '../lib/home-history.js';
+import HomeShell from '@/features/home/HomeShell.astro';
+import { homeSections } from '@/features/home/home-history.js';
 
 export function getStaticPaths() {
 	return homeSections.map(section => ({ params: { section }, props: { section } }));
