@@ -25,14 +25,17 @@ test('compact navigation and resources stay reachable without overflow', async (
       expect(label!.y + label!.height).toBeLessThanOrEqual(selection!.y + selection!.height);
       for (const button of await page.locator('.pub-links .compact-ghost').all()) {
         const box = await button.boundingBox();
-        expect(box?.width).toBe(44);
-        expect(box?.height).toBe(44);
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
+        const label = button.locator('.compact-action-label');
+        await expect(label).toHaveCSS('clip-path', 'none');
+        expect((await label.boundingBox())!.width).toBeGreaterThan(20);
         await expect(button).toHaveAccessibleName(/.+/);
       }
       if (width === 390) {
         for (const row of await page.locator('.pub-links').all()) {
           const tops = await row.locator('a, button').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
-          expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(1);
+          expect(new Set(tops.map(Math.round)).size).toBe(2);
         }
         await page.locator('.link-pill-copy').first().click();
         await expect(page.getByRole('dialog')).toBeVisible();

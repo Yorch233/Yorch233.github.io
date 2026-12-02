@@ -12,7 +12,7 @@ const TOPICS = [
 	{ id: 'publications', label: 'Publications', title: 'Publications', icon: 'publication', line: "Let’s look at Qing's papers, code and demos.", Card: PapersCard },
 	{ id: 'about', label: 'About Me', detail: 'Background & research interests', title: 'About Me', icon: 'user', line: "Come meet Qing and see what he's working on." },
 	{ id: 'news', label: 'News', title: 'News', icon: 'news', line: "Want to see what Qing's been up to?", Card: NewsCard },
-	{ id: 'awards', label: 'Awards', title: 'Honors & Awards', icon: 'trophy', line: "A few highlights from Qing's journey.", Card: AwardsCard },
+	{ id: 'awards', label: 'Awards', title: 'Awards', icon: 'trophy', line: "A few highlights from Qing's journey.", Card: AwardsCard },
 	{ id: 'contact', label: 'Contact', actionLabel: 'Contact me', title: 'Get in touch', icon: 'mail', line: "Here's how to reach Qing.", Card: ContactCard }
 ];
 const topicFor = (id) => TOPICS.find((topic) => topic.id === id);

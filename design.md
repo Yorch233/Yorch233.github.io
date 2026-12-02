@@ -247,13 +247,12 @@ place each date above its text beside the rail. Keep the supplied dates and
 newest-first order, without inventing months for year-only entries. News and Awards use
 the same soft-blue, 44px expansion controls. Each section keeps its own
 content structure and natural height.
-Contact shares the reading-card heading and Home control. A pale blue panel groups
-the email address and mail action on a sky-blue gradient that drifts slowly
-and rests under reduced motion; the research profiles sit below it on all screens.
-The panel shows no location line. A restrained waveform frames the centered
-email address and mail action. The panel is tall enough to give them room on
-desktop, with a compact height on phones. The email address leads at 24–26px,
-above the profile heading. Beneath it sits the 52px mail pill.
+Contact shares the reading-card heading and Home control. Its deep-blue card
+groups a stationary portrait and identity above the email panel. The decorative
+rings respond subtly to the mouse and rest under reduced motion. The email
+address and mail action wrap together on phones. On short landscape screens,
+the email panel sits beside the identity so the action clears the bottom
+navigation. The research profiles sit below the card.
 The pill reveals an amber circle from its left edge on hover or keyboard focus
 (0.42s `cubic-bezier(.16, 1, .3, 1)`) and returns to blue when the state ends;
 reduced motion switches the fill instantly. GitHub, Hugging Face and ORCID are stacked
@@ -292,13 +291,12 @@ invent response-time promises or publication claims. The first Publications
 resource button is labeled “Demo” for both RSB and CoF, preserving their URLs. News links also use “Demo”; both page kickers read “Paper Demo”. CoF is not labeled a paper overview.
 News must describe those destinations
 accurately. Show citation success and failure accessibly and independently
-per paper. News retains its disclosure control. Each award shows
-its prize title in gold between olive branches, with the team-leader annotation
-on its right. A soft 45-degree highlight sweeps across the gold lettering and
-olive branches once every five seconds, with a quiet embossed text treatment.
-Reduced motion keeps the gold artwork static. The competition name is the subtitle and the project topic remains
-visible in a tag below it. Awards display only these details, with no expansion
-button or hidden contribution and technology panel.
+per paper. News retains its disclosure control. Awards groups Scholarships and
+Competitions. A patterned blue certificate highlights the national doctoral
+scholarship above the three Jiangsu University entries. On desktop, competition
+years align with the titles, and each static gold prize sits at the right
+between olive branches. The team role and project topic sit together below
+the competition name and track. The competition details stay open.
 News also includes the award milestones in its timeline, reusing award records
 through their IDs and linking to Awards for project details. Retain the supplied
 year precision when an award has no known month.

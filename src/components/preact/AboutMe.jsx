@@ -68,8 +68,8 @@ const handle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/')
 
 const links = [
   { label: profile.contact.email, href: 'mailto:' + profile.contact.email, icon: 'email', hint: "This is Qing's email address. Send him a note any time." },
-  { label: handle(profile.contact.github), href: profile.contact.github, icon: 'github', hint: "Explore Qing's projects and open-source work on GitHub." },
-  { label: handle(profile.contact.huggingFace), href: profile.contact.huggingFace, icon: 'huggingface', hint: "Visit Qing's Hugging Face profile for models and research resources." },
+  { label: handle(profile.contact.github), platform: 'GitHub', href: profile.contact.github, icon: 'github', hint: "Explore Qing's projects and open-source work on GitHub." },
+  { label: handle(profile.contact.huggingFace), platform: 'Hugging Face', href: profile.contact.huggingFace, icon: 'huggingface', hint: "Visit Qing's Hugging Face profile for models and research resources." },
   { label: profile.contact.orcid, href: 'https://orcid.org/' + profile.contact.orcid, icon: 'orcid', hint: "You can find Qing's research record through his ORCID." }
 ];
 
@@ -90,6 +90,7 @@ export default function AboutMe() {
           <p class="about-role" data-yo-say="Qing is a PhD student at Jiangsu University.">{profile.heroRole}</p>
           <div class="about-links" role="group" aria-label="Contact and research profiles">
             {links.map(link => <a key={link.href} href={link.href} data-yo-say={link.hint}
+              aria-label={link.platform && `${link.platform} ${link.label}`}
               target={link.icon === 'email' ? undefined : '_blank'} rel={link.icon === 'email' ? undefined : 'noopener'}>
               <img src={'/profile/social-icons/' + link.icon + '.svg'} width="16" height="16" alt="" />
               <span>{link.label}</span>
