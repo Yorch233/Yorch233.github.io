@@ -1,3 +1,8 @@
+export const awardGroups = [
+  { kind: "scholarship", title: "Scholarships", yoHint: "Here are Qing's scholarships." },
+  { kind: "competition", title: "Competitions", yoHint: "Here are Qing's competition awards." }
+];
+
 export default {
   "avatar": "/profile/about-reference-portrait.webp",
   "avatarSmall": "/profile/about-reference-portrait-384.webp",
@@ -53,6 +58,14 @@ export default {
   ],
   "news": [
     {
+      "date": "2026 · Dec",
+      "dateTime": "2026-12",
+      "awardId": "graduate-scholarship-2025-2026"
+    },
+    {
+      "awardId": "doctoral-national-scholarship-2026"
+    },
+    {
       "date": "2026 · Sep",
       "headline": "Corrective Forcing preprint released on arXiv",
       "kind": "preprint",
@@ -65,8 +78,12 @@ export default {
       "headline": "Regularized Schrödinger Bridge accepted by IEEE TASLP",
       "kind": "publication",
       "paperSlug": "RSB",
-      "yoHint": "RSB was accepted to IEEE TASLP! That’s a lovely milestone for Qing.",
-      "html": "Our paper <em>“Regularized Schrödinger Bridge via Distortion-Perception Perturbation for High-Fidelity Speech Enhancement”</em> is accepted to IEEE TASLP."
+      "yoHint": "RSB was accepted to IEEE TASLP! That’s a lovely milestone for Qing."
+    },
+    {
+      "date": "2025 · Dec",
+      "dateTime": "2025-12",
+      "awardId": "graduate-scholarship-2024-2025"
     },
     {
       "date": "2025 · Nov",
@@ -77,31 +94,60 @@ export default {
       "html": "The preprint <em>“Regularized Schrödinger Bridge via Distortion-Perception Perturbation for High-Fidelity Speech Enhancement”</em> was released on <a href=\"https://arxiv.org/abs/2511.11686\" target=\"_blank\" rel=\"noopener\">arXiv</a>, with <a href=\"https://github.com/Yorch233/RSB\" target=\"_blank\" rel=\"noopener\">open-source code</a> and a <a href=\"/RSB/\">Demo</a>."
     },
     {
-      "date": "2025",
       "awardId": "industrial-2025"
     },
     {
-      "date": "2023",
-      "yoHint": "This is when Qing started working on speech enhancement. He’s been looking for clearer sound ever since.",
-      "html": "Began research on <span class=\"accent\">Speech Enhancement</span>: applying diffusion generative modeling to address the ill-posedness of the underlying audio inverse problem."
+      "date": "2024 · Dec",
+      "dateTime": "2024-12",
+      "awardId": "graduate-scholarship-2023-2024"
     },
     {
       "date": "2023",
+      "kind": "education",
+      "yoHint": "Qing started his PhD through the combined program and began studying how generative models can recover clear speech.",
+      "html": "Began my PhD at Jiangsu University through a combined master’s–doctoral program. My research focused on <span class=\"accent\">generative modeling</span> for <span class=\"accent\">speech enhancement</span>, using diffusion models to recover clean speech from degraded recordings."
+    },
+    {
       "awardId": "software-2023"
     },
     {
       "date": "2021",
-      "yoHint": "Before speech, Qing worked on finding relationships and extracting knowledge from text and conversations.",
-      "html": "Began research on <span class=\"accent\">Dialogue-Based Relation Extraction</span>: entity modeling and relation mining in text knowledge extraction."
+      "kind": "education",
+      "yoHint": "Qing used learnable marker tokens to tag entity mentions and study how the entities were related across long conversations.",
+      "html": "Began my master’s studies at Jiangsu University (Major: <span class=\"accent\">Computer Science and Technology</span>). My research focused on <span class=\"accent\">dialogue-based relation extraction</span>. I modeled relations between entities in long dialogues by tagging their mentions with learnable marker tokens."
+    },
+    {
+      "date": "2017–2021",
+      "kind": "education",
+      "yoHint": "Qing studied computer science at Jiangsu University as an undergraduate.",
+      "html": "Studied at Jiangsu University as an undergraduate (Major: <span class=\"accent\">Computer Science and Technology</span>)."
     }
   ],
   "awards": [
     {
+      "id": "doctoral-national-scholarship-2026",
+      "kind": "scholarship",
+      "featured": true,
+      "date": "2026",
+      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students.",
+      "title": "National Scholarship for Doctoral Students"
+    },
+    {
+      "id": "graduate-scholarship-2025-2026",
+      "kind": "scholarship",
+      "issuer": "Jiangsu University",
+      "date": "2025–2026",
+      "yoHint": "Qing received a first-class graduate scholarship for 2025–2026.",
+      "title": "First-Class Graduate Scholarship"
+    },
+    {
       "id": "industrial-2025",
+      "kind": "competition",
       "date": "2025",
       "yoHint": "A National First Prize! Qing led the team working on industrial data acquisition and control.",
       "title": "National First Prize",
-      "competition": "2025 China Youth Science and Technology Innovation “Challenge and Champion” Competition (Next-Generation Information Technology Track)",
+      "competition": "2025 China Youth Science and Technology Innovation “Challenge and Champion” Competition",
+      "category": "Next-Generation Information Technology Track",
       "competitionChinese": "第十九届“挑战杯”全国大学生课外学术科技作品竞赛——2025中国青年科技创新“揭榜挂帅”擂台赛（下一代信息科技领域）",
       "role": "Team leader",
       "contribution": "Primary contributor",
@@ -109,11 +155,29 @@ export default {
       "technologies": "OpenHarmony, Internet of Things (IoT), foundation models for industrial data acquisition, agent platforms for industrial data acquisition, and industrial visual understanding."
     },
     {
+      "id": "graduate-scholarship-2024-2025",
+      "kind": "scholarship",
+      "issuer": "Jiangsu University",
+      "date": "2024–2025",
+      "yoHint": "Qing received a second-class graduate scholarship for 2024–2025.",
+      "title": "Second-Class Graduate Scholarship"
+    },
+    {
+      "id": "graduate-scholarship-2023-2024",
+      "kind": "scholarship",
+      "issuer": "Jiangsu University",
+      "date": "2023–2024",
+      "yoHint": "Qing received a first-class graduate scholarship for 2023–2024.",
+      "title": "First-Class Graduate Scholarship"
+    },
+    {
       "id": "software-2023",
+      "kind": "competition",
       "date": "2023",
       "yoHint": "Another National First Prize! Qing led a project on software cost analysis and finding vulnerabilities.",
       "title": "National First Prize",
-      "competition": "14th China College Students' Service Outsourcing Innovation and Entrepreneurship Competition (Enterprise-Sponsored Challenge Category A)",
+      "competition": "14th China College Students' Service Outsourcing Innovation and Entrepreneurship Competition",
+      "category": "Enterprise-Sponsored Challenge Category A",
       "competitionChinese": "第十四届中国大学生服务外包创新创业大赛（企业命题A类）",
       "role": "Team leader",
       "contribution": "Primary contributor",

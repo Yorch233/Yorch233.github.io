@@ -1,16 +1,16 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import profile from '../../data/profile.js';
+import profile, { awardGroups } from '../../data/profile.js';
 import { publications } from '../../data/publications.js';
 import UiIcon from './UiIcon.jsx';
 import CitationDialog from './CitationDialog.jsx';
 import Collapse from './Collapse.jsx';
 import Timeline from './Timeline.jsx';
-import { NewsKind, NewsResources } from './NewsDetails.jsx';
+import { AwardCompetition, NewsEntry, NewsKind } from './NewsDetails.jsx';
 import DemoLink from './DemoLink.jsx';
+import ScholarshipMark from './ScholarshipMark.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '../../lib/collapse-motion.js';
 
 export const Icon = UiIcon;
-const rich = (text) => ({ __html: text });
 const paperHints = {
 	RSB: 'RSB aims to make speech clearer while keeping it close to the original and natural to hear. It also works on the mistakes that can pile up over several sampling steps.',
 	CoF: 'CoF gives diffusion and flow models extra training on the paths they generate themselves. The idea is to help them handle the states they meet when you actually use them.'
@@ -25,7 +25,7 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 	const items = (showingAll ? profile.news : profile.news.slice(0, 4)).map(item => {
 		const award = item.awardId ? profile.awards.find(entry => entry.id === item.awardId) : null;
 		const paper = item.paperSlug ? publications.find(entry => entry.slug === item.paperSlug) : null;
-		return { ...item, id: item.awardId, award, paper, yoHint: item.yoHint || award?.yoHint };
+		return { ...item, id: item.awardId, date: item.date ?? award?.date, award, paper, yoHint: item.yoHint || award?.yoHint };
 	});
 	useEffect(() => () => {
 		sweepRef.current?.cancel();
@@ -105,18 +105,13 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 	}, [all, closing]);
 	return <>
 		<div class="news-collapse" ref={listRef}>
-			<Timeline id={timelineId} items={items} renderType={item => <NewsKind item={item} />} renderItem={item => item.award
-				? <p>Received a <span class="accent">{item.award.title}</span> in <AwardCompetition item={item.award} />, as {item.award.role.toLowerCase()} and {item.award.contribution.toLowerCase()}. <a href="#awards" data-yo-say="Want to see what the team built? Take a look at the award details.">View award details</a>.</p>
-				: <><p dangerouslySetInnerHTML={rich(item.html)} />{item.kind === 'publication' && <NewsResources item={item} paper={item.paper} />}</>} />
+			<Timeline id={timelineId} items={items} renderType={item => <NewsKind item={item} />}
+				renderItem={item => <NewsEntry item={item} award={item.award} paper={item.paper} />} />
 		</div>
 		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
 			{all ? 'Show less' : 'View all news'} <Icon id={all ? 'arrow-up' : 'arrow-down'} />
 		</button>}
 	</>;
-}
-
-function AwardCompetition({ item }) {
-	return <><span class="tip tip-wide" tabIndex={0} data-tip={item.competitionChinese}>{item.competition}</span>{item.category && <> ({item.category})</>}</>;
 }
 
 function positionAwardTip(event) {
@@ -155,33 +150,58 @@ function AwardOliveBranch({ mirrored = false }) {
 	</svg>;
 }
 
-function AwardTitleArtwork({ title, honored, glint = false }) {
-	return <span class={'award-title-artwork' + (glint ? ' award-title-glint' : '')} aria-hidden={glint ? 'true' : undefined}>
-		{honored && <AwardOliveBranch />}
+export function AwardTitle({ title, laurels = false }) {
+	return <span class="award-title-artwork">
+		{laurels && <AwardOliveBranch />}
 		<span>{title}</span>
-		{honored && <AwardOliveBranch mirrored />}
+		{laurels && <AwardOliveBranch mirrored />}
 	</span>;
 }
 
-function Award({ item }) {
+export function ScholarshipTitle({ title }) {
+	const suffix = ' Graduate Scholarship';
+	if (!title.endsWith(suffix)) return <AwardTitle title={title} />;
+	return <><span class="scholarship-grade">{title.slice(0, -suffix.length)}</span>{suffix}</>;
+}
+
+function Scholarship({ item }) {
+	const date = <span class="date">{item.date}</span>;
+	return <li class={item.featured ? 'scholarship-featured' : undefined} data-yo-say={item.yoHint}>
+		{item.featured && <ScholarshipMark />}
+		{item.issuer ? <span class="scholarship-meta">{date}<span class="scholarship-issuer">{item.issuer}</span></span> : date}
+		<h4 class="award-title"><ScholarshipTitle title={item.title} /></h4>
+	</li>;
+}
+
+function CompetitionAward({ item }) {
 	const nationalFirstPrize = item.title === 'National First Prize';
-	return <li data-yo-say={item.yoHint}>
-		<span class="date">{item.date}</span>
-		<div class="award-heading">
-			<h3 class={'award-title' + (nationalFirstPrize ? ' award-title--honored' : '')}>
-				<AwardTitleArtwork title={item.title} honored={nationalFirstPrize} />
-				{nationalFirstPrize && <AwardTitleArtwork title={item.title} honored glint />}
-			</h3>
-			<span class="award-role">{item.role}</span>
+	return <li class="competition-award" data-yo-say={item.yoHint}>
+		<div class="competition-info">
+			<time class="date" dateTime={item.date}>{item.date}</time>
+			{item.competition && <h4 class="award-event" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
+				onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}><AwardCompetition item={item} includeCategory={false} /></h4>}
+			{item.category && <p class="award-category">{item.category}</p>}
+			{(item.role || item.topic) && <div class="award-tags">
+				{item.role && <span class="award-role">{item.role}</span>}
+				{item.topic && <span class="award-topic"><span class="award-topic-label">Topic</span>{item.topic}</span>}
+			</div>}
 		</div>
-		<p class="award-event" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
-			onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}><AwardCompetition item={item} /></p>
-		<div class="award-tags"><span class="award-topic"><span class="award-topic-label">Topic</span>{item.topic}</span></div>
+		<div class="competition-prize">
+			<div class={'award-title' + (nationalFirstPrize ? ' award-title--honored' : '')}>
+				<AwardTitle title={item.title} laurels={nationalFirstPrize} />
+			</div>
+		</div>
 	</li>;
 }
 
 export function AwardsCard() {
-	return <ul class="news awards">{profile.awards.map((item, i) => <Award key={item.date + i} item={item} />)}</ul>;
+	return <>{awardGroups.map(group => <section class="award-group" aria-labelledby={`award-group-${group.kind}`} key={group.kind}>
+		<h3 class="award-group-title" id={`award-group-${group.kind}`} data-yo-say={group.yoHint}>{group.title}</h3>
+		<ul class={'awards ' + (group.kind === 'scholarship' ? 'scholarship-list' : 'competition-list')}>
+			{profile.awards.filter(item => item.kind === group.kind).map(item => item.kind === 'scholarship'
+				? <Scholarship key={item.id} item={item} /> : <CompetitionAward key={item.id} item={item} />)}
+		</ul>
+	</section>)}</>;
 }
 
 function PublicationAbstract({ paper, expanded = false, onExpandedChange }) {
@@ -246,8 +266,35 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
 
 export function ContactCard() {
+	const pointerFrame = useRef(0);
+	const pointerPosition = useRef(null);
+	useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+	const movePointer = event => {
+		if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const target = event.currentTarget;
+		const bounds = target.getBoundingClientRect();
+		if (!bounds.width || !bounds.height) return;
+		const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+		const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+		pointerPosition.current = { target, x, y };
+		if (pointerFrame.current) return;
+		pointerFrame.current = requestAnimationFrame(() => {
+			pointerFrame.current = 0;
+			const point = pointerPosition.current;
+			if (!point) return;
+			point.target.style.setProperty('--contact-shift-x', `${(point.x - .5) * 12}px`);
+			point.target.style.setProperty('--contact-shift-y', `${(point.y - .5) * 10}px`);
+			point.target.dataset.pointerActive = 'true';
+		});
+	};
+	const leavePointer = event => {
+		cancelAnimationFrame(pointerFrame.current);
+		pointerFrame.current = 0;
+		pointerPosition.current = null;
+		delete event.currentTarget.dataset.pointerActive;
+	};
 	return <div class="card-contact">
-		<div class="contact-primary">
+		<div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
 			<div class="contact-identity">
 				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" /></div>
 				<div class="contact-person">

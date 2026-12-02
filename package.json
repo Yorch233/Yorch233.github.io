@@ -1,7 +1,7 @@
 {
 	"name": "yorch233-github-io",
 	"private": true,
-	"version": "26.1201.1",
+	"version": "26.1201.2",
 	"type": "module",
 	"scripts": {
 		"dev": "astro dev",

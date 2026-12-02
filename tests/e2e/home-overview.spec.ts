@@ -1,6 +1,50 @@
 import { expect, seenWelcome, test } from './helpers';
 import profile from '../../src/data/profile.js';
 
+test('awards group scholarships and competition prizes with their correct years', async ({ page }) => {
+  await seenWelcome(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#awards');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+
+  const groups = page.locator('.home-reading-card .award-group');
+  await expect(page.locator('.home-reading-card h2')).toHaveText('Awards');
+  await expect(groups.locator('h3')).toHaveText(['Scholarships', 'Competitions']);
+  const scholarships = groups.nth(0).locator('.awards > li');
+  const competitions = groups.nth(1).locator('.awards > li');
+  await expect(scholarships.locator('.date')).toHaveText([
+    '2026', '2025–2026', '2024–2025', '2023–2024'
+  ]);
+  await expect(scholarships.locator('.award-title')).toHaveText([
+    'National Scholarship for Doctoral Students', 'First-Class Graduate Scholarship',
+    'Second-Class Graduate Scholarship', 'First-Class Graduate Scholarship'
+  ]);
+  await expect(competitions.locator('.date')).toHaveText(['2025', '2023']);
+  await expect(competitions.locator('.award-title')).toHaveText(['National First Prize', 'National First Prize']);
+  await expect(scholarships.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
+  await expect(competitions.locator('.award-topic')).toHaveCount(2);
+  await expect(competitions.locator('.award-tags .award-role')).toHaveText(['Team leader', 'Team leader']);
+
+  for (const size of [{ width: 1280, height: 800 }, { width: 320, height: 667 }, { width: 667, height: 375 }, { width: 640, height: 400 }]) {
+    await page.setViewportSize(size);
+    for (const award of await page.locator('.awards > li').all()) {
+      await award.scrollIntoViewIfNeeded();
+      await expect(award.locator('.award-title')).toBeVisible();
+    }
+    const [date, title] = await Promise.all([
+      scholarships.first().locator('.date').boundingBox(), scholarships.first().locator('.award-title').boundingBox()
+    ]);
+    if (size.width > 720) expect(date!.x + date!.width).toBeLessThanOrEqual(title!.x);
+    else expect(date!.y + date!.height).toBeLessThanOrEqual(title!.y + 1);
+    const [details, prize] = await Promise.all([
+      competitions.first().locator('.competition-info').boundingBox(), competitions.first().locator('.competition-prize').boundingBox()
+    ]);
+    if (size.width > 720) expect(details!.x + details!.width).toBeLessThanOrEqual(prize!.x);
+    else expect(details!.y + details!.height).toBeLessThanOrEqual(prize!.y + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test('the hero introduces Qing, preserves the full biography, and restores focus', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -18,6 +62,8 @@ test('the hero introduces Qing, preserves the full biography, and restores focus
   await expect(biography.locator('details')).toHaveCount(0);
   const links = intro.locator('.about-links a');
   await expect(links).toHaveText([profile.contact.email, '@Yorch233', '@Yorch233', profile.contact.orcid]);
+  await expect(links.nth(1)).toHaveAccessibleName('GitHub @Yorch233');
+  await expect(links.nth(2)).toHaveAccessibleName('Hugging Face @Yorch233');
   const viewport = page.viewportSize()!;
   for (const size of [viewport, { width: 320, height: 667 }, { width: 667, height: 375 }]) {
     await page.setViewportSize(size);
@@ -265,6 +311,37 @@ test('contact offers the address, mail action and named research profiles', asyn
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+});
+
+test('contact reacts to mouse movement and respects reduced motion', async ({ page }) => {
+  await seenWelcome(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#contact');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+  await page.locator('.home-reading-card').evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
+  });
+  const panel = page.locator('.contact-primary');
+  const bounds = (await panel.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width * .2, bounds.y + bounds.height * .3);
+  await expect(panel).toHaveAttribute('data-pointer-active', 'true');
+  const shift = () => panel.evaluate(element => parseFloat(element.style.getPropertyValue('--contact-shift-x')));
+  await expect.poll(shift).toBeCloseTo(-3.6, 0);
+  const portrait = panel.locator('.contact-portrait');
+  const backgroundTransform = () => panel.evaluate(element => getComputedStyle(element, '::after').transform);
+  await expect.poll(backgroundTransform).not.toBe('none');
+  await expect(portrait).toHaveCSS('transform', 'none');
+  await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .7);
+  await expect.poll(shift).toBeCloseTo(3.6, 0);
+  await page.mouse.move(0, 0);
+  await expect(panel).not.toHaveAttribute('data-pointer-active');
+  await expect.poll(backgroundTransform).toBe('none');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(bounds.x + bounds.width * .5, bounds.y + bounds.height * .5);
+  await expect(panel).not.toHaveAttribute('data-pointer-active');
+  await expect(portrait).toHaveCSS('transform', 'none');
+  await expect.poll(backgroundTransform).toBe('none');
 });
 
 test('homepage sky and loader respect reduced motion', async ({ page }) => {

@@ -4,6 +4,7 @@ const kinds = {
   preprint: { icon: 'arxiv-logo', label: 'arXiv preprint' },
   publication: { icon: 'publication', label: 'Published paper' },
   award: { icon: 'trophy', label: 'Award' },
+  education: { icon: 'cap', label: 'Education' },
   research: { icon: 'sparkle', label: 'Research milestone' }
 };
 
@@ -12,16 +13,24 @@ export function NewsKind({ item }) {
   return <span class="news-kind" role="img" aria-label={kind.label} title={kind.label}><Icon id={kind.icon} /></span>;
 }
 
-export function NewsResources({ item, paper }) {
-  if (!paper) return null;
-  const links = [
-    ...(item.kind === 'publication' && paper.paper ? [{ label: 'Paper', href: paper.paper, name: `${paper.slug} published paper`, hint: `Read the published ${paper.slug} paper on IEEE Xplore.`, external: true }] : []),
-    ...(paper.arxiv ? [{ label: 'arXiv', href: paper.arxiv, name: `${paper.slug} arXiv preprint`, hint: `Read the ${paper.slug} preprint on arXiv.`, external: true }] : []),
-    ...(paper.demo ? [{ label: 'Demo', href: paper.demo, name: `${paper.slug} Demo`, hint: `Explore the ${paper.slug} Demo.`, external: false }] : [])
-  ];
-  if (!links.length) return null;
-  return <div class="news-resources" role="group" aria-label={`${item.headline || paper.slug} resources`}>
-    {links.map(link => <a key={link.label} href={link.href} aria-label={link.name} data-yo-say={link.hint}
-      target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener' : undefined}>{link.label}</a>)}
-  </div>;
+export function AwardCompetition({ item, includeCategory = true }) {
+  return <><span class="tip tip-wide" tabIndex={0} data-tip={item.competitionChinese}>{item.competition}</span>{includeCategory && item.category && <> ({item.category})</>}</>;
+}
+
+function AwardNews({ award }) {
+  if (award.kind === 'scholarship') {
+    return <p>Received the <a href="#awards" data-yo-say={award.yoHint}>{award.title}</a>{award.issuer && <> from {award.issuer} for {award.date}</>}.</p>;
+  }
+  return <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="#awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>;
+}
+
+export function NewsEntry({ item, award, paper }) {
+  if (award) return <AwardNews award={award} />;
+  if (item.kind === 'publication' && paper) {
+    const title = <em>“{paper.title}”</em>;
+    return <p>Our paper {paper.paper
+      ? <a href={paper.paper} target="_blank" rel="noopener" data-yo-say={`Read the published ${paper.slug} paper.`}>{title}</a>
+      : title} is accepted to {paper.venue}. <a href="#publications" aria-label={`More about ${paper.slug} in Publications`}>More</a></p>;
+  }
+  return item.html ? <p dangerouslySetInnerHTML={{ __html: item.html }} /> : <p>{item.headline}</p>;
 }

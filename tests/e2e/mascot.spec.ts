@@ -157,8 +157,8 @@ test.describe('Yo mascot life, narration & actions', () => {
 		const hoverCases: Array<[string, Array<[string, string]>]> = [
 			['about', [['.about-portrait', "That's Qing"], ['.hero-name', 'PhD student'], ['.about-links a[href^="mailto:"]', 'email address'], ['.about-biography p:first-of-type', 'noisy recordings'], ['.about-links a[href*=github]', 'open-source work'], ['.about-links a[href*=huggingface]', 'Hugging Face'], ['.about-links a[href*=orcid]', 'ORCID'], ['.theme-toggle', 'comfy']]],
 			['publications', [['.pub-title a', 'Select the title'], ['.pub-authors b', 'helped write'], ['.pub-summary', publications[0]!.slug === 'RSB' ? 'RSB aims' : 'gives diffusion'], ['.pub-links .link-pill--primary', publications[0]!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub:last-of-type .link-pill--primary', publications.at(-1)!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub-links a[href*=arxiv]', 'preprint'], ['.link-pill-copy', 'BibTeX citation']]],
-			['news', [['.timeline .is-latest .date', 'CoF is on arXiv'], ['.timeline .is-latest a[href*=arxiv]', 'research preprint'], ['.timeline .is-latest a[href="/CoF/"]', 'CoF Demo'], ['.news-toggle', 'earlier updates']]],
-			['awards', [['.award-title', 'National First Prize'], ['.tip', 'competition is called'], ['.award-topic', 'National First Prize']]],
+			['news', [['.timeline .is-latest .date', 'first-class graduate scholarship'], ['.timeline a[href*=arxiv]', 'research preprint'], ['.timeline a[href="/CoF/"]', 'CoF Demo'], ['.news-toggle', 'earlier updates']]],
+			['awards', [['.award-title--honored', 'National First Prize'], ['.tip', 'competition is called'], ['.award-topic', 'National First Prize']]],
 			['contact', [['.contact-address', 'mail app'], ['.contact-social a[href*=github]', 'open-source work'], ['.contact-social a[href*=huggingface]', 'Hugging Face'], ['.contact-social a[href*=orcid]', 'research record']]]
 		];
 		for (const [section, cases] of hoverCases) {
@@ -175,14 +175,19 @@ test.describe('Yo mascot life, narration & actions', () => {
 				await waitForExpr(page, "!document.querySelector('.citation-dialog')", 'The citation dialog never closed during narration.');
 			}
 			if (section === 'news') {
-				await check(page, "document.querySelector('.news a[href=\"#awards\"]')?.closest('li').querySelector('.date').textContent === '2025'", 'The latest award milestone is missing from the default News view.');
+				const news = page.locator('.timeline-list');
+				await expect(news.getByRole('link', { name: 'National Scholarship for Doctoral Students' })).toBeVisible();
 				await page.evaluate("document.querySelector('.news-toggle').click(); true");
-				await check(page, "(() => { const milestones = [...document.querySelectorAll('.news a[href=\"#awards\"]')].map(link => link.closest('li')); return milestones.length === 2 && milestones.map(item => item.querySelector('.date').textContent).join(',') === '2025,2023' && milestones.every(item => item.textContent.includes('National First Prize') && item.textContent.includes('team leader and primary contributor')); })()", 'The complete News timeline lost an award milestone or its supplied year and role.');
-				await hoverYo('.news li:last-child .date', 'finding relationships');
+				const scholarships = news.locator('li').filter({ has: page.getByRole('link', { name: /Scholarship/ }) });
+				await expect(scholarships.locator('time')).toHaveText(['2026 · Dec', '2026', '2025 · Dec', '2024 · Dec']);
+				const competitions = news.locator('li').filter({ hasText: 'team leader and primary contributor' });
+				await expect(competitions.locator('time')).toHaveText(['2025', '2023']);
+				await expect(competitions.locator('.accent')).toHaveText(['National First Prize', 'National First Prize']);
+				await hoverYo('.news li:last-child .date', 'as an undergraduate');
 				await hoverYo('.news-toggle', 'tuck the older updates');
 			}
 			if (section === 'awards') {
-				await check(page, "!document.querySelector('.award-more, .award-content') && [...document.querySelectorAll('.award-topic')].length === 2 && [...document.querySelectorAll('.award-topic')].every(topic => topic.getBoundingClientRect().height > 0)", 'Awards should show both project topics directly without a detail disclosure.');
+				await check(page, "!document.querySelector('.home-reading-card .award-more, .home-reading-card .award-content') && [...document.querySelectorAll('.home-reading-card .award-topic')].length === 2 && [...document.querySelectorAll('.home-reading-card .award-topic')].every(topic => topic.getBoundingClientRect().height > 0)", 'Awards should show both project topics directly without a detail disclosure.');
 			}
 		}
 		await hoverYo('.home-footer', 'Thanks for visiting');
