@@ -311,3 +311,15 @@ use `rg`. Treat indexed context as navigation, with source/build/runtime
 checks establishing actual behavior. If no index is available, inspect
 known files; ask before creating a persistent index. Do not block ordinary
 work on optional indexing or delegate merely to locate files.
+
+## Versioning
+
+The versioning baseline is `1.0.0`. Before creating each commit, automatically
+increment the patch number by one (for example, `1.0.0` to `1.0.1`). Update
+`package.json` and both project version entries in `package-lock.json`, and
+include the bump in the same commit.
+
+For a small feature release, recommend incrementing the minor number and
+resetting the patch number to zero. For a major change, recommend incrementing
+the major number and resetting both lower numbers to zero. Use a minor or major
+bump in place of the default patch bump when the user approves it.
