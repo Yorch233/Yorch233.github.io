@@ -64,8 +64,7 @@ html[data-theme=dark] .home-ref .home-clouds-mist {
   --foreground-cloud: url('/backgrounds/cloud-dusk-v1.webp');
   --foreground-grade: brightness(.85) saturate(.78);
 }
-html.is-loading .home-ref .home-clouds-mist { opacity: 0; }
-/* Opening a reading section fades the layer out a little faster. */
+/* Keep the drifting layer visible behind the loader, even on a section link. */
 html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds-mist {
   opacity: 0;
   transform: translateY(20px);

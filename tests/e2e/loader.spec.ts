@@ -27,6 +27,9 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 		expect(initial.overlay).toBe('none');
 		if (home) {
 			expect(initial.backdrop).toContain('blur(');
+			const clouds = page.locator('html.is-loading .home-clouds-mist');
+			await expect(clouds).toHaveCSS('opacity', '1');
+			await expect(clouds.locator('.home-clouds-mist-track')).toHaveCSS('animation-name', 'foreground-cloud-drift');
 			await expect(loader).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.08)');
 			await expect(loader).toHaveCSS('background-color', 'rgba(32, 50, 78, 0.16)');
 			await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-name', 'sky-drift');
