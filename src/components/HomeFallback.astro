@@ -4,10 +4,12 @@ import { publications } from '../data/publications.js';
 import ScholarshipMark from './preact/ScholarshipMark.jsx';
 import { AwardTitle, ScholarshipTitle } from './preact/HomeCards.jsx';
 import { NewsEntry } from './preact/NewsDetails.jsx';
+
+const { section } = Astro.props;
 ---
 
 <div class="home-static-fallback">
-  <section id="news" class="home-static-section" aria-labelledby="static-news-title">
+  {section === 'news' && <section class="home-static-section" aria-labelledby="static-news-title">
     <h2 id="static-news-title">News</h2>
     <ol class="home-static-list">
       {profile.news.map(item => {
@@ -19,8 +21,8 @@ import { NewsEntry } from './preact/NewsDetails.jsx';
         </li>;
       })}
     </ol>
-  </section>
-  <section id="publications" class="home-static-section" aria-labelledby="static-publications-title">
+  </section>}
+  {section === 'publications' && <section class="home-static-section" aria-labelledby="static-publications-title">
     <h2 id="static-publications-title">Publications</h2>
     {publications.map(paper => <article class="home-static-paper">
       <h3><a href={paper.paper ?? paper.arxiv}>{paper.title}</a></h3>
@@ -31,8 +33,8 @@ import { NewsEntry } from './preact/NewsDetails.jsx';
       <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
       <p><a href={paper.demo}>Demo</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
     </article>)}
-  </section>
-  <section id="awards" class="home-static-section" aria-labelledby="static-awards-title">
+  </section>}
+  {section === 'awards' && <section class="home-static-section" aria-labelledby="static-awards-title">
     <h2 id="static-awards-title">Awards</h2>
     {awardGroups.map(group => <section class="award-group" aria-labelledby={`static-award-group-${group.kind}`}>
       <h3 class="award-group-title" id={`static-award-group-${group.kind}`}>{group.title}</h3>
@@ -56,10 +58,5 @@ import { NewsEntry } from './preact/NewsDetails.jsx';
         </li>)}
       </ul>
     </section>)}
-  </section>
-  <section id="contact" class="home-static-section" aria-labelledby="static-contact-title">
-    <h2 id="static-contact-title">Contact</h2>
-    <p><a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a></p>
-    <p><a href={profile.contact.github}>GitHub</a> · <a href={profile.contact.huggingFace}>Hugging Face</a> · <a href={`https://orcid.org/${profile.contact.orcid}`}>ORCID</a></p>
-  </section>
+  </section>}
 </div>

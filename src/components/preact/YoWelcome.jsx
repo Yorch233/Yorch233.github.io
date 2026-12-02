@@ -82,7 +82,7 @@ export default function YoWelcome({ onOpenChange }) {
 		// lives in the browser's top layer, so it must wait for the page loader
 		// to hand off (page:ready) instead of covering the splash.
 		let waiting = false;
-		if (!seen && !matchMedia('(max-width: 960px)').matches && (!location.hash || location.hash === '#about')) {
+		if (!seen && ['/', '/about', '/about/'].includes(location.pathname) && !matchMedia('(max-width: 960px)').matches && !location.hash) {
 			if (document.documentElement.classList.contains('is-revealed')) open();
 			else {
 				window.addEventListener('page:ready', open, { once: true });

@@ -20,6 +20,7 @@ interface SocialImage {
 
 interface Props {
 	title: string;
+	canonicalPath?: string;
 	description?: string;
 	bodyClass?: string;
 	socialTitle?: string;
@@ -28,7 +29,7 @@ interface Props {
 }
 
 const {
-	title,
+	title, canonicalPath = Astro.url.pathname,
 	description = 'Qing Yao — diffusion-based generative modeling and speech enhancement.',
 	bodyClass = '',
 	socialTitle = title,
@@ -42,7 +43,7 @@ const {
 	twitterCard = 'summary'
 } = Astro.props;
 const isHome = bodyClass === 'home-ref';
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://yorch233.me');
+const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yorch233.me');
 const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.me');
 ---
 

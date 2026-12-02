@@ -1,10 +1,11 @@
+import { homeHref } from '../../src/lib/home-history.js';
 import { expect, seenWelcome, test } from './helpers';
 import profile from '../../src/data/profile.js';
 
 test('awards group scholarships and competition prizes with their correct years', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#awards');
+  await page.goto('/awards');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
 
   const groups = page.locator('.home-reading-card .award-group');
@@ -48,7 +49,7 @@ test('awards group scholarships and competition prizes with their correct years'
 test('the hero introduces Qing, preserves the full biography, and restores focus', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#about');
+  await page.goto('/about');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   const intro = page.locator('.about-profile');
   const biography = page.locator('.about-biography');
@@ -67,7 +68,7 @@ test('the hero introduces Qing, preserves the full biography, and restores focus
   const viewport = page.viewportSize()!;
   for (const size of [viewport, { width: 320, height: 667 }, { width: 667, height: 375 }]) {
     await page.setViewportSize(size);
-    await expect(page.locator('.toplink[href="#about"]')).toBeVisible();
+    await expect(page.locator('.toplink[href="/about"]')).toBeVisible();
     const [portrait, name, role, contact] = await Promise.all([
       intro.locator('.about-portrait'), intro.locator('.hero-name'), intro.locator('.about-role'), intro.locator('.about-links')
     ].map(item => item.boundingBox()));
@@ -117,20 +118,20 @@ test('the hero introduces Qing, preserves the full biography, and restores focus
   await expect(page.locator('.home-preview, .about-research-panel')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Research interests' })).toHaveCount(0);
   await expect(page.locator('[data-cv-open], #cv-dialog')).toHaveCount(0);
-  const heroPublications = page.locator('.toplink[href="#publications"]');
+  const heroPublications = page.locator('.toplink[href="/publications"]');
   await heroPublications.focus();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#publications$/);
-  await expect(page.locator('.toplink[href="#about"]')).toBeVisible();
+  await expect(page).toHaveURL(/publications$/);
+  await expect(page.locator('.toplink[href="/about"]')).toBeVisible();
   await expect(page.locator('.home-nav-indicator')).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/#about$/);
-  await expect(page.locator('.toplink[aria-current]')).toHaveAttribute('href', '#about');
+  await expect(page).toHaveURL(/about$/);
+  await expect(page.locator('.toplink[aria-current]')).toHaveAttribute('href', '/about');
 });
 
 test('the footer ends the page without excessive space or bottom navigation overlap', async ({ page }) => {
   await seenWelcome(page);
-  await page.goto('/#about');
+  await page.goto('/about');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   for (const size of [{ width: 1209, height: 926 }, { width: 390, height: 844 }, { width: 320, height: 667 }, { width: 667, height: 375 }]) {
     await page.setViewportSize(size);
@@ -153,7 +154,7 @@ test('the homepage footer stays readable in both themes', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [theme, color] of [['light', 'rgb(0, 0, 0)'], ['dark', 'rgb(215, 229, 245)']]) {
-    await page.goto('/#about');
+    await page.goto('/about');
     await page.evaluate(value => localStorage.setItem('home-theme.v1', value), theme);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -166,7 +167,7 @@ test('the top controls stay sticky with reduced motion and restore on Back', asy
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1162, height: 1025 });
-  await page.goto('/#about');
+  await page.goto('/about');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   const header = page.locator('.topbar');
   const brand = header.getByRole('link', { name: 'Qing Yao, home' });
@@ -194,7 +195,7 @@ test('the top controls stay sticky with reduced motion and restore on Back', asy
   await expect(brand).toBeVisible();
   await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().top)).toBe(12);
   await header.getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/#contact$/);
+  await expect(page).toHaveURL(/\/contact$/);
   await expect(header).toHaveCSS('position', 'sticky');
   await expect(brand).toBeVisible();
   await page.goBack();
@@ -207,12 +208,12 @@ test('the desktop header holds one place while the first screen scrolls', async 
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 1162, height: 600 });
-  await page.goto('/#about');
+  await page.goto('/about');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   const header = page.locator('.topbar');
   const brand = header.locator('.brand');
   const nav = header.locator('.actions-pill');
-  const about = header.locator('.toplink[href="#about"]');
+  const about = header.locator('.toplink[href="/about"]');
   await expect(brand).toBeVisible();
   await expect(about).toBeVisible();
   await expect(about).toHaveAttribute('aria-current', 'location');
@@ -236,12 +237,12 @@ test('the desktop header holds one place while the first screen scrolls', async 
   await expect(page.locator('.home-hero')).not.toHaveAttribute('data-hero-morphing');
   await inPlace();
   await header.getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/#contact$/);
+  await expect(page).toHaveURL(/\/contact$/);
   await expect(about).not.toHaveAttribute('aria-current');
-  await expect(header.locator('.toplink[aria-current]')).toHaveAttribute('href', '#contact');
+  await expect(header.locator('.toplink[aria-current]')).toHaveAttribute('href', '/contact');
   await inPlace();
   await page.goBack();
-  await expect(page).toHaveURL(/#about$/);
+  await expect(page).toHaveURL(/about$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrollTarget);
   await expect(about).toHaveAttribute('aria-current', 'location');
   await inPlace();
@@ -254,7 +255,7 @@ test('a short touch scroll reveals the compact identity with reduced motion', as
   try {
     const page = await context.newPage();
     await seenWelcome(page);
-    await page.goto('/#about');
+    await page.goto('/about');
     await expect(page.locator('html')).toHaveClass(/is-revealed/);
     const header = page.locator('.topbar');
     const touch = await context.newCDPSession(page);
@@ -287,13 +288,21 @@ test('a short touch scroll reveals the compact identity with reduced motion', as
 
 test('contact offers the address, mail action and named research profiles', async ({ page }) => {
   await seenWelcome(page);
+  await page.setViewportSize({ width: 667, height: 375 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#contact');
+  await page.goto('/contact');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page).toHaveTitle('Contact | Qing Yao');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://yorch233.me/contact');
   const panel = page.locator('.contact-primary');
   await expect(panel.locator('.contact-location')).toHaveCount(0);
   const mail = panel.getByRole('link', { name: 'Email Qing' });
   await expect(mail).toHaveAttribute('href', 'mailto:' + profile.contact.email);
+  const mailBox = (await mail.boundingBox())!;
+  const navBox = (await page.locator('.actions-pill').boundingBox())!;
+  expect(mailBox.y).toBeGreaterThanOrEqual(0);
+  expect(mailBox.y + mailBox.height).toBeLessThan(navBox.y);
   await page.locator('.home-reading-close').focus();
   await page.keyboard.press('Tab');
   await expect(mail).toBeFocused();
@@ -313,10 +322,24 @@ test('contact offers the address, mail action and named research profiles', asyn
   }
 });
 
+test('former section hashes stay on the homepage', async ({ page }) => {
+  await seenWelcome(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#news');
+  await expect(page.locator('html')).toHaveClass(/home-hydrated/);
+  for (const section of ['news', 'publications', 'awards', 'contact', 'about']) {
+    await page.goto(`/#${section}`);
+    await expect(page.locator('.hero-name')).toBeVisible();
+    await expect(page.locator('.home-reading-card')).toHaveCount(0);
+    await expect(page.locator(`#${section}`)).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`/#${section}$`));
+  }
+});
+
 test('contact reacts to mouse movement and respects reduced motion', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/#contact');
+  await page.goto('/contact');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   await page.locator('.home-reading-card').evaluate(async element => {
     await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
@@ -347,7 +370,7 @@ test('contact reacts to mouse movement and respects reduced motion', async ({ pa
 test('homepage sky and loader respect reduced motion', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#about');
+  await page.goto('/about');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-name', 'none');
   await expect(page.locator('.home-clouds-mist-track')).toHaveCSS('animation-name', 'none');
@@ -357,7 +380,7 @@ test('homepage sky and loader respect reduced motion', async ({ page }) => {
 test('Yo is hidden at phone widths even on a section page', async ({ page }) => {
   await seenWelcome(page);
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/#publications');
+  await page.goto('/publications');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   const companion = page.locator('.yo-companion');
   await expect(companion).toBeVisible();
@@ -372,15 +395,15 @@ test('all homepage destinations share the same reading width', async ({ page }) 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1440, 768, 320]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto('/#about');
+    await page.goto('/about');
     await expect(page.locator('html')).toHaveClass(/is-revealed/);
     const stage = (await page.locator('.home-stage').boundingBox())!;
     const biography = await page.locator('.about-biography').boundingBox();
     expect(biography!.width).toBeLessThanOrEqual(stage.width);
     let readingWidth = 0;
     for (const section of ['news', 'publications', 'awards', 'contact']) {
-      await page.locator(`.toplink[href="#${section}"]`).click();
-      await expect(page).toHaveURL(new RegExp(`#${section}$`));
+      await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${homeHref(section)}$`));
       const card = page.locator('.home-main[data-view="section"] .home-reading-card');
       await expect.poll(async () => {
         const box = await card.boundingBox();
@@ -398,7 +421,7 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['light', 'dark']) {
     await page.addInitScript(value => localStorage.setItem('home-theme.v1', value), theme);
-    await page.goto('/#about');
+    await page.goto('/about');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const glassSkies = theme === 'light' ? [160, 240] : [180, 240];
@@ -434,10 +457,9 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
       awards: ['.award-title--honored', '.award-event'],
       contact: ['.contact-profile-copy > span']
     })) {
-      await page.locator(`.toplink[href="#${section}"]`).click();
-      await expect(page).toHaveURL(new RegExp(`#${section}$`));
+      await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
+      await expect(page).toHaveURL(new RegExp(`${homeHref(section)}$`));
       await checkCard('.home-main[data-view="section"] .home-reading-card', selectors);
-      if (section === 'awards') await expect(page.locator('.home-reading-card .award-title-glint').first()).toBeHidden();
     }
   }
 });

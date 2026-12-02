@@ -1,3 +1,4 @@
+import { homeHref } from '../../src/lib/home-history.js';
 import { check, expect, seenWelcome, test, trackRequests, waitForExpr } from './helpers';
 import profile from '../../src/data/profile.js';
 import { publications } from '../../src/data/publications.js';
@@ -13,7 +14,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			localStorage.setItem('glass-strength.dark.v1', '1.25');
 		});
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await page.goto('/#contact');
+		await page.goto('/contact');
 		await expect(page.getByLabel('Glass appearance')).toHaveCount(0);
 		const strength = () => page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--desktop-glass-strength').trim());
 		await expect.poll(strength).toBe('1');
@@ -23,22 +24,22 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await expect.poll(strength).toBe('0');
 		await page.locator('.theme-toggle').click();
 		await expect.poll(strength).toBe('1');
-		await page.goto('/#about');
+		await page.goto('/about');
 		await page.setViewportSize({ width: 320, height: 720 });
 		await expect(page.getByLabel('Glass appearance')).toHaveCount(0);
 		await expect(page.locator('.home-about')).toHaveCSS('backdrop-filter', 'none');
 	});
 	test('navigation icons switch between monochrome and two-tone states directly', async ({ page }) => {
 		await seenWelcome(page);
-		await page.goto('/#about');
+		await page.goto('/about');
 		await waitForExpr(page, "document.documentElement.classList.contains('is-revealed')", 'The homepage never finished loading.');
 		const icons = page.locator('.topbar .toplink .ui-icon');
 		await expect(icons).toHaveCount(5);
 		expect(await icons.evaluateAll(nodes => nodes.map(icon => icon.getAttribute('data-icon'))))
 			.toEqual(['user', 'news', 'file', 'trophy', 'mail']);
 		await expect(page.locator('.topbar .ui-icon clipPath, .topbar .ui-icon mask')).toHaveCount(0);
-  const about = page.locator('.toplink[href="#about"]');
-  const news = page.locator('.toplink[href="#news"]');
+  const about = page.locator('.toplink[href="/about"]');
+  const news = page.locator('.toplink[href="/news"]');
   /* The welcome page keeps the persistent header, with About Me current. */
   await expect(about).toBeVisible();
   await expect(about).toHaveAttribute('aria-current', 'location');
@@ -58,7 +59,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.setViewportSize({ width: 320, height: 568 });
 		await expect(about).toBeVisible();
-		const publication = page.locator('.toplink[href="#publications"]');
+		const publication = page.locator('.toplink[href="/publications"]');
 		await publication.click();
 		await expect(publication).toHaveAttribute('aria-current', 'location');
 		await expect(publication.locator('.ui-icon__filled')).toBeVisible();
@@ -68,7 +69,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 	test('section changes animate once while navigation and reduced motion stay immediate', async ({ page }) => {
 		await seenWelcome(page);
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/#about');
+		await page.goto('/about');
 		await waitForExpr(page, "document.documentElement.classList.contains('is-revealed')", 'The homepage never finished loading.');
 		await page.evaluate(() => {
 			document.documentElement.dataset.sectionMotionCount = '0';
@@ -81,16 +82,16 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		});
 		const sections = ['news', 'publications', 'awards', 'contact', 'about'];
 		for (const [index, section] of sections.entries()) {
-			await page.evaluate(id => document.querySelector<HTMLAnchorElement>(`.toplink[href="#${id}"]`)!.click(), section);
-			await waitForExpr(page, `location.hash === '#${section}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '#${section}' && !!document.querySelector('${section === 'about' ? '.home-about' : '.home-reading-card'}')`, `The ${section} section did not become available immediately.`);
+			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
+			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(section)}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '${homeHref(section)}' && !!document.querySelector('${section === 'about' ? '.home-about' : '.home-reading-card'}')`, `The ${section} section did not become available immediately.`);
 			await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount)), { message: `The ${section} card did not animate once.` }).toBe(index + 1);
 		}
 		await page.goBack();
-		await waitForExpr(page, "location.hash === '#contact' && document.querySelector('#section-heading')?.textContent === 'Get in touch'", 'Back did not restore Contact.');
+		await waitForExpr(page, "location.pathname + location.hash === '/contact' && document.querySelector('#section-heading')?.textContent === 'Get in touch'", 'Back did not restore Contact.');
 		await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount))).toBe(6);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.evaluate(() => document.querySelector<HTMLAnchorElement>('.toplink[href="#news"]')!.click());
-		await waitForExpr(page, "location.hash === '#news' && document.querySelector('#section-heading')?.textContent === 'News'", 'Reduced motion delayed the News section.');
+		await page.evaluate(() => document.querySelector<HTMLAnchorElement>('.toplink[href="/news"]')!.click());
+		await waitForExpr(page, "location.pathname === '/news' && document.querySelector('#section-heading')?.textContent === 'News'", 'Reduced motion delayed the News section.');
 		await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
 		expect(await page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount)), 'Section motion ran under reduced motion.').toBe(6);
 	});
@@ -98,7 +99,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 	test('section cards and About Me content rise and fade in without moving the sky', async ({ page }) => {
 		await seenWelcome(page);
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/#about');
+		await page.goto('/about');
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 
 		const inspectEntrance = async (selector: string, count: number) => {
@@ -129,18 +130,18 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		};
 
 		for (const section of ['news', 'publications', 'awards', 'contact']) {
-			await page.locator(`.toplink[href="#${section}"]`).click();
+			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
 			await inspectEntrance('.home-reading-card', 1);
 		}
-		await page.locator('.toplink[href="#about"]').click();
+		await page.locator('.toplink[href="/about"]').click();
 		await inspectEntrance('.home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full)', 5);
 		await expect(page.locator('.home-hero')).toHaveCSS('transform', 'none');
 		await expect(page.locator('.home-clouds')).toHaveCSS('transform', 'none');
 
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await expect(page.locator('.home-reading-card')).toHaveCSS('animation-name', 'none');
-		await page.locator('.toplink[href="#about"]').click();
+		await page.locator('.toplink[href="/about"]').click();
 		const content = page.locator('.home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full)');
 		for (const element of await content.all()) {
 			await expect(element).toHaveCSS('animation-name', 'none');
@@ -153,7 +154,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		/* The floating controls keep the same position across the reading pages
 		   and after the About Me hero has scrolled away. */
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/#news');
+		await page.goto('/news');
 		await waitForExpr(page, "document.documentElement.classList.contains('is-revealed')", 'The homepage never finished loading.');
 		const chrome = () => page.evaluate(() => ['.topbar', '.topbar .brand', '.header-tools', '.home-footer'].flatMap(selector => {
 			const rect = document.querySelector(selector)!.getBoundingClientRect();
@@ -161,8 +162,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		}));
 		const floating = await chrome();
 		for (const section of ['publications', 'awards', 'contact']) {
-			await page.evaluate(id => document.querySelector<HTMLAnchorElement>(`.toplink[href="#${id}"]`)!.click(), section);
-			await waitForExpr(page, `location.hash === '#${section}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '#${section}' && !!document.querySelector('.home-reading-card')`, `The ${section} section never opened.`);
+			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
+			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(section)}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '${homeHref(section)}' && !!document.querySelector('.home-reading-card')`, `The ${section} section never opened.`);
 			const drift = Math.max(...(await chrome()).map((value, index) => Math.abs(value - floating[index])));
 			expect(drift, `The sticky header or footer moved ${drift}px when ${section} opened.`).toBeLessThan(0.75);
 		}
@@ -224,8 +225,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await seenWelcome(page);
 		await page.addInitScript(() => { Date.prototype.getHours = () => 13; });
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
 		expect(requests.filter(url => /\/backgrounds\/sky-.*-panorama-v1\.webp$/.test(url)).every(url => url.endsWith('/sky-day-panorama-v1.webp'))).toBe(true);
 		expect(requests.some(url => url.endsWith('/sky-day-panorama-v1.webp')), 'Homepage did not load the current panorama.').toBe(true);
 		await check(page, "document.querySelector('.home-clouds').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.querySelector('.home-clouds')).pointerEvents === 'none' && getComputedStyle(document.querySelector('.home-clouds')).position === 'fixed'", 'Decorative clouds block content or scroll with the page.');
@@ -237,7 +238,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.evaluate("window.__nativeThemeAnimate = Element.prototype.animate; window.__themeCircleAnimated = false; Element.prototype.animate = function(frames, options) { if (options?.pseudoElement === '::view-transition-new(root)' && Array.isArray(frames?.clipPath) && String(frames.clipPath[0]).startsWith('circle(0px at ')) window.__themeCircleAnimated = true; return window.__nativeThemeAnimate.call(this, frames, options); }; true");
 		await page.evaluate("document.querySelector('.theme-toggle').click(); true");
 		await waitForExpr(page, "document.documentElement.dataset.theme === 'dark'", 'Theme never switched to dark.');
-		await check(page, "location.hash === '#publications' && document.querySelector('.theme-toggle').getAttribute('aria-pressed') === 'true' && localStorage.getItem('home-theme.v1') === 'dark'", 'Theme switching changed the section or failed to save its choice.');
+		await check(page, "location.pathname === '/publications' && document.querySelector('.theme-toggle').getAttribute('aria-pressed') === 'true' && localStorage.getItem('home-theme.v1') === 'dark'", 'Theme switching changed the section or failed to save its choice.');
 		if (await page.evaluate<boolean>('!!document.startViewTransition')) {
 			await waitForExpr(page, 'window.__themeCircleAnimated', 'Dark mode did not run its circular reveal.');
 		}
@@ -255,8 +256,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 	test('reading layout holds on every screen', async ({ page }) => {
 		test.setTimeout(300_000);
 		await seenWelcome(page);
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
 		for (const [width, height] of homeViewports) {
 			await page.setViewportSize({ width, height });
 			await page.waitForTimeout(550);
@@ -362,7 +363,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 
 	test('Demo links animate once per hover and navigate directly', async ({ page }) => {
 		await seenWelcome(page);
-		await page.goto('/#publications');
+		await page.goto('/publications');
 		const link = page.locator('.pub-demo-link').first();
 		const states = () => link.locator('[data-sparkle]').evaluateAll(stars => stars.flatMap(star => star.getAnimations().map(animation => animation.playState)));
 		const bounds = () => link.locator('.ui-icon__line [data-sparkle]').evaluateAll(stars => stars.map(star => {
@@ -372,7 +373,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		}));
 		const initialBounds = await bounds();
 		await link.hover();
-		expect(new URL(page.url()).hash).toBe('#publications');
+		expect(new URL(page.url()).pathname).toBe('/publications');
 		await expect.poll(states).toContain('finished');
 		const finalBounds = await bounds();
 		for (const [index, box] of finalBounds.entries()) {
@@ -389,7 +390,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.waitForURL('**/CoF/');
 		await page.goBack();
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/#publications');
+		await page.goto('/publications');
 		await page.locator('.pub-demo-link').first().hover();
 		expect(await states()).toEqual([]);
 		await page.locator('.pub-demo-link').first().click();
@@ -398,7 +399,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 
 	test('publication abstracts stay hidden until expanded', async ({ page }) => {
 		await seenWelcome(page);
-		await page.goto('/#publications');
+		await page.goto('/publications');
 		await page.locator('.pub-abstract-toggle').first().waitFor();
 		const cards = page.locator('.pub');
 		await expect(cards).toHaveCount(publications.length);
@@ -434,7 +435,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await seenWelcome(page);
 		await page.addInitScript(value => localStorage.setItem('home-theme.v1', value), theme);
 		await page.setViewportSize({ width: 1600, height: 900 });
-		await page.goto('/#publications');
+		await page.goto('/publications');
 		await waitForExpr(page, "document.documentElement.classList.contains('is-revealed')", 'Homepage reveal never settled.');
 		await page.evaluate(`(() => {
 			window.__headerLensFrames = [];
@@ -465,8 +466,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 	test('glass tiers, lenses and navigation geometry', async ({ page }) => {
 		test.setTimeout(240_000);
 		await seenWelcome(page);
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
 		await page.evaluate('window.scrollTo(0, 0); true');
 		/* The compact-lens assertion mirrors the harness: it runs while the
 		   viewport loop has just ended on the compact 844x390 screen. */
@@ -528,7 +529,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			expect(Math.abs(await page.evaluate<number>(groupScale) - 1), `Glass group did not settle after focus left: ${selector}.`).toBeLessThan(.01);
 		}
 		for (const section of ['news', 'awards', 'about']) {
-			await page.evaluate(`document.querySelector('.toplink[href="#${section}"]').click(); true`);
+			await page.evaluate(`document.querySelector('.toplink[href="${homeHref(section)}"]').click(); true`);
 			await page.waitForTimeout(90);
 		}
 		await page.waitForTimeout(1000);
@@ -538,7 +539,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			const a = selected.getBoundingClientRect(), b = pill.getBoundingClientRect();
 			const shell = document.querySelector('.actions-pill').getBoundingClientRect();
 			const glass = document.querySelector('.home-nav-glass');
-			return selected.getAttribute('href') === '#about' && Math.abs(a.left - b.left - 8) < 1 && Math.abs(b.width - a.width - 16) < 1 &&
+			return selected.getAttribute('href') === '/about' && Math.abs(a.left - b.left - 8) < 1 && Math.abs(b.width - a.width - 16) < 1 &&
 				Math.abs(b.height - shell.height - 12) < 1 && Math.abs(shell.top - b.top - 6) < 1 && Math.abs(b.bottom - shell.bottom - 6) < 1 &&
 				getComputedStyle(pill).backgroundColor === 'rgba(0, 0, 0, 0)' && !getComputedStyle(glass).backdropFilter.includes('blur(') &&
 				!glass.style.getPropertyValue('--glass-refraction') &&
@@ -546,14 +547,14 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 				getComputedStyle(document.querySelector('.identity-nav'), '::before').backdropFilter.includes('blur(4px)');
 		})()`, 'Desktop glass selection lost its 12px overhang or settled geometry.');
 		await page.evaluate('history.back(); true');
-		await waitForExpr(page, "document.querySelector('.toplink[aria-current]').getAttribute('href') === '#awards'", 'Back navigation lost the awards selection.');
+		await waitForExpr(page, "document.querySelector('.toplink[aria-current]').getAttribute('href') === '/awards'", 'Back navigation lost the awards selection.');
 		await page.evaluate('history.forward(); true');
-		await waitForExpr(page, "document.querySelector('.toplink[aria-current]').getAttribute('href') === '#about'", 'Forward navigation lost the about selection.');
+		await waitForExpr(page, "document.querySelector('.toplink[aria-current]').getAttribute('href') === '/about'", 'Forward navigation lost the about selection.');
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.evaluate("document.querySelector('.toplink[href=\"#news\"]').click(); true");
+		await page.evaluate("document.querySelector('.toplink[href=\"/news\"]').click(); true");
 		await page.waitForTimeout(50);
 		await check(page, "(() => {const a=document.querySelector('.toplink[aria-current]').getBoundingClientRect(),b=document.querySelector('.home-nav-indicator').getBoundingClientRect();return Math.abs(a.left-b.left-8)<1;})()", 'Navigation animates its selection under reduced motion.');
-		await page.evaluate("document.querySelector('.toplink[href=\"#about\"]').click(); true");
+		await page.evaluate("document.querySelector('.toplink[href=\"/about\"]').click(); true");
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await waitForExpr(page, "document.querySelectorAll('.yo-companion-avatar [data-yo-eye=\"dots\"]').length === 2", 'Dots eyes never rendered.');
 		await check(page, "[...document.querySelectorAll('.yo-companion-avatar [data-yo-eye=\"dots\"]')].every(eye => eye.querySelector('ellipse[rx=\"4.5\"][ry=\"6.5\"]') && !eye.querySelector('circle'))", 'Dots eyes no longer match the black-bean reference.');
@@ -594,12 +595,12 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.waitForTimeout(250);
 		expect(stillPose).toBe(await page.evaluate("document.querySelector('.yo-cloud-body').getAttribute('transform')"));
 		expect(stillPuffs).toBe(await page.evaluate("[...document.querySelectorAll('.yo-companion-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')"));
-		await page.evaluate("document.querySelector('.toplink[href=\"#about\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#about' && !!document.querySelector('.home-about')", 'The about destination did not open.');
-		await page.evaluate("document.querySelector('.toplink[href=\"#news\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#news' && document.querySelector('.home-reading-card-head h2')?.textContent === 'News'", 'The news navigation failed.');
+		await page.evaluate("document.querySelector('.toplink[href=\"/about\"]').click(); true");
+		await waitForExpr(page, "location.pathname === '/about' && !!document.querySelector('.home-about')", 'The about destination did not open.');
+		await page.evaluate("document.querySelector('.toplink[href=\"/news\"]').click(); true");
+		await waitForExpr(page, "location.pathname === '/news' && document.querySelector('.home-reading-card-head h2')?.textContent === 'News'", 'The news navigation failed.');
 		await page.evaluate('history.back(); true');
-		await waitForExpr(page, "location.hash === '#about' && !!document.querySelector('.home-about')", 'Back from news lost the about page.');
+		await waitForExpr(page, "location.pathname === '/about' && !!document.querySelector('.home-about')", 'Back from news lost the about page.');
 		await expect(page.locator('.hero-name')).toBeFocused();
 		await page.evaluate("document.querySelector('.brand').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.home-overview') && location.hash === ''", 'Returning home failed.');
@@ -612,8 +613,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight); true');
 		expect(Math.abs(floatingBefore - await page.evaluate<number>("document.querySelector('.yo-companion-avatar').getBoundingClientRect().bottom")), 'Yo moves with the document instead of staying in the viewport.').toBeLessThan(1);
 		await page.evaluate('window.scrollTo(0, 0); true');
-        await page.locator('.toplink[href="#contact"]').click();
-        await waitForExpr(page, "location.hash === '#contact' && document.activeElement?.tagName === 'H2'", 'Contact navigation did not reach its heading.');
+        await page.locator('.toplink[href="/contact"]').click();
+        await waitForExpr(page, "location.pathname + location.hash === '/contact' && document.activeElement?.tagName === 'H2'", 'Contact navigation did not reach its heading.');
 		for (const [width, height] of [[1280, 800], [390, 844], [320, 568], [667, 375], [640, 400]]) {
 			await page.setViewportSize({ width, height });
 			const contact = await page.evaluate<Record<string, unknown>>(`(() => {
@@ -651,10 +652,10 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.evaluate("document.querySelector('.brand').click(); true");
 		await waitForExpr(page, "location.hash === '' && !!document.querySelector('.home-overview')", 'The brand click never returned home.');
 		await page.evaluate('history.back(); true');
-		await waitForExpr(page, "location.hash === '#contact' && document.activeElement?.tagName === 'H2'", 'Back did not restore the contact section.');
+		await waitForExpr(page, "location.pathname + location.hash === '/contact' && document.activeElement?.tagName === 'H2'", 'Back did not restore the contact section.');
 		await page.evaluate('history.forward(); true');
 		await waitForExpr(page, "location.hash === '' && !!document.querySelector('.home-overview')", 'Forward did not restore the home page.');
-		await page.evaluate("document.querySelector('.toplink[href=\"#publications\"]').click(); true");
+		await page.evaluate("document.querySelector('.toplink[href=\"/publications\"]').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.card-body .pub')", 'Publications content never appeared.', 3000);
 		await check(page, "!document.querySelector('.card-skel') && [...document.querySelectorAll('.pub-links .link-pill--primary')].every(a => a.textContent.trim() === 'Demo')", 'Local content is delayed or the CoF destination is misleading.');
 		await page.evaluate("document.querySelector('.brand').click(); true");
