@@ -23,16 +23,26 @@ This repository contains the website and demo interfaces. Training and inference
 implementations are maintained in the linked research repositories. Paper links
 and citation exports are available on the website.
 
+The homepage opens at `/`. Its sections also have direct routes at `/about`,
+`/news`, `/publications`, `/awards`, and `/contact`.
+
 ## Run locally
 
-Use Node.js 22.12 or newer and npm. CI uses Node.js 24. Run these commands from the repository root.
+Use Node.js 24 and npm. From the repository root, select the version in
+`.nvmrc` if you use nvm.
+
+```bash
+nvm use
+```
+
+Install dependencies and start the dev server. Open the local URL printed by Astro.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Astro. Use the production preview to check the build.
+### Preview the production build
 
 ```bash
 npm run build
@@ -44,35 +54,28 @@ The production output is written to `dist/`.
 
 ## Project structure
 
-| File or directory | Purpose |
+| Directory | Purpose |
 | --- | --- |
-| `src/data/profile.js` | Biography, research interests, news, education, awards, and contact details |
-| `src/data/publications.js` | Publication metadata, resource links and citations |
-| `src/data/rsb.js` | RSB audio sample groups and methods |
-| `src/data/cof-audio.js` | CoF audio sample groups, methods and sampling budgets |
-| `src/data/cof-results.json` | CoF evaluation values, preserved at their supplied precision |
-| `src/data/demo-guide.js` | Demo section labels and destinations |
 | `src/pages/` | Homepage, section routes, and paper demos |
-| `src/components/` | Shared page components and interactive islands |
+| `src/components/` | Astro components and interactive Preact islands |
+| `src/data/` | Profile, publications, demo samples, and evaluation results |
+| `src/lib/` | Shared logic for navigation, citations, audio, and visualizations |
 | `src/styles/` | Shared and page-specific styles |
 | `public/` | Portrait, figures, audio, icons and other static assets |
+| `scripts/` | Asset generation and audio encoding tools |
+| `docs/` | Asset and design documentation |
 | `tests/e2e/` | Browser interaction and responsive layout checks |
-
-The homepage opens at `/`. Its sections also have direct routes at `/about`,
-`/news`, `/publications`, `/awards`, and `/contact`. The shared homepage shell
-and route templates live in `src/components/HomeShell.astro` and
-`src/pages/[section].astro`. See [design.md](design.md) for visual and
-interaction conventions.
 
 ## Audio and artwork
 
 Audio comparisons use Opus for playback and original WAV files for downloading.
-Waveform analysis runs in a Web Worker; spectrograms are pre-generated AVIF
-images. On phones, expandable sample rows share a floating player. Wider
+A Web Worker computes waveforms, and spectrograms are served as pre-generated
+AVIF images. On phones, expandable sample rows share a floating player. Wider
 screens retain the comparison cards.
 
-After adding or replacing WAV files, regenerate the corresponding assets with
-FFmpeg, including its Opus and AVIF encoders:
+> Regenerating audio assets requires an FFmpeg build with Opus and AVIF support.
+
+Run the matching command after adding or replacing WAV files.
 
 ```bash
 npm run audio:build -- RSB
@@ -80,8 +83,8 @@ npm run audio:build -- CoF
 ```
 
 The logo, native SVG icon registry and responsive portrait variants are
-regenerated automatically before a production build. They can also be refreshed
-separately:
+regenerated automatically before a production build. To refresh them on demand,
+run the corresponding command.
 
 ```bash
 npm run logo:build
@@ -89,12 +92,10 @@ npm run icons:build
 npm run profile:build
 ```
 
-Local design references, GUI screenshots and editor metadata are excluded from
-version control. Keep production assets in `public/` and source artwork in the
-shared source modules.
-The paired `/icons/` SVGs and manifest are supported static exports alongside
-the inline runtime registry; an unrequested export is not a retired icon.
-Keep asset documentation in `docs/`, outside the published asset directory.
+Keep production assets in `public/`, source artwork in the shared source modules,
+and asset documentation in `docs/`. The paired `/icons/` SVGs and manifest are
+supported static exports alongside the inline runtime registry. Keep local
+design references, GUI screenshots, and editor metadata out of version control.
 See the [UI icon guide](docs/ui-icons.md) and [font provenance](docs/fonts.md).
 
 ## Checks
@@ -103,12 +104,17 @@ See the [UI icon guide](docs/ui-icons.md) and [font provenance](docs/fonts.md).
 npm run check
 npm run lint
 npm run test:unit
+```
+
+Install Chromium and run the browser tests against a production preview.
+
+```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser suite builds the site and tests its production preview, including
-navigation, dialogs, responsive layouts, audio playback and visualizations.
+The browser suite covers navigation, dialogs, responsive layouts, audio
+playback, and visualizations.
 `npm run test:e2e:dev` runs against the development server for faster iteration.
 
 ## Contributing
