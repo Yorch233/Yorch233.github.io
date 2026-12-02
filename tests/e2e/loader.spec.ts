@@ -87,7 +87,7 @@ test('the homepage sky stays fixed through the loader handoff', async ({ page })
 		};
 		requestAnimationFrame(sample);
 	});
-	await page.goto('/#about');
+	await page.goto('/about');
 	await expect(page.locator('html')).toHaveClass(/is-revealed/);
 	const samples = await page.evaluate(() => (window as unknown as { skyLoaderSamples: Array<{ top: number; height: number; tileTop: number; tileHeight: number; viewportHeight: number; scrollWidth: number; viewportWidth: number; heroLeft: number; heroRight: number }> }).skyLoaderSamples);
 	expect(samples.length).toBeGreaterThan(5);
@@ -103,8 +103,8 @@ test('the homepage sky stays fixed through the loader handoff', async ({ page })
 });
 
 for (const { path, width, height } of [
-	{ path: '/#about', width: 390, height: 844 },
-	{ path: '/#publications', width: 1440, height: 900 }
+	{ path: '/about', width: 390, height: 844 },
+	{ path: '/publications', width: 1440, height: 900 }
 ]) {
 	test(`${path} reveals visible rows in screen order after the loader hides`, async ({ page }) => {
 		await seenWelcome(page);

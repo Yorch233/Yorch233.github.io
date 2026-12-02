@@ -35,7 +35,7 @@ html:not([data-theme=dark]) .home-ref .home-reading-card {
 }
 .home-ref .home-reading-card-heading { min-width: 0; }
 .home-ref .home-reading-card-head h2 { font-size: var(--text-5); text-wrap: balance; }
-.home-ref .home-reading-close { flex-shrink: 0; }
+.home-ref .home-reading-close { flex-shrink: 0; text-decoration: none; }
 .home-ref .home-reading-close .icon { width: 16px; height: 16px; }
 .home-ref .home-reading-card .card-body { padding: 32px 36px 36px; }
 .home-ref .home-reading-card .news li + li {

@@ -4,7 +4,7 @@ import YoWelcome from './YoWelcome.jsx';
 import YoDialogue from './YoDialogue.jsx';
 import YoActions from './YoActions.jsx';
 import { useYoMachine } from './yoMachine.js';
-import { copyReadingState, readHomeEntry, withHomeEntry } from '../../lib/home-history.js';
+import { copyReadingState, homeHref, homePageMeta, readHomeEntry, withHomeEntry } from '../../lib/home-history.js';
 import { NewsCard, PapersCard, AwardsCard, ContactCard, Icon } from './HomeCards.jsx';
 import AboutMe from './AboutMe.jsx';
 
@@ -16,6 +16,8 @@ const TOPICS = [
 	{ id: 'contact', label: 'Contact', actionLabel: 'Contact me', title: 'Get in touch', icon: 'mail', line: "Here's how to reach Qing.", Card: ContactCard }
 ];
 const topicFor = (id) => TOPICS.find((topic) => topic.id === id);
+const topicAt = pathname => TOPICS.find(topic => homeHref(topic.id) === pathname)?.id ?? null;
+const currentPath = () => location.pathname + location.hash;
 const focusSelector = element => {
 	if (!(element instanceof HTMLElement)) return null;
 	if (element.matches('.toplink[href]') && location.hash !== '#main-content' && document.querySelector('.home-hero')) return `.toplink[href="${CSS.escape(element.getAttribute('href'))}"]`;
@@ -44,8 +46,9 @@ const MOOD_LINES = {
 	embarrassed: ['A shy little cloud smile.', 'Oops. You saw that?', 'Hiding behind my glasses.']
 };
 
-export default function HomePage() {
-	const [topic, setTopic] = useState(null);
+export default function HomePage({ initialSection = '' }) {
+	const [topic, setTopic] = useState(initialSection === 'about' ? null : initialSection || null);
+	const [section, setSection] = useState(initialSection);
 	const [readingState, setReadingState] = useState(() => copyReadingState());
 	const readingRef = useRef(readingState);
 	const entries = useRef(new Map());
@@ -137,8 +140,7 @@ export default function HomePage() {
 		let target = entry.focus ? document.querySelector(entry.focus) : null;
 		if (!target?.getClientRects().length || target.closest('[hidden], [inert]')) {
 			if (entry.topic) target = heading.current;
-			else if (!entry.hash || entry.hash === '#about') target = document.querySelector('.hero-name');
-			else target = document.querySelector(`.toplink[href="#${entry.returnTopic}"]`) ?? document.querySelector('.brand');
+			else target = document.querySelector('.hero-name');
 		}
 		target?.focus({ preventScroll: true });
 	}, []);
@@ -153,6 +155,7 @@ export default function HomePage() {
 		readingRef.current = copyReadingState(entry.reading);
 		setReadingState(readingRef.current);
 		setTopic(entry.topic);
+		setSection(topicAt(location.pathname) ?? '');
 		if (entry.topic) returnTopic.current = entry.topic;
 		const token = restoreToken.current;
 		const started = performance.now();
@@ -181,26 +184,27 @@ export default function HomePage() {
 		clearFeedback();
 		focusNext.current = focus;
 		if (next) returnTopic.current = next;
-		const hash = destination ? '#' + destination : '';
-		const changed = writeHistory && location.hash !== hash;
+		const url = new URL(homeHref(destination), location.origin);
+		url.search = location.search;
+		const changed = writeHistory && location.href !== url.href;
 		if (changed || !currentEntry.current) {
-			// Brand and #about return to the welcome page and land on the
+			// Brand and About Me return to the welcome page and land on the
 			// name; closing a reading card returns to the chip that opened
 			// the section. The selector is stored with the entry so history
 			// restoration keeps the same landing.
 			const focused = landing === 'welcome' ? '.hero-name'
-				: landing === 'return' ? `.toplink[href="#${returnTopic.current}"]`
+				: landing === 'return' ? `.toplink[href="${homeHref(returnTopic.current)}"]`
 					: null;
 			const entry = {
 				id: `${performance.timeOrigin}-${++entrySequence.current}`,
-				hash: writeHistory ? hash : location.hash,
+				path: writeHistory ? url.pathname : currentPath(),
 				topic: next,
 				returnTopic: returnTopic.current,
 				scrollY: 0,
 				focus: focused,
 				reading: copyReadingState(readingRef.current)
 			};
-			if (changed) history.pushState(withHomeEntry(history.state, entry), '', location.pathname + location.search + hash);
+			if (changed) history.pushState(withHomeEntry(history.state, entry), '', url.href);
 			else history.replaceState(withHomeEntry(history.state, entry), '');
 			currentEntry.current = entry;
 			entries.current.set(entry.id, entry);
@@ -208,46 +212,56 @@ export default function HomePage() {
 			currentEntry.current.scrollY = 0;
 			currentEntry.current.focus = null;
 		}
-		lastAdopted.current = currentEntry.current.id + '|' + location.hash;
+		lastAdopted.current = currentEntry.current.id + '|' + currentPath();
 		setTopic(next);
+		setSection(destination ?? '');
 		cancelAnimationFrame(focusFrame.current);
-		if (focus) focusFrame.current = requestAnimationFrame(() => {
-			window.scrollTo({ top: 0, behavior: 'instant' });
-			focusEntry(currentEntry.current);
-		});
+		if (focus || next) {
+			restoring.current = true;
+			focusFrame.current = requestAnimationFrame(() => {
+				window.scrollTo({ top: 0, behavior: 'instant' });
+				if (focus) focusEntry(currentEntry.current);
+				restoring.current = false;
+			});
+		}
 	}, [cancelRestore, clearFeedback, focusEntry, saveCurrent]);
 
 	useEffect(() => {
 		const previousRestoration = history.scrollRestoration;
 		history.scrollRestoration = 'manual';
 		const adopt = (focus = true) => {
-			const hash = location.hash.slice(1);
+			const path = location.pathname.replace(/\/$/, '');
+			const destination = topicAt(path);
+			if (destination && path !== location.pathname) {
+				history.replaceState(history.state, '', path + location.search + location.hash);
+			}
+			const current = currentPath();
 			const saved = readHomeEntry(history.state);
-			const signature = (saved?.id ?? '') + '|' + location.hash;
+			const signature = (saved?.id ?? '') + '|' + current;
 			if (signature === lastAdopted.current) return;
 			const entry = (saved && entries.current.get(saved.id)) ?? saved;
-			if (entry && entry.hash === location.hash) {
+			if (entry && entry.path === current) {
 				lastAdopted.current = signature;
 				restoreEntry(entry, focus);
-			} else if (hash === 'main-content') {
+			} else if (location.hash === '#main-content') {
 				// The native skip link keeps the current section. It still needs
 				// a distinct entry so Back can restore that section after leaving.
 				cancelRestore();
 				const skipped = {
 					id: `${performance.timeOrigin}-${++entrySequence.current}`,
-					hash: location.hash, topic: currentEntry.current?.topic ?? null,
+					path: current, topic: destination === 'about' ? null : destination,
 					returnTopic: returnTopic.current, scrollY: window.scrollY,
 					focus: '#main-content', reading: copyReadingState(readingRef.current)
 				};
 				currentEntry.current = skipped;
 				entries.current.set(skipped.id, skipped);
 				history.replaceState(withHomeEntry(history.state, skipped), '');
-				lastAdopted.current = skipped.id + '|' + location.hash;
+				lastAdopted.current = skipped.id + '|' + current;
 			} else {
 				// A native hash change creates an entry too, but must not push a
 				// second one. Give it its own snapshot rather than reusing a key.
 				currentEntry.current = null;
-				open(hash, false, focus);
+				open(destination, false, focus);
 			}
 		};
 		const onHistory = () => adopt();
@@ -255,14 +269,15 @@ export default function HomePage() {
 			if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 			const link = event.target.closest?.('a');
 			if (!link || link.target || link.hasAttribute('download')) return;
-			const href = link.getAttribute('href');
-			const id = href?.startsWith('#') ? href.slice(1) : null;
-			if (!link.matches('.brand') && !topicFor(id)) return;
+			if (link.origin !== location.origin || link.hash) return;
+			const id = topicAt(link.pathname);
+			const homeLink = link.matches('.brand, .home-reading-close');
+			if (!homeLink && !id) return;
 			event.preventDefault();
-			open(link.matches('.brand') ? null : id, true, true, link.matches('.brand') ? 'welcome' : null);
+			open(homeLink ? null : id, true, true, homeLink ? (link.matches('.brand') ? 'welcome' : 'return') : null);
 		};
 		const scroll = () => {
-			if (!restoring.current && currentEntry.current?.hash === location.hash) currentEntry.current.scrollY = window.scrollY;
+			if (!restoring.current && currentEntry.current?.path === currentPath()) currentEntry.current.scrollY = window.scrollY;
 		};
 		const focusChanged = event => {
 			if (restoring.current || !currentEntry.current) return;
@@ -301,12 +316,23 @@ export default function HomePage() {
 
 	useEffect(() => {
 		document.querySelectorAll('.toplink').forEach((link) => {
-			if (link.getAttribute('href') === '#' + (topic ?? 'about')) link.setAttribute('aria-current', 'location');
+			if (link.getAttribute('href') === homeHref(topic ?? 'about')) link.setAttribute('aria-current', 'location');
 			else link.removeAttribute('aria-current');
 		});
 		if (topic && focusNext.current) heading.current?.focus({ preventScroll: true });
 		focusNext.current = false;
 	}, [topic]);
+
+	useEffect(() => {
+		const meta = homePageMeta(section);
+		const canonical = document.querySelector('link[rel="canonical"]');
+		const url = new URL(meta.path, canonical.href).href;
+		document.title = meta.title;
+		canonical.href = url;
+		document.querySelector('meta[property="og:url"]').content = url;
+		document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(tag => { tag.content = meta.title; });
+		document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(tag => { tag.content = meta.description; });
+	}, [section]);
 	useEffect(() => {
 		const hint = (target) => {
 			const element = target?.closest?.('[data-yo-say], .news a, .tip[data-tip]');
@@ -323,7 +349,7 @@ export default function HomePage() {
 			if (href?.startsWith('https://github.com/')) return 'The implementation is open source. Take a peek on GitHub!';
 			if (href === '/RSB/') return 'Want to hear the difference? Let’s try the RSB Demo.';
 			if (href === '/CoF/') return 'Let’s explore the CoF Demo and its results.';
-			if (href === '#publications') return "Let's find this paper in Publications.";
+			if (href === '/publications') return "Let's find this paper in Publications.";
 			return element.closest('[data-yo-say]')?.getAttribute('data-yo-say') ?? null;
 		};
 		let pointerTarget = null, focusTarget = null, scrollFrame = 0;
@@ -436,13 +462,13 @@ export default function HomePage() {
 				<article class="home-reading-card" aria-labelledby="section-heading" key={topic} data-yo-say={selected.line}>
 					<header class="home-reading-card-head">
 						<div class="home-reading-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
-						<button class="home-reading-close" type="button" data-yo-say="Back to Qing's introduction. I'll come along!" onClick={() => open(null, true, true, 'return')}><Icon id="arrow-left" />Home</button>
+						<a class="home-reading-close" href="/" data-yo-say="Back to Qing's introduction. I'll come along!"><Icon id="arrow-left" />Home</a>
 					</header>
 					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>
 				</article>
 			</> : <div class="home-overview">
-				<section id="about" class="home-about" aria-label="About Me"><AboutMe /></section>
+				<section class="home-about" aria-label="About Me"><AboutMe /></section>
 			</div>}
 		</div>
 		<div ref={companion} class="yo-companion" data-welcoming={welcomeOpen ? 'true' : undefined} inert={compactScreen} aria-hidden={compactScreen ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}

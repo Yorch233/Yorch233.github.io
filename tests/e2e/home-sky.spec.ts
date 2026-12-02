@@ -2,7 +2,7 @@ import { expect, seenWelcome, test } from './helpers';
 
 test('appearance controls the sky and the additional clouds follow the page', async ({ page }) => {
   await seenWelcome(page);
-  await page.goto('/#about');
+  await page.goto('/about');
   const root = page.locator('html');
   const mist = page.locator('.home-clouds-mist');
   await expect(root).toHaveClass(/is-revealed/);
@@ -20,7 +20,7 @@ test('appearance controls the sky and the additional clouds follow the page', as
 
 test('upper clouds repeat with a soft joint and loop without a jump', async ({ page }) => {
   await seenWelcome(page);
-  await page.goto('/#about');
+  await page.goto('/about');
   const track = page.locator('.home-clouds-mist-track');
   await expect(track).toHaveCSS('animation-name', 'foreground-cloud-drift');
   await expect(track).toHaveCSS('animation-duration', '15s');
@@ -63,7 +63,7 @@ test('upper clouds repeat with a soft joint and loop without a jump', async ({ p
 
 test('returning to About Me brings the drifting upper clouds in gradually', async ({ page }) => {
   await seenWelcome(page);
-  await page.goto('/#about');
+  await page.goto('/about');
   const mist = page.locator('.home-clouds-mist');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   await expect(mist).toHaveCSS('opacity', '1');
@@ -126,7 +126,7 @@ test('returning to About Me brings the drifting upper clouds in gradually', asyn
 test('returning to About Me skips cloud transitions with reduced motion', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#news');
+  await page.goto('/news');
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   const mist = page.locator('.home-clouds-mist');
   await expect(mist).toHaveCSS('opacity', '0');

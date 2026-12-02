@@ -153,8 +153,7 @@ page, so they hold one position when a section opens. Each icon button has its o
 accessible label, hit area and focus outline. About Me leads the navigation,
 followed by News, Publications, Awards and Contact. The hover highlight is
 quieter than the selected capsule and keeps the theme-colored label.
-About Me is the welcome page; its legacy hash returns to that page rather
-than opening a duplicate reading card. At widths up to 960px, the five sections
+About Me is the welcome page at both `/` and `/about`. At widths up to 960px, the five sections
 stay visible in a bottom glass navigation capsule, with 20px icons above complete
 10px labels on the narrowest phones and 11px on wider compact screens. Reserve safe-area and document
 space below content. The homepage Yo companion is hidden and inert, with its
@@ -263,8 +262,8 @@ All content uses normal document scrolling; neither the welcome area nor
 the card body has an independent vertical scroll pane or a viewport height
 limit. The header capsules stay reachable while scrolling. Yo becomes a
 quiet, smaller companion in the bottom-right corner. No simulated loading state is
-needed for bundled content. Preserve `#about`, `#news`, `#publications`, `#awards`
-and `#contact`; do not reintroduce the removed `#papers` alias. The skip link targets
+needed for bundled content. The five destinations use `/about`, `/news`, `/publications`, `/awards` and `/contact`.
+The root path also displays About Me. The skip link targets
 `#main-content`, not a content topic. History navigation restores meaningful
 focus. Ordinary anchor behavior remains available for modified clicks.
 
@@ -417,7 +416,7 @@ manifest and exports before production builds.
 ## Validation
 
 Review desktop, 390px/375px/320px phones, short landscape and enlarged text.
-Check instant navigation, direct hashes, back/forward, same-topic selection,
+Check instant navigation, direct routes, back/forward, same-topic selection,
 focus restoration, menu dismissal, citation feedback, Fluffy, attention,
 petting, sleep/wake, hidden-tab resume, reduced motion and quiet reading. Build
 and runtime checks must pass. Keep screenshots out of the production bundle.
@@ -467,7 +466,7 @@ The navigation shell and selected pill use fully rounded capsule ends.
 Keep all five destinations equally sized and their complete names visible.
 The navigation labels use tight tracking and remain inside the selection. Reserve
 document and safe-area space below content. Hide the homepage companion and
-his action controls on phones, and stop hidden motion. Current section, hashes, history
+his action controls on phones, and stop hidden motion. Current section, routes, history
 and card controls drive the same indicator in both layouts.
 Labels and focus outlines stay sharp. Body buttons, including welcome-page section links, paper resources and audio controls, use the middle glass tier: translucent tint gradients without backdrop blur, a fine translucent upper highlight, gentle convex shading and a soft tinted lower rim, giving a polished gemstone thickness without opaque white streaks. The lower edge is more transparent. Primary actions keep saturated blue and white labels for contrast. Colored buttons cast a small, dispersed tinted shadow. Use `data-glass-color="white|blue|green"` (green is #31D73F), or set `--glass-tint` for other colors; `--glass-opacity` and `--glass-lower-opacity` tune the fill. Compact screens use 18px frosted blur for these controls too. Highlights stay at the rim of floating capsules rather than
 washing the whole pane white. The welcome page shows the identity and full

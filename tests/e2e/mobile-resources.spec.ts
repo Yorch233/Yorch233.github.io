@@ -6,10 +6,10 @@ test('compact navigation and resources stay reachable without overflow', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 640, 720, 1280, 2560]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/#publications');
+    await page.goto('/publications');
     await expect(page.locator('.pub').first()).toBeVisible();
     await expect(page.locator('html')).not.toHaveClass(/is-loading/);
-    const nav = page.locator('.toplink[href="#publications"]');
+    const nav = page.locator('.toplink[href="/publications"]');
     await expect(nav).toHaveAccessibleName('Publications');
     await expect(nav).toHaveAttribute('aria-current', 'location');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

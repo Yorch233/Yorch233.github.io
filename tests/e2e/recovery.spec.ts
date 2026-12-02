@@ -15,7 +15,7 @@ const sampleOpus = denoiseSamples[0].replace(/\.wav$/, '.opus');
 async function openHome(page: Page) {
 	await seenWelcome(page);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/#publications');
+	await page.goto('/publications');
 	await expect(page.locator('.pub').first()).toBeVisible();
 	await expect(page.locator('html')).toHaveClass(/is-revealed/);
 }
@@ -108,13 +108,13 @@ test.describe('Reading and audio recovery', () => {
 		await openHome(page);
 		const papers = page.locator('.pub');
 		await papers.first().getByRole('button', { name: 'Expand abstract for CoF' }).click();
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await page.locator('.news-toggle').click();
 		await expect(page.locator('.news-toggle')).toHaveAttribute('aria-expanded', 'true');
-		await page.locator('.toplink[href="#publications"]').click();
+		await page.locator('.toplink[href="/publications"]').click();
 		await expect(papers.first().locator('.pub-abstract')).toBeVisible();
 		await expect(papers.nth(1).locator('.pub-abstract')).toBeHidden();
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await expect(page.locator('.news-toggle')).toHaveAttribute('aria-expanded', 'true');
 		await expect(page.locator('.home-reading-card')).toHaveCount(1);
 		await expect(page.locator('.pub')).toHaveCount(0);
@@ -127,17 +127,17 @@ test.describe('Reading and audio recovery', () => {
 		await page.evaluate(() => window.scrollTo({ top: 650, behavior: 'instant' }));
 		const readingY = await page.evaluate(() => window.scrollY);
 		expect(readingY).toBeGreaterThan(500);
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await expect(page.locator('#section-heading')).toHaveText('News');
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 		await page.goBack();
 		await expect(page.locator('.pub').first().locator('.pub-abstract')).toBeVisible();
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(readingY, 0);
-		await expect(page.locator('.toplink[href="#publications"]')).toHaveAttribute('aria-current', 'location');
+		await expect(page.locator('.toplink[href="/publications"]')).toHaveAttribute('aria-current', 'location');
 		await page.goForward();
 		await expect(page.locator('#section-heading')).toHaveText('News');
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-		await page.locator('.toplink[href="#publications"]').click();
+		await page.locator('.toplink[href="/publications"]').click();
 		await expect(page.locator('.pub').first().locator('.pub-abstract')).toBeVisible();
 		await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 	});
@@ -146,10 +146,10 @@ test.describe('Reading and audio recovery', () => {
 		await openHome(page);
 		const abstract = page.locator('.pub').first().locator('.pub-abstract');
 		await expect(abstract).toBeHidden();
-		await page.locator('.toplink[href="#news"]').click();
-		await page.locator('.toplink[href="#publications"]').click();
+		await page.locator('.toplink[href="/news"]').click();
+		await page.locator('.toplink[href="/publications"]').click();
 		await page.locator('.pub').first().getByRole('button', { name: 'Expand abstract for CoF' }).click();
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await page.goBack();
 		await expect(abstract).toBeVisible();
 		await page.goBack();
@@ -168,7 +168,7 @@ test.describe('Reading and audio recovery', () => {
 		await page.locator('.skip-link').press('Enter');
 		await expect(page).toHaveURL(/#main-content$/);
 		await expect(page.locator('.pub').first()).toBeVisible();
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await expect(page.locator('#section-heading')).toHaveText('News');
 		await page.goBack();
 		await expect(page).toHaveURL(/#main-content$/);
@@ -179,12 +179,12 @@ test.describe('Reading and audio recovery', () => {
 	test('Back to the homepage skip link restores focus to the main content', async ({ page }) => {
 		await seenWelcome(page);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/#about');
+		await page.goto('/about');
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 		await page.locator('.skip-link').focus();
 		await page.locator('.skip-link').press('Enter');
 		await expect(page).toHaveURL(/#main-content$/);
-		await page.locator('.toplink[href="#news"]').click();
+		await page.locator('.toplink[href="/news"]').click();
 		await expect(page.locator('#section-heading')).toHaveText('News');
 		await page.goBack();
 		await expect(page).toHaveURL(/#main-content$/);

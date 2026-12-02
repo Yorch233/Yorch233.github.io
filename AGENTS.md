@@ -160,8 +160,8 @@ line in reading passages; avoid justified prose on narrow screens. Verify at
 320px width, short landscape and 200% zoom; buttons retain at least 44px touch
 targets regardless of label size.
 
-The five section hashes are `#about`, `#news`, `#publications`, `#awards` and
-`#contact`; do not reintroduce the removed `#papers` alias. About Me is the welcome page, and `#about` returns there. Order navigation About Me, News,
+The homepage navigation uses `/about`, `/news`, `/publications`, `/awards` and `/contact`.
+The root path also displays About Me. Section hashes are unsupported. Order navigation About Me, News,
 Publications, Awards, Contact. On narrow screens, keep all five destinations visible
 in a bottom navigation bar, with icons above compact labels. Keep its outer
 glass shell frosted on narrow screens (the desktop shell keeps its clear
@@ -296,7 +296,7 @@ and pushes: development saves go to Gitea; GitHub requires explicit deployment.
   before considering the work done. It builds the site and exercises the
   production preview in `dist/`; `npm run test:e2e:dev` targets the dev server
   for quick iterations. Check desktop, portrait/narrow phone, short landscape
-  and zoomed layouts; no horizontal overflow, usable scrolling, focus, hashes,
+  and zoomed layouts; no horizontal overflow, usable scrolling, focus, routes,
   Back/Forward, menu dismissal, Fluffy, floating position and reduced motion.
 - Changes to discrete Yo transitions: `npx vitest run src/lib/yo-state.test.ts`.
 - CoF results changes: `npx vitest run src/lib/cof-results.test.ts` and the

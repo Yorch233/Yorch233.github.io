@@ -19,9 +19,9 @@ export function AwardCompetition({ item, includeCategory = true }) {
 
 function AwardNews({ award }) {
   if (award.kind === 'scholarship') {
-    return <p>Received the <a href="#awards" data-yo-say={award.yoHint}>{award.title}</a>{award.issuer && <> from {award.issuer} for {award.date}</>}.</p>;
+    return <p>Received the <a href="/awards" data-yo-say={award.yoHint}>{award.title}</a>{award.issuer && <> from {award.issuer} for {award.date}</>}.</p>;
   }
-  return <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="#awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>;
+  return <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="/awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>;
 }
 
 export function NewsEntry({ item, award, paper }) {
@@ -30,7 +30,7 @@ export function NewsEntry({ item, award, paper }) {
     const title = <em>“{paper.title}”</em>;
     return <p>Our paper {paper.paper
       ? <a href={paper.paper} target="_blank" rel="noopener" data-yo-say={`Read the published ${paper.slug} paper.`}>{title}</a>
-      : title} is accepted to {paper.venue}. <a href="#publications" aria-label={`More about ${paper.slug} in Publications`}>More</a></p>;
+      : title} is accepted to {paper.venue}. <a href="/publications" aria-label={`More about ${paper.slug} in Publications`}>More</a></p>;
   }
   return item.html ? <p dangerouslySetInnerHTML={{ __html: item.html }} /> : <p>{item.headline}</p>;
 }

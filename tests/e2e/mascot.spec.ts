@@ -1,3 +1,4 @@
+import { homeHref } from '../../src/lib/home-history.js';
 import { check, expect, instrumentLoader, seenWelcome, test, trackRequests, waitForExpr, verifyYoTyping } from './helpers';
 import { SITE_FAVICON_URL, SITE_LOGO_URL, SITE_TOUCH_ICON_URL } from '../../src/lib/site-logo.js';
 import { publications } from '../../src/data/publications.js';
@@ -112,8 +113,8 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await check(page, "window.__firstYoForm === 'fluffy' && window.__firstYoIcon.includes('/qing-avatar.svg')", 'Reload painted the wrong initial logo/loader form.');
 		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').click(); true");
 		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'false'", 'Yo never came fully into view after reload.');
-		await page.evaluate("document.querySelector('.toplink[href=\"#publications\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.yo-cloud-mood-studying')", 'Reading never made Yo study.');
+		await page.evaluate("document.querySelector('.toplink[href=\"/publications\"]').click(); true");
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.yo-cloud-mood-studying')", 'Reading never made Yo study.');
 		const quietFluffy = await page.evaluate("document.querySelector('.yo-cloud-body').getAttribute('transform')");
 		await page.waitForTimeout(250);
 		expect(quietFluffy === await page.evaluate("document.querySelector('.yo-cloud-body').getAttribute('transform')") && await page.evaluate<boolean>("document.querySelector('.yo-cloud-stage').dataset.motion === 'static'"), 'Fluffy moves while reading.').toBe(true);
@@ -162,8 +163,8 @@ test.describe('Yo mascot life, narration & actions', () => {
 			['contact', [['.contact-address', 'mail app'], ['.contact-social a[href*=github]', 'open-source work'], ['.contact-social a[href*=huggingface]', 'Hugging Face'], ['.contact-social a[href*=orcid]', 'research record']]]
 		];
 		for (const [section, cases] of hoverCases) {
-			await page.evaluate(`document.querySelector('.toplink[href="#${section}"]').click(); true`);
-			await waitForExpr(page, section === 'about' ? "!!document.querySelector('.home-overview')" : `location.hash === '#${section}' && !!document.querySelector('.home-reading-card')`, `The ${section} section never opened.`);
+			await page.evaluate(`document.querySelector('.toplink[href="${homeHref(section)}"]').click(); true`);
+			await waitForExpr(page, section === 'about' ? "!!document.querySelector('.home-overview')" : `location.pathname + location.hash === '${homeHref(section)}' && !!document.querySelector('.home-reading-card')`, `The ${section} section never opened.`);
 			if (section === 'publications') await page.evaluate("document.querySelector('.pub-abstract-toggle').click(); true");
 			for (const [selector, expected] of cases) await hoverYo(selector, expected);
 			if (section === 'publications') {
@@ -197,7 +198,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await waitForExpr(page, "getComputedStyle(document.querySelector('.yo-companion-bubble')).visibility === 'hidden' && !document.querySelector('.yo-companion').hasAttribute('data-feedback')", 'Hover narration never dismissed.');
 		await page.evaluate("document.querySelector('.brand').focus(); true");
 		await page.keyboard.press('Tab');
-		await waitForExpr(page, "document.activeElement?.matches('.toplink[href=\"#about\"]') && document.querySelector('.yo-companion-bubble').textContent.includes('Meet Qing') && getComputedStyle(document.querySelector('.yo-companion-bubble')).visibility === 'visible'", 'Keyboard focus did not narrate the About link.');
+		await waitForExpr(page, "document.activeElement?.matches('.toplink[href=\"/about\"]') && document.querySelector('.yo-companion-bubble').textContent.includes('Meet Qing') && getComputedStyle(document.querySelector('.yo-companion-bubble')).visibility === 'visible'", 'Keyboard focus did not narrate the About link.');
 		await page.evaluate("document.activeElement?.blur(); document.querySelector('.brand').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.home-overview')", 'The brand click never returned home.');
 	});
@@ -206,15 +207,15 @@ test.describe('Yo mascot life, narration & actions', () => {
 		test.setTimeout(240_000);
 		await seenWelcome(page);
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
 		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').click(); true");
 		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'false'", 'Yo never came fully into view.');
 		await page.setViewportSize({ width: 320, height: 568 });
 		let sharedCardFrame: string | undefined;
 		for (const topic of ['news', 'awards', 'contact', 'publications']) {
-			await page.evaluate(`document.querySelector('.home-nav-links a[href="#${topic}"]').click(); true`);
-			await waitForExpr(page, `location.hash === '#${topic}' && document.activeElement?.tagName === 'H2'`, `The ${topic} destination never opened on the phone.`);
+			await page.evaluate(`document.querySelector('.home-nav-links a[href="${homeHref(topic)}"]').click(); true`);
+			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(topic)}' && document.activeElement?.tagName === 'H2'`, `The ${topic} destination never opened on the phone.`);
 			await check(page, "[...document.querySelectorAll('.toplink')].every(link => link.getBoundingClientRect().height >= 44 && getComputedStyle(link).display !== 'none')", 'Mobile destinations are hidden or have small touch targets.');
 			await check(page, "(() => { const body = document.querySelector('.card-body'); return body.scrollWidth <= body.clientWidth && body.clientHeight >= 150 && document.documentElement.scrollWidth <= innerWidth; })()", `Card ${topic} overflows on a narrow phone.`);
 			/* The incoming card settles over 280ms; compare frames once it lands. */
@@ -231,7 +232,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 			expect(frame, `Card ${topic} diverges from the shared reading frame on a narrow phone. Shared: ${sharedCardFrame}`).toBe(sharedCardFrame);
 			if (topic !== 'publications') {
 				await page.evaluate("document.querySelector('.home-reading-close').click(); true");
-				const focusTarget = `.toplink[href="#${topic}"]`;
+				const focusTarget = `.toplink[href="${homeHref(topic)}"]`;
 				await waitForExpr(page, `location.hash === '' && document.activeElement === document.querySelector('${focusTarget}')`, `Closing ${topic} did not restore focus to its chip.`);
 			}
 		}
@@ -257,7 +258,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		// The narrow-screen navigation stays at the bottom with all five destinations.
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('[data-cv-open], #cv-dialog') && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.hash).join(',') === '#about,#news,#publications,#awards,#contact' && !document.querySelector('.topic-chips')", 'Homepage utility capsules or content navigation are inconsistent.');
+		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('[data-cv-open], #cv-dialog') && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.getAttribute('href')).join(',') === '/about,/news,/publications,/awards,/contact' && !document.querySelector('.topic-chips')", 'Homepage utility capsules or content navigation are inconsistent.');
 		await check(page, `(() => {
 			const nav = document.querySelector('.actions-pill'), box = nav.getBoundingClientRect();
 			const pill = document.querySelector('.home-nav-indicator'), pillBox = pill.getBoundingClientRect();
@@ -271,16 +272,16 @@ test.describe('Yo mascot life, narration & actions', () => {
 					return link.getBoundingClientRect().height >= 44 && icon.width === 20 && getComputedStyle(link).fontSize === '10px' && label.top >= icon.bottom && label.width <= link.clientWidth + 24;
 				});
 		})()`, 'Bottom navigation overflows, shows Yo by default or loses its round icon-button arrangement.');
-		await page.evaluate("document.querySelector('.home-nav-links a[href=\"#publications\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card')", 'Papers never opened from the phone navigation.');
+		await page.evaluate("document.querySelector('.home-nav-links a[href=\"/publications\"]').click(); true");
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card')", 'Papers never opened from the phone navigation.');
 	});
 
 	test('action menu, prop rigs and narration', async ({ page }) => {
 		test.setTimeout(240_000);
 		await seenWelcome(page);
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
 		// Approved life states use the real controls, with one mutually exclusive rig.
 		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').click(); true");
 		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').focus(); document.querySelector('.yo-companion-avatar .yo-cloud').dispatchEvent(new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true })); true");
@@ -401,7 +402,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await page.mouse.move(bubble.x + 40, bubble.y + bubble.height * 0.5, { steps: 4 });
 		await page.waitForTimeout(2600);
 		expect(await bubbleLine(), 'Content beneath the resting pointer took the bubble away from the running animation.').toBe(line);
-		const awards = await centre('.toplink[href="#awards"]');
+		const awards = await centre('.toplink[href="/awards"]');
 		await page.mouse.move(awards.x, awards.y, { steps: 6 });
 		await page.waitForTimeout(600);
 		expect(await bubbleLine(), 'A hover hint interrupted the running animation.').toBe(line);

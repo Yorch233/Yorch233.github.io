@@ -6,9 +6,9 @@ const citationCount = publications.length;
 
 test.describe('Homepage welcome dialog & citations', () => {
 	test('direct reading links bypass the welcome dialog', async ({ page }) => {
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && document.querySelector('.home-reading-card-head h2')?.textContent === 'Publications' && !document.documentElement.classList.contains('is-loading')",
-			'The #publications alias did not land on the Publications card.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && document.querySelector('.home-reading-card-head h2')?.textContent === 'Publications' && !document.documentElement.classList.contains('is-loading')",
+			'The /publications route did not land on the Publications card.');
 		await check(page, "!document.querySelector('.yo-welcome').open && localStorage.getItem('yo-welcome.v1') === null", 'A direct reading link is blocked by the welcome dialog.');
 	});
 
@@ -92,8 +92,8 @@ test.describe('Homepage welcome dialog & citations', () => {
 		await page.evaluate("document.querySelector('.yo-companion .yo-dialogue-close').click(); true");
 		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'true' && document.activeElement === document.querySelector('.yo-companion-avatar .yo-cloud')", 'Closing his dialogue did not return Yo to the edge.');
 		await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud').click(); true");
-		await page.evaluate("document.querySelector('.toplink[href=\"#publications\"]').click(); true");
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card')", 'The publications section never opened.');
+		await page.evaluate("document.querySelector('.toplink[href=\"/publications\"]').click(); true");
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card')", 'The publications section never opened.');
 		const readingPose = await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.yo-companion-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')");
 		await page.waitForTimeout(250);
 		expect(readingPose).toBe(await page.evaluate("document.querySelector('.yo-companion-avatar .yo-cloud-body').getAttribute('transform') + '|' + [...document.querySelectorAll('.yo-companion-avatar [data-fluffy-surface]')].map(puff => puff.getAttribute('transform')).join('|')"));
@@ -105,8 +105,8 @@ test.describe('Homepage welcome dialog & citations', () => {
 		test.setTimeout(300_000);
 		await seenWelcome(page);
 		await page.setViewportSize({ width: 1280, height: 800 });
-		await page.goto('/#publications');
-		await waitForExpr(page, "location.hash === '#publications' && !!document.querySelector('.home-reading-card')", 'The publications card never opened.');
+		await page.goto('/publications');
+		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card')", 'The publications card never opened.');
 		// Content behind the loader cannot take focus; cite from the revealed page.
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 		for (let index = 0; index < publications.length; index++) {

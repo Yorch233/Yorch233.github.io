@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { copyReadingState, readHomeEntry, withHomeEntry } from './home-history.js';
 
 const entry = () => ({
-	id: 'entry-1', hash: '#publications', topic: 'publications', returnTopic: 'publications',
+	id: 'entry-1', path: '/publications', topic: 'publications', returnTopic: 'publications',
 	scrollY: 650, focus: '[data-paper="CoF"] .pub-abstract-toggle',
 	reading: { news: true, abstracts: { CoF: true, RSB: false } }
 });
@@ -32,5 +32,5 @@ test('independent history entries keep distinct reading positions and expansion 
 test('foreign and incomplete history states use the normal navigation fallback', () => {
 	expect(readHomeEntry(null)).toBeNull();
 	expect(readHomeEntry({ external: true })).toBeNull();
-	expect(readHomeEntry({ 'qing-home.v1': { id: 'x', hash: '#papers', topic: 'papers' } })).toBeNull();
+	expect(readHomeEntry({ 'qing-home.v2': { id: 'x', path: '/papers', topic: 'papers' } })).toBeNull();
 });
