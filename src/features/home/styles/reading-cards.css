@@ -1,0 +1,352 @@
+/* Publications, News, Awards and Contact share one reading frame. */
+.home-ref .home-stage:has(.home-main[data-view="section"]) { grid-template-columns: minmax(0, 1fr); }
+.home-ref {
+  --home-reading-fill: rgb(228 240 254 / .95);
+  --home-reading-sheen: var(--capsule-sheen);
+  --home-reading-reflection: linear-gradient(0deg, rgb(143 183 224 / .18), transparent 110px);
+  --home-reading-shadow: inset 0 1px 0 rgb(255 255 255 / .78),
+    inset 0 -5px 14px -9px rgb(255 255 255 / .64),
+    0 16px 38px -24px rgb(24 48 78 / .34), 0 2px 8px rgb(24 48 78 / .06);
+}
+html[data-theme=dark] .home-ref {
+  --home-reading-fill: rgb(24 40 61 / .97);
+  --home-reading-reflection: linear-gradient(0deg, rgb(98 141 194 / .1), transparent 110px);
+  --home-reading-shadow: inset 0 1px 0 rgb(218 236 255 / .23),
+    inset 0 -5px 14px -9px rgb(167 203 251 / .25),
+    0 16px 38px -24px rgb(4 13 26 / .55), 0 2px 8px rgb(4 13 26 / .12);
+}
+body.home-ref :is(.about-panel, .home-reading-card) {
+  position: relative;
+  --glass-rim-opacity: .56;
+  background-color: var(--home-reading-fill);
+  background-image: var(--home-reading-sheen), var(--home-reading-reflection);
+  border: 0;
+  box-shadow: var(--home-reading-shadow);
+}
+html:not([data-theme=dark]) .home-ref .home-reading-card {
+  --accent: #2859a7;
+  --muted: #52647b;
+}
+.home-ref .home-reading-card-head {
+  margin: 0 36px; padding: 28px 0 24px; background: transparent;
+  border-bottom-color: var(--line);
+}
+.home-ref .home-reading-card-heading { min-width: 0; }
+.home-ref .home-reading-card-head h2 { font-size: var(--text-5); text-wrap: balance; }
+.home-ref .home-reading-close { flex-shrink: 0; text-decoration: none; }
+.home-ref .home-reading-close .icon { width: 16px; height: 16px; }
+.home-ref .home-reading-card .card-body { padding: 32px 36px 36px; }
+.home-ref .home-reading-card .news li + li {
+  margin-top: 32px; padding-top: 32px; border-top-color: var(--line);
+}
+.home-ref .home-reading-card .news-toggle {
+  min-height: 44px; padding: 8px 12px; border-radius: var(--radius-s);
+  background: var(--accent-soft); font-weight: 380;
+  transition: background 160ms, color 160ms;
+}
+.home-ref .home-reading-card .news-toggle:hover { background: var(--accent-bright-soft); color: var(--accent-deep); }
+/* The news list itself sweeps its height; the wrapper only clips while the
+   shared spring is running (the script restores overflow afterwards). */
+.home-ref .news-collapse { position: relative; }
+
+/* Reading cards frost the moving sky behind the text. Labels and controls
+   remain outside the filtered pseudo-element. */
+.home-ref .home-reading-card {
+  --panel-glass-fill: rgb(255 255 255 / .8);
+  --panel-glass-sheen: linear-gradient(150deg, rgb(255 255 255 / .14), transparent 55%);
+  isolation: isolate;
+}
+html[data-theme=dark] .home-ref .home-reading-card { --panel-glass-fill: rgb(24 40 61 / .95); }
+.home-ref .home-reading-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--panel-glass-sheen), var(--panel-glass-fill);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35);
+  backdrop-filter: var(--glass-refraction, saturate(1.35)) blur(12px) saturate(1.35);
+}
+@media screen and (max-width: 720px) {
+  .home-ref .home-reading-card::before {
+    background: var(--capsule-sheen), rgb(247 250 252 / .8);
+    -webkit-backdrop-filter: blur(12px) saturate(1.12);
+    backdrop-filter: blur(12px) saturate(1.12);
+  }
+  html[data-theme=dark] .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(29 43 61 / .95); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(228 240 254 / .85); }
+  html[data-theme=dark] .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(24 40 61 / .95); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref .home-reading-card::before {
+    background: var(--capsule-sheen), rgb(228 240 254 / .85);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html[data-theme=dark] .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(24 40 61 / .97); }
+}
+
+/* TLDR and the abstract read as plain text with inline tags; the abstract stays
+   fully hidden until expanded and its toggle flows right after the visible text. */
+.home-ref .card-body .pub-tldr,
+.home-ref .card-body .pub-summary { max-width: calc(var(--text-3) * 41.29); margin: 0; line-height: 1.75; text-wrap: wrap; }
+.home-ref .card-body .pub-tldr { margin-top: var(--space-4); }
+.home-ref .card-body .pub-summary { display: inline; }
+.home-ref .pub-abstract { max-width: calc(var(--text-3) * 41.29); }
+/* Padding instead of margins keeps the animated wrapper's measured height equal
+   to its final height, so the clip never jumps when the spring settles. */
+.home-ref .pub-abstract > .collapse-inner { position: relative; padding-top: 30px; }
+.home-ref .pub-abstract > .collapse-inner::before {
+  content: ''; position: absolute; top: 16px; left: 0; right: 0;
+  border-top: 1px solid var(--line);
+}
+.home-ref .pub-inline-tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep); font: var(--font-ui) var(--text-1)/1.75 var(--sans); vertical-align: 2px; }
+/* Buttons stay atomic inline in Chromium; the negative margins cancel the
+   padding inside the line box while the padding keeps a roomy hit area. */
+.home-ref .pub-abstract-toggle { display: inline-block; margin: -12px 0 -12px 6px; padding: 12px 2px; border: 0; background: transparent; color: var(--accent); font: inherit; font-weight: var(--font-ui); line-height: 1; cursor: pointer; white-space: nowrap; }
+.home-ref .pub-abstract-toggle:is(:hover, :focus-visible) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  .home-ref .home-reading-card-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    margin-inline: 20px; padding: 20px 0; gap: 8px 12px;
+  }
+  .home-ref .home-reading-card-heading { display: contents; }
+  .home-ref .home-reading-card-head h2 { grid-column: 1; grid-row: 1; }
+  .home-ref .home-reading-close { grid-column: 2; grid-row: 1; font-size: 14px; }
+  .home-ref .home-reading-card .card-body { padding: 24px 20px 28px; }
+  .home-ref .home-reading-card .news-toggle { font-size: 14px; }
+}
+
+@media (max-width: 360px) {
+  .home-ref .home-reading-card-head { margin-inline: 16px; }
+  .home-ref .home-reading-card .card-body { padding-inline: 16px; }
+}
+
+/* Keep each resource icon and its label together when actions wrap on phones. */
+@media (max-width: 720px) {
+  .home-ref .home-reading-card-head h2 { font-size: 22px; line-height: 1.25; }
+  .home-ref .pub-links { gap: 4px; align-items: center; }
+  .home-ref .pub-links .link-pill { gap: 6px; padding-inline: 8px; white-space: nowrap; }
+  .home-ref .pub-links .link-pill:not(.link-pill--primary) { gap: 4px; padding-inline: 2px; }
+}
+
+/* Reading-card secondary actions use outline capsules instead of raised glass. */
+body.home-ref .home-stage .home-reading-card :is(.link-pill:not(.link-pill--primary), .home-reading-close, .news-toggle) {
+  border: 1px solid var(--accent-line) !important; border-radius: 999px;
+  background: transparent !important; box-shadow: none !important;
+  transition: background-color 160ms, border-color 160ms, color 160ms;
+}
+body.home-ref .home-stage .home-reading-card :is(.link-pill:not(.link-pill--primary), .home-reading-close, .news-toggle):is(:hover, :focus-visible) {
+  border-color: var(--accent) !important; background: var(--accent-soft) !important;
+  color: var(--accent-deep); box-shadow: none !important;
+}
+/* Publication resource pills read as borderless text actions with quiet gray labels. */
+body.home-ref .home-stage .home-reading-card .pub-links .link-pill:not(.link-pill--primary) { border-color: transparent !important; color: var(--muted); }
+body.home-ref .home-stage .home-reading-card .pub-links .link-pill:not(.link-pill--primary):is(:hover, :focus-visible) { border-color: transparent !important; color: var(--accent); }
+body.home-ref .home-stage .home-reading-card :is(.link-pill:not(.link-pill--primary), .home-reading-close, .news-toggle)::before,
+body.home-ref .home-stage .home-reading-card :is(.link-pill:not(.link-pill--primary), .home-reading-close, .news-toggle)::after {
+  display: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* A blue certificate sits above the university scholarship record. */
+.home-ref #static-awards-title { font-size: var(--text-5); }
+.home-ref .award-group + .award-group { margin-top: clamp(40px, 4.5vw, 64px); }
+.home-ref .award-group .award-group-title {
+  display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-6);
+  color: var(--ink); font: var(--font-heading) var(--text-4)/1.25 var(--display);
+}
+.home-ref .award-group-title::after {
+  content: ''; flex: 1; height: 1px; background: var(--line);
+}
+.home-ref .scholarship-list {
+  --certificate-wash: linear-gradient(116deg, #edf5fc 0%, #d6e8f8 46%, #b9d6ef 76%, #a4c7e6 100%);
+  --certificate-foil: rgb(250 253 255 / .48);
+  --certificate-accent: #365f85;
+  --certificate-muted: #405a72;
+  --certificate-divider: color-mix(in srgb, var(--certificate-accent) 22%, transparent);
+  --certificate-shadow: rgb(48 85 120 / .22);
+  position: relative; isolation: isolate;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+  margin: 0; padding: 0; list-style: none; overflow: hidden;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 94%, var(--certificate-accent));
+  box-shadow: 0 10px 24px -12px var(--certificate-shadow);
+}
+html[data-theme=dark] .home-ref .scholarship-list {
+  --certificate-wash: linear-gradient(116deg, #253b55, #2a4764 46%, #34597b 76%, #42698a);
+  --certificate-foil: rgb(175 216 247 / .15);
+  --certificate-accent: #c6def3;
+  --certificate-muted: #d1e0ee;
+  --certificate-shadow: rgb(3 11 23 / .5);
+  --certificate-title: #cbdef3;
+}
+.home-ref .scholarship-list > li:not(.scholarship-featured) {
+  min-width: 0; margin-block: 24px; padding-inline: clamp(18px, 2.3vw, 32px);
+}
+.home-ref .scholarship-list > li:not(.scholarship-featured) + li {
+  border-inline-start: 1px solid var(--certificate-divider);
+}
+.home-ref .scholarship-meta {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
+  color: var(--certificate-muted); font-size: var(--text-1); line-height: 1.5;
+}
+.home-ref .scholarship-meta :is(.date, .home-static-date) { color: inherit; }
+.home-ref .scholarship-issuer { padding-inline-start: 8px; border-inline-start: 1px solid var(--certificate-divider); }
+@media (min-width: 721px) {
+  .home-ref .scholarship-grade { display: block; }
+}
+.home-ref .scholarship-list :is(.award-title, .award-static-title) {
+  margin: 8px 0 0; color: var(--ink);
+  font: var(--font-heading) var(--text-2)/1.4 var(--display); text-wrap: balance;
+}
+.home-ref .scholarship-list > .scholarship-featured {
+  grid-column: 1 / -1; position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'date title mark';
+  align-items: center; gap: clamp(16px, 2vw, 28px); padding: 28px clamp(18px, 2.3vw, 32px);
+  background:
+    radial-gradient(ellipse 84% 154% at 116% -48%, transparent 67%, var(--certificate-foil) 67.4%, transparent 92%),
+    var(--certificate-wash);
+}
+.home-ref .scholarship-featured::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 52%; pointer-events: none;
+  color: var(--certificate-accent); opacity: .16;
+  background: repeating-radial-gradient(ellipse 260px 180px at 110% -40%, transparent 0 9px, currentColor 9.5px 10px, transparent 10.5px 14px);
+  mask-image: linear-gradient(110deg, transparent 5%, #000 94%);
+}
+.home-ref .scholarship-featured :is(.date, .home-static-date) {
+  grid-area: date; padding-inline-end: clamp(16px, 2vw, 28px); border-inline-end: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  color: var(--certificate-accent); font: 380 var(--text-4)/1.3 var(--display);
+  font-variant-numeric: tabular-nums; letter-spacing: -.04em;
+}
+.home-ref .scholarship-featured :is(.award-title, .award-static-title) {
+  grid-area: title; max-width: 25ch; margin: 0; color: var(--certificate-title, var(--ink));
+  font-size: var(--text-3); line-height: 1.3; letter-spacing: -.015em;
+}
+.home-ref .scholarship-mark { grid-area: mark; width: 78px; height: auto; color: var(--certificate-accent); }
+
+/* Competition information stays together while the prize sits to the right. */
+.home-ref .competition-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
+.home-ref .competition-award {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(16px, 2.5vw, 36px);
+}
+.home-ref .competition-award + .competition-award {
+  margin-top: clamp(26px, 2.8vw, 38px); padding-top: clamp(26px, 2.8vw, 38px); border-top: 1px solid var(--line);
+}
+.home-ref .competition-info { min-width: 0; }
+.home-ref .competition-info > time {
+  display: block; width: fit-content; margin-bottom: 6px;
+  color: color-mix(in srgb, var(--muted) 65%, var(--accent));
+  font: var(--font-ui) var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
+}
+.home-ref .competition-info .award-event {
+  margin: 0; font: var(--font-heading) var(--text-3)/1.35 var(--display);
+  letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere;
+}
+.home-ref .award-event .tip { border: 0; cursor: help; }
+.home-ref .award-event .tip:is(:hover, :focus-visible) { text-decoration: underline dotted; text-underline-offset: 4px; }
+.home-ref .competition-info .award-category { margin: 4px 0 0; color: var(--muted); font-size: var(--text-2); line-height: 1.5; }
+.home-ref .competition-prize { display: flex; justify-content: flex-end; min-width: 0; }
+.home-ref .competition-prize .award-title { margin: 0; }
+
+@media (min-width: 961px) {
+  .home-ref .competition-info {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline; column-gap: var(--space-4);
+  }
+  .home-ref .competition-info > time {
+    grid-column: 1; grid-row: 1; margin: 0; padding-inline-end: var(--space-4);
+    border-inline-end: 1px solid var(--line); font-size: var(--text-3);
+  }
+  .home-ref .competition-info > :not(time) { grid-column: 2; }
+}
+
+/* Gold olive branches frame the two national first-prize titles. */
+.home-ref .award-title--honored {
+  --gold: #886200;
+  width: fit-content; max-width: 100%;
+  color: var(--gold); font-weight: var(--font-heading);
+}
+.home-ref .award-title-artwork { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.home-ref .award-title-artwork > span { min-width: 0; }
+.home-ref .award-title--honored > .award-title-artwork {
+  text-shadow: 0 -.5px 0 rgb(255 245 208 / 55%), 0 .7px .3px rgb(122 77 8 / 24%);
+}
+html[data-theme=dark] .home-ref .award-title--honored { --gold: #efc451; }
+.home-ref .award-olive {
+  flex: 0 0 auto; width: 20px; height: 34px; color: inherit; pointer-events: none;
+}
+.home-ref .award-olive--right { transform: scaleX(-1); }
+.home-ref .award-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.home-ref :is(.award-role, .award-topic) {
+  display: inline-block; max-width: 100%; padding: 4px 9px; border-radius: 6px;
+  font-size: var(--text-1); line-height: 1.5; overflow-wrap: anywhere;
+}
+.home-ref .award-role { background: var(--accent-soft); color: var(--accent-deep); font-weight: var(--font-ui); }
+.home-ref .award-topic { background: color-mix(in srgb, var(--muted) 8%, transparent); color: var(--ink); }
+.home-ref .award-topic-label {
+  margin-inline-end: 7px; padding-inline-end: 7px; border-inline-end: 1px solid var(--accent-line); color: var(--muted);
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  .home-ref .competition-prize .award-title-artwork > span { max-width: 9ch; text-align: center; text-wrap: balance; }
+}
+@media (max-width: 720px) {
+  .home-ref .scholarship-list { grid-template-columns: minmax(0, 1fr); }
+  .home-ref .scholarship-list > .scholarship-featured {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'date mark' 'title mark';
+    gap: 8px 12px; padding: 22px 18px;
+  }
+  .home-ref .scholarship-featured :is(.date, .home-static-date) {
+    padding: 0; border: 0; font-size: var(--text-1); font-weight: var(--font-ui); letter-spacing: .04em;
+  }
+  .home-ref .scholarship-mark { width: clamp(40px, 10vw, 58px); }
+  .home-ref .scholarship-list > li:not(.scholarship-featured) {
+    display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr); align-items: baseline;
+    gap: 6px 12px; margin: 0 18px; padding: 16px 0;
+  }
+  .home-ref .scholarship-list > li:not(.scholarship-featured) + li { border: 0; }
+  .home-ref .scholarship-list > li:last-child { padding-bottom: 20px; }
+  .home-ref .scholarship-list :is(.award-title, .award-static-title) { margin: 0; }
+  .home-ref .competition-award { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .home-ref .competition-prize { justify-content: flex-start; }
+  .home-ref .award-title-artwork { gap: 6px; }
+  .home-ref .award-olive { width: 16px; height: 28px; }
+}
+@media (max-width: 480px) {
+  .home-ref .scholarship-list > .scholarship-featured { grid-template-areas: 'date mark' 'title title'; }
+  .home-ref .scholarship-list > li:not(.scholarship-featured) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Contact keeps its committed profile rows, with shadows removed. */
+body.home-ref .home-stage .contact-social .contact-profile,
+body.home-ref .home-stage .contact-social .contact-profile::after { box-shadow: none !important; }
+
+/* Publication venues are static tags rather than glass controls. */
+.home-ref .publication-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: var(--text-1); font-weight: var(--font-ui); line-height: 1.5;
+}
+
+.home-ref .pub-demo-link .ui-icon { overflow: visible; }
+.home-ref .pub-demo-link [data-sparkle] { transform-box: fill-box; transform-origin: center; }
+.home-ref .pub-demo-link [data-sparkle] path { vector-effect: non-scaling-stroke; stroke-width: .991667px; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref {
+    --home-reading-fill: #e4f0fe;
+    --home-reading-sheen: none;
+    --home-reading-reflection: none;
+  }
+  html[data-theme=dark] .home-ref { --home-reading-fill: #18283d; }
+}
+
+@media (forced-colors: active) {
+  body.home-ref :is(.about-panel, .home-reading-card) {
+    background: Canvas; box-shadow: none; border: 1px solid CanvasText;
+  }
+}

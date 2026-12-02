@@ -1,9 +1,10 @@
 import preact from '@astrojs/preact';
 import { defineConfig } from 'astro/config';
 import { fileURLToPath } from 'node:url';
+import { siteConfig } from './src/config/site';
 
 export default defineConfig({
-	site: 'https://yorch233.me',
+	site: siteConfig.url,
 	output: 'static',
 	devToolbar: {
 		enabled: false

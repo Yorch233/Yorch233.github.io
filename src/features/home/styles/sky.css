@@ -1,0 +1,134 @@
+/* The selected sky or the local time determines the live backdrop. */
+.home-ref .home-clouds {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: clip;
+  --sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
+  background: #a8c5dd var(--sky-image) center / cover no-repeat;
+}
+html[data-theme=dark] .home-ref .home-clouds {
+  --sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
+  background-color: #111b2b;
+}
+/* Keep the upper cloud layer mounted so its drift continues between pages. */
+.home-ref .home-clouds-mist {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  transform: none;
+  /* Let the returning clouds rise gently while they emerge. */
+  transition: opacity 2s cubic-bezier(.4, 0, .2, 1), transform 2s cubic-bezier(.4, 0, .2, 1);
+  pointer-events: none;
+  --foreground-cloud: url('/backgrounds/cloud-sky-v1.webp');
+  --foreground-grade: saturate(.68) brightness(1.14);
+  /* The joint is sized with the texture, which scales with the viewport height. */
+  --mist-blend: 28vh;
+  mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 66%, rgb(0 0 0 / .5) 84%, transparent 97%);
+}
+/* Keep the complete texture above the biography with its original grade. The
+   track is one texture wide, so every tile repeats the image end to end and the
+   loop advances by one tile. Each tile fades in across the last part of the tile
+   before it; the texture's own light leads its shade, so the joint follows cloud
+   shapes instead of a line. */
+.home-ref .home-clouds-mist-track {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  aspect-ratio: 1672 / 941;
+  filter: var(--foreground-grade);
+  animation: foreground-cloud-drift 15s linear infinite;
+  will-change: transform;
+}
+.home-ref .home-clouds-mist-track span {
+  position: absolute;
+  inset-block: 0;
+  left: calc(-1 * var(--mist-blend));
+  width: 100%;
+  background: var(--foreground-cloud) 0 0 / 100% 100% no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 calc(var(--mist-blend) / 4)), var(--foreground-cloud), linear-gradient(to right, transparent, #000 var(--mist-blend));
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  mask-mode: match-source, luminance, match-source;
+  mask-composite: intersect, add, add;
+}
+.home-ref .home-clouds-mist-track span:nth-child(2) { left: calc(100% - 2 * var(--mist-blend)); }
+.home-ref .home-clouds-mist-track span:nth-child(3) { left: calc(200% - 3 * var(--mist-blend)); }
+.home-ref .home-clouds-mist-track span:nth-child(4) { left: calc(300% - 4 * var(--mist-blend)); }
+@keyframes foreground-cloud-drift {
+  to { transform: translate3d(calc(-100% + var(--mist-blend)), 0, 0); }
+}
+html[data-theme=dark] .home-ref .home-clouds-mist {
+  opacity: .9;
+  --foreground-cloud: url('/backgrounds/cloud-dusk-v1.webp');
+  --foreground-grade: brightness(.85) saturate(.78);
+}
+/* Keep the drifting layer visible behind the loader, even on a section link. */
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds-mist {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+/* Hidden tabs hold the upper clouds in place. */
+html[data-clouds-paused=true] .home-ref .home-clouds-mist-track { animation-play-state: paused; }
+/* A reading topic holds the backdrop still. The frosted cards blur whatever
+   moves behind them, so the sky and the upper layer wait for About Me. */
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) :is(.home-clouds-track, .home-clouds-mist-track) { animation-play-state: paused; }
+/* A separate low cloud bank stays under the distant panorama at the page foot. */
+.home-ref .home-clouds::after {
+  content: '';
+  position: absolute;
+  inset: auto -12% -8% -12%;
+  height: 68%;
+  background: url('/backgrounds/cloud-sky-v1.webp') center 70% / cover no-repeat;
+  opacity: .62;
+  mask-image: linear-gradient(transparent, #000 52%, #000);
+  transition: opacity 2s cubic-bezier(.4, 0, .2, 1);
+  will-change: transform;
+}
+html[data-theme=dark] .home-ref .home-clouds::after {
+  height: 55%;
+  background-image: url('/backgrounds/cloud-dusk-v1.webp');
+  filter: brightness(.85) saturate(.78);
+  opacity: .3;
+}
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.home-ref .home-clouds-track {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 800vw;
+  animation: sky-drift 200s linear infinite;
+  will-change: transform;
+}
+.home-ref .home-clouds-track span {
+  position: relative;
+  flex: 0 0 25%;
+  background: var(--sky-image) center / cover no-repeat;
+}
+html:not([data-theme=dark]) .home-ref .home-clouds-track span {
+  background-image: linear-gradient(rgb(255 255 255 / .24), rgb(255 255 255 / .24)), var(--sky-image);
+}
+.home-ref .home-clouds-track span:nth-child(even) { transform: scaleX(-1); }
+@keyframes sky-drift {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+html[data-clouds-paused=true] .home-ref .home-clouds-track,
+html[data-clouds-paused=true] .home-ref .home-clouds::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .home-ref .home-clouds-mist,
+  html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds-mist { transition: none; }
+  .home-ref .home-clouds-mist-track { animation: none; will-change: auto; }
+  .home-ref .home-clouds-track { animation: none; will-change: auto; }
+  .home-ref .home-clouds::after { animation: none; transition: none; will-change: auto; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .home-ref .home-clouds-mist { display: none; }
+}
+@media print, (forced-colors: active) {
+  .home-ref .home-clouds { display: none; }
+}

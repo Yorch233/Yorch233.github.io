@@ -1,5 +1,5 @@
 import { expect, test } from './helpers';
-import { publications } from '../../src/data/publications.js';
+import { publications } from '@/data/publications';
 
 test.describe('Homepage without JavaScript', () => {
   test.use({ javaScriptEnabled: false });

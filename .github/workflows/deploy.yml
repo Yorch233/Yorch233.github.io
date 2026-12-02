@@ -63,8 +63,47 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # Bundle and asset budgets are deterministic, so they gate the deployment.
+  # Runtime and Lighthouse timings depend on the runner; they report until a
+  # few runs have set a baseline there, then become required.
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build
+        run: npm run build
+      - name: Bundle and asset budgets
+        run: npm run check:bundle && npm run check:assets
+      - name: Runtime budgets
+        run: npx playwright test --config playwright.performance.config.ts
+        continue-on-error: true
+      - name: Lighthouse
+        run: npx lhci autorun
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        continue-on-error: true
+      - name: Upload performance failures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: performance-failures
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
   build:
-    needs: [verify, browser]
+    needs: [verify, browser, performance]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

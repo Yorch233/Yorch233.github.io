@@ -55,7 +55,13 @@ export async function instrumentLoader(page: Page): Promise<void> {
 				const ready = new MutationObserver(() => {
 					if (!document.documentElement.classList.contains('is-ready')) return;
 					window.__loaderVisibleDuration = performance.now() - start;
+					window.__loaderReadyAt = performance.now();
 					ready.disconnect();
+					new MutationObserver((_, observer) => {
+						if (!document.querySelector<HTMLElement>('.page-loader')?.hidden) return;
+						window.__loaderHiddenAt = performance.now();
+						observer.disconnect();
+					}).observe(document, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
 				});
 				ready.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 			});
@@ -107,24 +113,14 @@ export async function verifyYoTyping(page: Page, selector: string): Promise<void
 	})()`, 'Yo typing loses text, changes layout or leaks partial words to accessibility.');
 }
 
-/**
- * Headless Chromium keeps programmatic focus() from dispatching focus events
- * for some event-driven UI, so focus order is exercised with real key events.
- */
-export async function tabTo(page: Page, condition: string, limit = 60): Promise<boolean> {
-	for (let attempt = 0; attempt < limit; attempt += 1) {
-		if (await page.evaluate<boolean>(condition)) return true;
-		await page.keyboard.press('Tab');
-	}
-	return page.evaluate<boolean>(condition);
-}
-
 declare global {
 	interface Window {
 		__firstYoForm?: string;
 		__firstYoIcon?: string;
 		__loaderInitialBackground?: string;
 		__loaderVisibleDuration?: number;
+		__loaderReadyAt?: number;
+		__loaderHiddenAt?: number;
 		__themeCircleAnimated?: boolean;
 		__nativeThemeAnimate?: typeof Element.prototype.animate;
 	}

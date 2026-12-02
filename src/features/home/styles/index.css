@@ -1,0 +1,19 @@
+@import '../../../styles/glass-rim.css';
+
+/* Homepage stylesheet entry.
+   Partials load in this exact order because later layers deliberately refine
+   earlier ones (base shell → reading cards → theme → glass → navigation →
+   companion → compact navigation). Keep new rules inside the partial that owns
+   the concern instead of re-overriding them here. */
+@import './shell.css';
+@import './reading.css';
+@import './theme.css';
+@import './glass.css';
+@import './navigation.css';
+@import './companion.css';
+@import './navigation-compact.css';
+@import './about.css';
+@import './reading-cards.css';
+@import './contact.css';
+@import './sky.css';
+@import './welcome.css';

@@ -14,3 +14,6 @@ tmp/
 /design-qa.md
 /design/
 /.zcode/
+
+# Lighthouse CI reports and raw results.
+/.lighthouseci/

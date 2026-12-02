@@ -1,0 +1,16 @@
+---
+interface Props {
+	label: string;
+	variant: 'rsb' | 'cof';
+	id: string;
+}
+
+const { label, variant, id } = Astro.props;
+---
+
+<h2 id={id}>
+	<span class={`${variant}-wave`} aria-hidden="true">
+		<span />
+	</span>
+	{label}
+</h2>

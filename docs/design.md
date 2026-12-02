@@ -1,0 +1,111 @@
+# Frontend design
+
+See the [documentation index](README.md) for page and component behavior.
+Use this guide for decisions shared across the site.
+
+## Intent
+
+Keep Qing’s introduction and research easy to find. Yo is a small companion on
+the homepage. The research demos prioritize the paper and its evidence.
+Use direct labels and add text or decoration when it communicates a state, a
+destination, or requested content. Preserve actual publication metadata and
+describe available resources accurately.
+
+## Palette and layout
+
+Use the ice-white and blue palette. The homepage tokens live in
+[`src/features/home/styles/shell.css`](../src/features/home/styles/shell.css). Its base surface is
+`#f7faff`, ink `#25364d`, muted ink `#5e6e84`, and blue accent `#2f68c4`.
+Use 4/8/12/16/20/24/32px spacing, reading-card corners of about 28–32px and
+nested surfaces with 12–20px corners. Preserve natural document scrolling
+and let each card end at its content. Scope homepage styling under `.home-ref`.
+The demos share the [paper layout](./features/demo/PaperLayout.md) and its scoped styles.
+
+Use a low-contrast, inert background. Keep long names, addresses, and labels
+readable at narrow widths. Keep controls reachable at 320px, in short
+landscape and at 200% zoom. Reserve inset space around fixed controls and
+keep keyboard focus visible.
+
+## Readable type hierarchy
+
+Use six semantic type levels on the web. Mobile typography follows common
+role-based sizes and does not need six levels. Adapt layout and wrapping before
+reducing text size.
+
+| Token | Web role | Size (>720px) |
+|---|---|---|
+| `--text-1` | Metadata, captions, navigation and control labels | 13px |
+| `--text-2` | Body copy, descriptions and reading text | 16px |
+| `--text-3` | Lead text, component headings | 20px |
+| `--text-4` | Section headings | 28px |
+| `--text-5` | Page titles | 36px |
+| `--text-6` | Display names and major hero headings | 52px |
+
+Phone widths (≤720px) share a compact scale. Use 15px body copy, 13px
+secondary text and control labels, 12px nonessential captions, 16px component
+headings, 20px section headings, and 22–26px page titles. A short display name
+can use 26–30px. Compact bottom navigation uses its own scale in
+[HomeShell](./features/home/HomeShell.md). Choose the roles that each screen needs.
+
+Use the official MiSans Latin cut with system CJK and system fallbacks.
+Preload the shared face and use `font-display: swap`. Use monospace for code.
+Chinese award tooltips use the system CJK fallback. Preserve the licensed
+font file intact.
+
+With MiSans Latin, use weights 520–560 for headings, 330–380 for prose, and
+380–450 for controls. Body line-height is 1.65–1.8. Headings use 1.15–1.3 and
+metadata and controls use 1.4–1.6. Keep essential labels and body copy at
+their shared sizes and retain 44px touch targets. Let long paper titles,
+method names and email addresses wrap. Use tabular figures for times and
+measurements and aim for 60–80 characters per line in longer prose.
+
+See [font provenance](fonts.md) for the bundled MiSans file and its license.
+
+## Glass materials
+
+Use the homepage identity capsule as the reference material. Keep a 150°
+sheen, a single lens or explicitly frosted backdrop and one meniscus rim.
+Use a sharp upper highlight, a softer lower reflection and restrained colored
+spill. Place text and focus above the backdrop treatment. A dense blue-white
+fill on homepage reading cards (navy in dark mode) protects contrast over the
+moving sky. Use translucent gradients to soften broad surfaces and scrims.
+
+| Surface | Treatment |
+| --- | --- |
+| Desktop floating capsules | Shared 4px optical material and a size-aware rim lens where supported. The homepage navigation uses its own settled treatment |
+| Compact homepage capsules | 12px native frost and an inset navigation selection |
+| Compact demo capsules | 18px frost for the explicitly frosted controls |
+| Reading panels and plot surfaces | Tinted reading panel or solid plot surface |
+| Body actions | Sheen and rim without extra optical blur. Primary actions keep the blue fill |
+| Reading-card secondary actions | Outlined capsules, with borderless publication resource actions |
+
+Desktop homepage tint strength is fixed at 1 in light mode and 0 in dark mode.
+Decode lens images before attaching them and discard stale results after resize.
+Menu, dialog, and animated selection surfaces use CSS glass. Reduced
+transparency and forced colors have solid fallbacks. Stop decorative motion
+in hidden tabs and respect reduced-motion preferences.
+
+Use `data-glass-color="white|blue|green"` for common tints, with green
+`#31D73F` for successful actions. Custom tints use `--glass-tint`,
+`--glass-opacity`, and `--glass-lower-opacity`.
+
+## Icons and motion
+
+Follow the [icon system](./components/ui/UiIcon.md) and the
+[icon maintenance guide](ui-icons.md). Use visible action labels where the
+layout permits and a meaningful accessible name for every icon-only control.
+
+Use [Collapse](./components/ui/Collapse.md) for height disclosures. Menus, popovers
+and dialogs own their own transitions. Section navigation changes content
+immediately. Keep the reading card entrance independent of the background and
+the loader handoff. Content and focus remain available under reduced motion.
+Continuous motion stays on the compositor and pauses when the page is hidden;
+the budgets are in [Performance](performance.md).
+
+## Validation
+
+Check light and dark themes where supported on desktop, 390px/375px/320px
+phones, short landscape and enlarged text. Verify route entry, navigation,
+Back/Forward, keyboard focus, touch targets and reduced motion. Follow
+[repository verification rules](../AGENTS.md#work-and-verification) and the
+tests named in the applicable component or view document.

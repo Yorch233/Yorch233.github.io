@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { yoLogoSvg } from '../src/lib/yo-logo.js';
+import { yoLogoSvg } from '../src/features/yo/yo-logo.js';
 import sharp from 'sharp';
 
 // Self-contained native SVG surface shared with the animated character.

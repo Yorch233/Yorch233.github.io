@@ -1,0 +1,39 @@
+---
+import PaperSection from './PaperSection.astro';
+import CopyButton from '@/components/ui/CopyButton.astro';
+import UiIcon from '@/components/ui/UiIcon.astro';
+interface Props { variant: 'rsb' | 'cof'; headingId: string; bibtex: string; }
+const { variant, headingId, bibtex } = Astro.props;
+---
+<PaperSection variant={variant} headingId={headingId} label="Citation" class={`${variant}-citation-section ${variant}-fade`}>
+  <div class={`${variant}-citation`} data-paper-citation>
+    <div class={`${variant}-citation-header`}>
+      <span class={`${variant}-citation-label`}>BibTeX</span>
+      <CopyButton class={`${variant}-copy-button`} text={bibtex} label="Copy" ariaLabel="Copy BibTeX citation" flashLabel="Copied"><UiIcon id="copy" /></CopyButton>
+    </div>
+    <p class={`${variant}-copy-status`} data-copy-status aria-live="polite"></p>
+    <pre class={`${variant}-bibtex`}><code data-bibtex>{bibtex}</code></pre>
+  </div>
+</PaperSection>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-paper-citation]').forEach(citation => {
+    const status = citation.querySelector<HTMLElement>('[data-copy-status]');
+    let timer: ReturnType<typeof setTimeout>;
+    citation.addEventListener('copy:done', () => {
+      if (!status) return;
+      clearTimeout(timer);
+      delete status.dataset.state;
+      status.textContent = 'BibTeX copied to clipboard.';
+      timer = setTimeout(() => { status.textContent = ''; }, 2000);
+    });
+    // Keep the instruction until the next attempt: the BibTeX stays visible
+    // right below, so a denied clipboard never becomes a silent dead control.
+    citation.addEventListener('copy:error', () => {
+      if (!status) return;
+      clearTimeout(timer);
+      status.dataset.state = 'error';
+      status.textContent = 'Copy is unavailable. Select the BibTeX below and copy it manually.';
+    });
+    window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
+  });
+</script>

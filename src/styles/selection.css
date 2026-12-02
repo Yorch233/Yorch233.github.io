@@ -33,9 +33,9 @@ input[type='range'] {
 :is(.rsb-home-link, .cof-home-link),
 :is(.rsb-chip, .cof-chip),
 :is(.rsb-legend, .cof-legend),
-:is(.rsb-abstract-audio, .cof-abstract-audio),
-:is(.rsb-figure-media, .cof-figure-media),
-:is(.rsb-figure-controls, .cof-figure-controls),
+.rsb-abstract-audio,
+.rsb-figure-media,
+.rsb-figure-controls,
 :is(.rsb-figure-modal-close, .rsb-figure-modal-media),
 :is(.rsb-citation-header, .cof-citation-header) {
   -webkit-user-select: none;

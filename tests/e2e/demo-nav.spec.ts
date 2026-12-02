@@ -1,6 +1,6 @@
 import { check, expect, instrumentLoader, test, waitForExpr } from './helpers';
-import { demoGuides } from '../../src/data/demo-guide.js';
-import { publications } from '../../src/data/publications.js';
+import { demoGuides } from '@/features/demo/data/demo-guide';
+import { publications } from '@/data/publications';
 
 const demoViewports: Array<[number, number]> = [[1280, 640], [1280, 720], [375, 667], [320, 568], [667, 375], [640, 400]];
 

@@ -1,0 +1,62 @@
+---
+import profile, { awardGroups } from '@/data/profile';
+import { publications } from '@/data/publications';
+import ScholarshipMark from './ScholarshipMark.jsx';
+import { AwardTitle, ScholarshipTitle } from './HomeCards.jsx';
+import { NewsEntry } from './NewsDetails.jsx';
+
+const { section } = Astro.props;
+---
+
+<div class="home-static-fallback">
+  {section === 'news' && <section class="home-static-section" aria-labelledby="static-news-title">
+    <h2 id="static-news-title">News</h2>
+    <ol class="home-static-list">
+      {profile.news.map(item => {
+        const award = item.awardId ? profile.awards.find(entry => entry.id === item.awardId) : undefined;
+        const paper = item.paperSlug && publications.find(entry => entry.slug === item.paperSlug);
+        return <li>
+          <span class="home-static-date">{item.date ?? award?.date}</span>
+          <NewsEntry item={item} award={award} paper={paper} />
+        </li>;
+      })}
+    </ol>
+  </section>}
+  {section === 'publications' && <section class="home-static-section" aria-labelledby="static-publications-title">
+    <h2 id="static-publications-title">Publications</h2>
+    {publications.map(paper => <article class="home-static-paper">
+      <h3><a href={paper.paper ?? paper.arxiv}>{paper.title}</a></h3>
+      <p>{paper.authors.map(author => author.name).join(', ')}</p>
+      <p>{paper.venueFull}</p>
+      <p><strong>TLDR:</strong> {paper.tldr}</p>
+      <details><summary>Abstract</summary><p>{paper.abstract}</p></details>
+      <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
+      <p><a href={paper.demo}>Demo</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
+    </article>)}
+  </section>}
+  {section === 'awards' && <section class="home-static-section" aria-labelledby="static-awards-title">
+    <h2 id="static-awards-title">Awards</h2>
+    {awardGroups.map(group => <section class="award-group" aria-labelledby={`static-award-group-${group.kind}`}>
+      <h3 class="award-group-title" id={`static-award-group-${group.kind}`}>{group.title}</h3>
+      <ul class:list={['home-static-list', { 'scholarship-list': group.kind === 'scholarship', 'competition-list': group.kind === 'competition' }]}>
+        {profile.awards.filter(award => award.kind === group.kind).map(award => award.kind === 'scholarship' ? <li class:list={{ 'scholarship-featured': award.featured }}>
+          {award.featured && <ScholarshipMark />}
+          {award.issuer ? <span class="scholarship-meta"><span class="home-static-date">{award.date}</span><span class="scholarship-issuer">{award.issuer}</span></span> : <span class="home-static-date">{award.date}</span>}
+          <h4 class="award-static-title"><ScholarshipTitle title={award.title} /></h4>
+        </li> : <li class="competition-award">
+          <div class="competition-info">
+            <time class="home-static-date" datetime={award.date}>{award.date}</time>
+            {award.competition && <h4 class="award-event">{award.competition}</h4>}
+            {award.category && <p class="award-category">{award.category}</p>}
+            {(award.role || award.topic) && <div class="award-tags">
+              {award.role && <span class="award-role">{award.role}</span>}
+              {award.topic && <span class="award-topic"><span class="award-topic-label">Topic</span>{award.topic}</span>}
+            </div>}
+            {award.contribution && <p>{award.contribution}</p>}{award.technologies && <p>{award.technologies}</p>}
+          </div>
+          <div class="competition-prize"><div class:list={['award-title', { 'award-title--honored': award.title === 'National First Prize' }]}><AwardTitle title={award.title} laurels={award.title === 'National First Prize'} /></div></div>
+        </li>)}
+      </ul>
+    </section>)}
+  </section>}
+</div>

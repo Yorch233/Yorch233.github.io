@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { denoiseSamples } from '../../src/data/cof-audio.js';
+import { denoiseSamples } from '@/features/demo/data/cof-audio';
 import { expect, seenWelcome, test } from './helpers';
 
 declare global {

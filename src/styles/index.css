@@ -1,0 +1,16 @@
+/* Global stylesheet entry, loaded by BaseLayout.
+   Design tokens and element defaults come first, then shared motion, component
+   base styles, and the glass materials. Later files refine earlier ones, so
+   keep this order. Features load their own stylesheets after this entry. */
+
+@import './tokens.css';
+@import './reset.css';
+@import './base.css';
+@import './typography.css';
+@import './animations.css';
+@import './components.css';
+@import './ui-icons.css';
+@import './glass-tiers.css';
+@import './desktop-glass.css';
+@import './selection.css';
+@import './copy-button.css';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import sharp from 'sharp';
-import { yoLogoSvg } from '../src/lib/yo-logo.js';
+import { yoLogoSvg } from '../src/features/yo/yo-logo.js';
 
 const artwork = yoLogoSvg();
 assert(!/<image\b|data:image|fluffy-body\.webp/.test(artwork), 'Yo must be entirely SVG.');

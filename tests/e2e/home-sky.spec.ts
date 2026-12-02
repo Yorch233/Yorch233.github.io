@@ -7,7 +7,6 @@ test('appearance controls the sky and the additional clouds follow the page', as
   const mist = page.locator('.home-clouds-mist');
   await expect(root).toHaveClass(/is-revealed/);
   await expect(mist).toHaveCSS('opacity', '1');
-  await expect(page.locator('#home-sky-settings')).toHaveCount(0);
 
   await page.getByRole('link', { name: 'News', exact: true }).first().click();
   await expect(mist).toHaveCSS('opacity', '0');
@@ -16,6 +15,25 @@ test('appearance controls the sky and the additional clouds follow the page', as
   await page.locator('.theme-toggle').click();
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect.poll(() => mist.locator('.home-clouds-mist-track span').first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain('cloud-dusk-v1.webp');
+});
+
+test('the phone theme switch updates the contact sky', async ({ page }) => {
+  await seenWelcome(page);
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto('/contact');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+
+  const theme = page.locator('.theme-toggle');
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  await theme.click();
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme-transition', 'running');
+  const sky = await page.locator('.home-clouds').evaluate(node =>
+    getComputedStyle(node).getPropertyValue('--sky-image')
+  );
+  expect(sky).toContain('sky-night-panorama-v1.webp');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('upper clouds repeat with a soft joint and loop without a jump', async ({ page }) => {

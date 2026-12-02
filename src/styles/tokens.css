@@ -1,0 +1,57 @@
+/* Site-wide design tokens, loaded by BaseLayout through index.css.
+   Homepage and paper styles keep their own tokens inside their feature.
+   Element defaults live in reset.css, base.css, and typography.css. */
+
+/* MiSans Latin by Xiaomi, the official Latin cut. The complete CJK font stays
+   out of the page load; Chinese award tooltips use the system CJK fallback.
+   License: /fonts/MiSans-License.pdf. */
+@font-face {
+	font-family: "MiSans Latin";
+	src: url('/fonts/MiSans-Latin-VF.woff2') format('woff2');
+	font-style: normal;
+	font-weight: 150 700;
+	font-display: swap;
+}
+
+:root {
+	--bg: #fcfbf8;            /* warm paper white */
+	--surface: #ffffff;
+	--ink: #1c1e21;           /* near-black text */
+	--muted: #5b6472;         /* secondary text */
+	--line: #e7e2d8;          /* hairlines */
+	--line-soft: #f0ece3;
+	--accent: #2c5282;        /* academic indigo */
+	--accent-deep: #203c5e;
+	--accent-soft: #eef2f8;
+	--accent-line: rgba(44, 82, 130, .35);
+	/* soft-minimal + toy layer: Yo's blue joins the palette as the playful
+	   accent, with radius/shadow scales for cards and pills */
+	--accent-bright-soft: #eaf2fd;
+	--radius-s: 10px;
+	--radius-m: 16px;
+	--shadow-soft: 0 1px 2px rgba(32, 60, 110, .04), 0 12px 32px -14px rgba(32, 60, 110, .16);
+	--gold: #a5762a;          /* award highlights */
+	--sans: "MiSans Latin", -apple-system, "system-ui", "SF Pro Text", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+	/* MiSans Latin is shared by headings, body and controls; code stays monospace. */
+	--mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;
+	/* type scale — six steps, ~1.25 between neighbors, body anchored at 16.
+	   No font-size anywhere may fall outside these tokens (desktop values). */
+	--text-1: 13px;  /* captions, badges, pills, nav, meta */
+	--text-2: 16px;  /* body */
+	--text-3: 20px;  /* lede, sub-headings */
+	--text-4: 25px;  /* section titles */
+	--text-5: 31px;  /* page titles */
+	--text-6: 39px;  /* display */
+}
+
+/* mobile type scale — matched to the Demo pages' compact phone scale */
+@media (max-width: 720px) {
+	:root {
+		--text-1: 13px;
+		--text-2: 15px;
+		--text-3: 16px;
+		--text-4: 20px;
+		--text-5: 26px;
+		--text-6: 30px;
+	}
+}

@@ -1,14 +1,7 @@
 ---
-import '../styles/global.css';
-import '../styles/motion.css';
-import '../styles/components.css';
-import '../styles/ui-icons.css';
-import '../styles/glass-tiers.css';
-import '../styles/desktop-glass.css';
-import '../styles/selection.css';
-import '../styles/copy-button.css';
-import { SITE_FAVICON_URL, SITE_TOUCH_ICON_URL } from '../lib/site-logo.js';
-import profile from '../data/profile.js';
+import '@/styles/index.css';
+import { siteConfig } from '@/config/site';
+import profile from '@/data/profile';
 
 interface SocialImage {
 	src: string;
@@ -19,9 +12,10 @@ interface SocialImage {
 }
 
 interface Props {
-	title: string;
-	canonicalPath?: string;
-	description?: string;
+  title: string;
+  /** Pass `null` for a page that is served at many addresses, such as the 404. */
+  canonicalPath?: string | null;
+  description?: string;
 	bodyClass?: string;
 	socialTitle?: string;
 	socialImage?: SocialImage;
@@ -30,7 +24,7 @@ interface Props {
 
 const {
 	title, canonicalPath = Astro.url.pathname,
-	description = 'Qing Yao — diffusion-based generative modeling and speech enhancement.',
+	description = siteConfig.description,
 	bodyClass = '',
 	socialTitle = title,
 	socialImage = {
@@ -43,20 +37,20 @@ const {
 	twitterCard = 'summary'
 } = Astro.props;
 const isHome = bodyClass === 'home-ref';
-const canonicalUrl = new URL(canonicalPath, Astro.site ?? 'https://yorch233.me');
-const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.me');
+const canonicalUrl = canonicalPath === null ? null : new URL(canonicalPath, Astro.site ?? siteConfig.url);
+const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 ---
 
 <!doctype html>
-<html lang="en" data-yo-appearance="fluffy">
+<html lang={siteConfig.lang} data-yo-appearance="fluffy">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonicalUrl.href} />
+		{canonicalUrl && <link rel="canonical" href={canonicalUrl.href} />}
 		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="Qing Yao" />
-		<meta property="og:url" content={canonicalUrl.href} />
+		<meta property="og:site_name" content={siteConfig.name} />
+		{canonicalUrl && <meta property="og:url" content={canonicalUrl.href} />}
 		<meta property="og:title" content={socialTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:image" content={socialImageUrl.href} />
@@ -95,8 +89,8 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.
 				document.head.appendChild(haze);
 			})();
 		</script>}
-		<link rel="icon" href={SITE_FAVICON_URL} type="image/svg+xml" />
-		<link rel="apple-touch-icon" href={SITE_TOUCH_ICON_URL} sizes="180x180" />
+		<link rel="icon" href={siteConfig.logo.favicon} type="image/svg+xml" />
+		<link rel="apple-touch-icon" href={siteConfig.logo.touchIcon} sizes="180x180" />
 		{isHome && <link rel="preload" href={profile.avatarSmall} imagesrcset={profile.avatarSrcset} imagesizes={profile.avatarSizes} as="image" />}
 		<link rel="preload" href="/fonts/MiSans-Latin-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="license" href="/fonts/MiSans-License.pdf" title="MiSans font license" />
@@ -119,10 +113,13 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.
 			(function () {
 				var de = document.documentElement;
 				var loader = document.querySelector('.page-loader');
+				var home = loader.classList.contains('page-loader--home');
+				// The build minifies 520ms to .52s, so read the unit before the number.
+				var milliseconds = function (value) { return (parseFloat(value) || 0) * (/ms\s*$/.test(value) ? 1 : 1000); };
+				var wait = function (promise, ms) { return Promise.race([promise, new Promise(function (resolve) { setTimeout(resolve, ms); })]); };
 				var ready = function () {
 					var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-					var home = loader.classList.contains('page-loader--home');
-					var duration = parseFloat(getComputedStyle(loader).getPropertyValue('--loader-handoff')) || 0;
+					var duration = milliseconds(getComputedStyle(loader).getPropertyValue('--loader-handoff'));
 					de.classList.add('is-ready', 'is-revealing');
 					if (!home) de.classList.remove('is-loading');
 					var finish = function () {
@@ -149,15 +146,34 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? 'https://yorch233.
 						fallback = setTimeout(finish, duration + 80);
 					}
 				};
-				var fonts = document.fonts ? document.fonts.ready.catch(function () {}) : Promise.resolve();
-				var fontDeadline = Promise.race([fonts, new Promise(function (r) { setTimeout(r, 1500); })]);
+				// The loader follows the first screen loading: its fonts and images
+				// each count once, and each has a deadline so one stalled file never
+				// holds the page. On the homepage every settled file advances the bar.
+				var total = 1, done = 0;
+				var advance = function () { done += 1; loader.style.setProperty('--loader-progress', String(Math.min(.92, done / total))); };
+				var settle = function (promise) { return wait(promise.catch(function () {}), 2500).then(advance); };
+				var pending = [settle(document.fonts ? document.fonts.ready : Promise.resolve())];
+				if (home) {
+					Array.prototype.slice.call(document.querySelectorAll('img')).forEach(function (image) {
+						if (image.loading === 'lazy') return;
+						total += 1;
+						pending.push(settle(image.decode ? image.decode() : Promise.resolve()));
+					});
+					// The sky and cloud textures are stylesheet backgrounds that the head preloads.
+					Array.prototype.slice.call(document.querySelectorAll('link[rel="preload"][as="image"]:not([imagesrcset])')).forEach(function (link) {
+						var image = new Image();
+						total += 1;
+						image.src = link.href;
+						pending.push(settle(image.decode ? image.decode() : Promise.resolve()));
+					});
+				}
 				// Start the minimum after a paint opportunity, including reduced motion.
 				var minimumVisible = new Promise(function (resolve) {
 					requestAnimationFrame(function () {
-						requestAnimationFrame(function () { setTimeout(resolve, loader.classList.contains('page-loader--home') ? 1500 : 777); });
+						requestAnimationFrame(function () { setTimeout(resolve, 777); });
 					});
 				});
-				Promise.all([fontDeadline, minimumVisible]).then(ready);
+				Promise.all([wait(Promise.all(pending), 4000), minimumVisible]).then(ready);
 			})();
 		</script>
 	</body>

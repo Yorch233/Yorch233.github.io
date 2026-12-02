@@ -37,7 +37,20 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 			await expect(loader.locator('.page-loader-avatar img')).toHaveCount(1);
 			await expect(loader.locator('.page-loader-name')).toHaveText('Qing Yao');
 			await expect(loader.locator('.page-loader-progress')).toHaveCount(1);
-			await expect(loader.locator('.page-loader-progress > span')).toHaveCSS('animation-name', 'loader-progress');
+			// The bar follows the files that have settled and never completes before readiness.
+			const bar = loader.locator('.page-loader-progress > span');
+			await expect(bar).toHaveCSS('animation-name', 'none');
+			const early = await page.evaluate(() => {
+				const span = document.querySelector<HTMLElement>('.page-loader-progress > span')!;
+				return {
+					loading: !document.documentElement.classList.contains('is-ready'),
+					scale: Number(/matrix\(([-.\d]+)/.exec(getComputedStyle(span).transform)?.[1] ?? NaN),
+					progress: Number(span.closest<HTMLElement>('.page-loader')!.style.getPropertyValue('--loader-progress'))
+				};
+			});
+			expect(early.scale).toBeGreaterThanOrEqual(.12);
+			expect(early.progress).toBeLessThanOrEqual(.92);
+			if (early.loading) expect(early.scale).toBeLessThan(.95);
 		} else {
 			expect(initial.backdrop).toBe('none');
 			await expect(loader).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -53,7 +66,14 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 		await expect(surface).toHaveCSS('opacity', '1');
 		await expect(surface).toHaveCSS('transform', 'none');
-		expect(await page.evaluate(() => window.__loaderVisibleDuration)).toBeGreaterThanOrEqual(777);
+		const visible = await page.evaluate(() => window.__loaderVisibleDuration ?? 0);
+		expect(visible).toBeGreaterThanOrEqual(777);
+		// The homepage no longer holds a fixed 1500 ms; it leaves once loaded.
+		if (home) expect(visible).toBeLessThan(1400);
+		// The fade-out lasts its full handoff. A minified ".52s" once parsed as
+		// 0.52 ms and cut the fade to a frame.
+		const fade = await page.evaluate(() => (window.__loaderHiddenAt ?? 0) - (window.__loaderReadyAt ?? 0));
+		expect(fade, 'the loader fade was cut short').toBeGreaterThanOrEqual(350);
 	});
 
 	test(`${path} keeps the loader static with reduced motion`, async ({ page }) => {
@@ -65,6 +85,18 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 		await expect(page.locator('.page-loader')).toBeHidden();
 	});
 }
+
+test('the homepage loader follows loading instead of a timer', async ({ page }) => {
+	await instrumentLoader(page);
+	// Hold the sky back: the loader waits for it, past its 777 ms minimum.
+	await page.route('**/backgrounds/**', async route => {
+		await new Promise(resolve => setTimeout(resolve, 1200));
+		await route.continue();
+	});
+	await page.goto('/', { waitUntil: 'load' });
+	await expect(page.locator('html')).toHaveClass(/is-revealed/);
+	expect(await page.evaluate(() => window.__loaderVisibleDuration ?? 0)).toBeGreaterThanOrEqual(1100);
+});
 
 test('the homepage sky stays fixed through the loader handoff', async ({ page }) => {
 	await seenWelcome(page);

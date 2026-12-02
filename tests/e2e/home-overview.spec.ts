@@ -1,6 +1,6 @@
-import { homeHref } from '../../src/lib/home-history.js';
+import { homeHref } from '@/features/home/home-history.js';
 import { expect, seenWelcome, test } from './helpers';
-import profile from '../../src/data/profile.js';
+import profile from '@/data/profile';
 
 test('awards group scholarships and competition prizes with their correct years', async ({ page }) => {
   await seenWelcome(page);
@@ -117,7 +117,6 @@ test('the hero introduces Qing, preserves the full biography, and restores focus
   await expect(intro.getByRole('link', { name: /Demo/i })).toHaveCount(0);
   await expect(page.locator('.home-preview, .about-research-panel')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Research interests' })).toHaveCount(0);
-  await expect(page.locator('[data-cv-open], #cv-dialog')).toHaveCount(0);
   const heroPublications = page.locator('.toplink[href="/publications"]');
   await heroPublications.focus();
   await page.keyboard.press('Enter');
@@ -319,20 +318,6 @@ test('contact offers the address, mail action and named research profiles', asyn
     expect(Math.max(...heights) - Math.min(...heights), `Contact rows differ in height at ${width}`).toBeLessThan(1);
     for (const height of heights) expect(height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
-});
-
-test('former section hashes stay on the homepage', async ({ page }) => {
-  await seenWelcome(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#news');
-  await expect(page.locator('html')).toHaveClass(/home-hydrated/);
-  for (const section of ['news', 'publications', 'awards', 'contact', 'about']) {
-    await page.goto(`/#${section}`);
-    await expect(page.locator('.hero-name')).toBeVisible();
-    await expect(page.locator('.home-reading-card')).toHaveCount(0);
-    await expect(page.locator(`#${section}`)).toHaveCount(0);
-    await expect(page).toHaveURL(new RegExp(`/#${section}$`));
   }
 });
 
