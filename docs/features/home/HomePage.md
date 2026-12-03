@@ -9,7 +9,9 @@ Source: [`src/features/home/components/HomePage.jsx`](../../../src/features/home
   focus, News expansion, and independent abstracts. Preserve native modified
   clicks and accessible skip links. Home restores focus to the opening
   navigation link. The brand and About Me lead to the name.
-- Incoming reading cards fade and rise 16px without scaling. On initial load the header,
+- Incoming reading cards fade and rise 16px without scaling; up to 960px wide
+  they only fade in place, because the scroll reset to the top of the new topic
+  makes a rise read as a jolt. On initial load the header,
   content, footer and companion fade in together during the loader fade-out.
   Reduced motion shows the page immediately at readiness.
 - Author content comes first in reading order. On desktop Yo peeks from the
