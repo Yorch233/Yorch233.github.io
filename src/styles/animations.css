@@ -17,8 +17,8 @@
     visibility 0s linear var(--loader-handoff);
 }
 html.js .page-loader:not([hidden]) { display: grid; }
+.home-ref { --loader-handoff: 480ms; }
 .page-loader--home {
-  --loader-handoff: 480ms;
   background: rgb(32 50 78 / .16);
   -webkit-backdrop-filter: blur(8px) saturate(1.08);
   backdrop-filter: blur(8px) saturate(1.08);
@@ -102,13 +102,16 @@ html.is-ready .page-loader-progress > span { transform: scaleX(1); transition: t
 html.is-ready .page-loader { opacity: 0; visibility: hidden; pointer-events: none; }
 html.is-ready:not(.is-revealing) .page-loader-spinner { animation: none; }
 
-/* The homepage starts its entrance after the loader. Demos crossfade in place. */
-html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 0; visibility: hidden; }
+/* Fade each foreground surface as a whole, leaving the home sky in place. */
+html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page, .not-found) { opacity: 0; visibility: hidden; }
 html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { visibility: hidden; }
-html.is-revealing :is(.rsb-page, .cof-page) {
-  animation: page-surface-in var(--loader-handoff) cubic-bezier(.3, 0, .2, 1) both;
+@media screen and (prefers-reduced-motion: no-preference) {
+  html.is-revealing :is(.home-ref .layout, .rsb-page, .cof-page, .not-found, .demo-section-nav, .demo-floating-header, .demo-return) {
+    animation: page-surface-in var(--loader-handoff) cubic-bezier(.38, 0, .22, 1) both;
+  }
 }
-@keyframes page-surface-in { from { opacity: 0; } to { opacity: 1; } }
+/* End at the surface's own opacity, including controls hidden at this scroll position. */
+@keyframes page-surface-in { from { opacity: 0; } }
 @media (forced-colors: active) {
   .page-loader { background: Canvas; }
   .page-loader-spinner { border: 2px solid GrayText; border-top-color: Highlight; }
@@ -126,7 +129,7 @@ html.is-revealing :is(.rsb-page, .cof-page) {
 }
 @media print {
   html.js .page-loader:not([hidden]) { display: none; }
-  html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page) { opacity: 1; visibility: visible; }
+  html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page, .not-found) { opacity: 1; visibility: visible; }
 }
 
 /* ---------- scroll-triggered fade-in: demo section blocks ---------- */

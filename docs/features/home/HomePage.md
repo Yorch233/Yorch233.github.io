@@ -9,11 +9,9 @@ Source: [`src/features/home/components/HomePage.jsx`](../../../src/features/home
   focus, News expansion, and independent abstracts. Preserve native modified
   clicks and accessible skip links. Home restores focus to the opening
   navigation link. The brand and About Me lead to the name.
-- Incoming reading cards fade and rise 16px without scaling. Initial visible
-  rows rise in screen order after the loader. A row at the very end of the
-  document only fades, so the page never turns scrollable, and its scrollbar
-  never flashes, while the entrance plays. Under reduced motion the same
-  content and focus become available without the entrance.
+- Incoming reading cards fade and rise 16px without scaling. On initial load the header,
+  content, footer and companion fade in together during the loader fade-out.
+  Reduced motion shows the page immediately at readiness.
 - Author content comes first in reading order. On desktop Yo peeks from the
   right edge with one visible eye, tucked props, and a small “Hi”. Invite him
   with click, Enter or Space. Bye and Escape return him to the edge.

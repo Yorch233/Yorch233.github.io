@@ -133,20 +133,13 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 					var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 					var duration = milliseconds(getComputedStyle(loader).getPropertyValue('--loader-handoff'));
 					de.classList.add('is-ready', 'is-revealing');
-					if (!home) de.classList.remove('is-loading');
+					de.classList.remove('is-loading');
 					var finish = function () {
 						clearTimeout(fallback);
 						loader.removeEventListener('transitionend', onLoaderEnd);
 						loader.hidden = true;
-						de.classList.remove('is-loading', 'is-revealing');
-						var entrance = { finished: [] };
-						if (!reduced && home) {
-							window.dispatchEvent(new CustomEvent('home:entrance', { detail: entrance }));
-						}
-						Promise.all(entrance.finished).then(function () {
-							de.classList.add('is-revealed');
-							window.dispatchEvent(new CustomEvent('page:ready'));
-						});
+						de.classList.replace('is-revealing', 'is-revealed');
+						window.dispatchEvent(new CustomEvent('page:ready'));
 					};
 					var onLoaderEnd = function (event) {
 						if (event.target === loader && event.propertyName === 'opacity') finish();
