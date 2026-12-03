@@ -97,22 +97,18 @@ test('returning to About Me brings the drifting upper clouds in gradually', asyn
   await page.waitForFunction(() => {
     const mist = document.querySelector('.home-clouds-mist');
     const sky = document.querySelector('.home-clouds');
-    const hero = document.querySelector('.home-hero');
     const transitions = (mist?.getAnimations() ?? []).filter(animation => 'transitionProperty' in animation && ['opacity', 'transform'].includes(String(animation.transitionProperty)));
     const lowerCloud = (sky?.getAnimations({ subtree: true }) ?? []).find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'opacity' && animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement === '::after');
-    const glass = (hero?.getAnimations({ subtree: true }) ?? []).find(animation => 'animationName' in animation && animation.animationName === 'home-hero-glass-arrive');
-    if (transitions.length !== 2 || !lowerCloud || !glass) return false;
-    [...transitions, lowerCloud, glass].forEach(animation => animation.pause());
+    if (transitions.length !== 2 || !lowerCloud) return false;
+    [...transitions, lowerCloud].forEach(animation => animation.pause());
     return true;
   });
   const halfway = await page.evaluate(async () => {
     const mist = document.querySelector('.home-clouds-mist')!;
     const sky = document.querySelector('.home-clouds')!;
-    const hero = document.querySelector('.home-hero')!;
     const transitions = mist.getAnimations().filter(animation => 'transitionProperty' in animation && ['opacity', 'transform'].includes(String(animation.transitionProperty)));
     const lowerCloud = sky.getAnimations({ subtree: true }).find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'opacity' && animation.effect instanceof KeyframeEffect && animation.effect.pseudoElement === '::after')!;
-    const glass = hero.getAnimations({ subtree: true }).find(animation => 'animationName' in animation && animation.animationName === 'home-hero-glass-arrive')!;
-    const arrivals = [...transitions, lowerCloud, glass];
+    const arrivals = [...transitions, lowerCloud];
     for (const animation of arrivals) {
       const duration = animation.effect?.getTiming().duration;
       if (typeof duration !== 'number') throw new Error('Cloud transition has no fixed duration');
@@ -123,8 +119,7 @@ test('returning to About Me brings the drifting upper clouds in gradually', asyn
     const frame = {
       opacity: Number(style.opacity),
       offset: new DOMMatrixReadOnly(style.transform).m42,
-      lowerCloud: Number(getComputedStyle(sky, '::after').opacity),
-      glass: Number(getComputedStyle(hero, '::before').opacity)
+      lowerCloud: Number(getComputedStyle(sky, '::after').opacity)
     };
     arrivals.forEach(animation => animation.play());
     return frame;
@@ -135,10 +130,13 @@ test('returning to About Me brings the drifting upper clouds in gradually', asyn
   expect(halfway.offset).toBeLessThan(hiddenOffset);
   expect(halfway.lowerCloud).toBeGreaterThan(0);
   expect(halfway.lowerCloud).toBeLessThan(0.62);
-  expect(halfway.glass).toBeGreaterThan(0);
-  expect(halfway.glass).toBeLessThan(1);
   await expect(mist).toHaveCSS('opacity', '1');
   await expect(mist).toHaveCSS('transform', 'none');
+  const surface = await page.locator('.home-hero').evaluate(element => {
+    const { backgroundColor, backdropFilter } = getComputedStyle(element, '::before');
+    return { backgroundColor, backdropFilter };
+  });
+  expect(surface).toEqual({ backgroundColor: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(1.5px)' });
 });
 
 test('returning to About Me skips cloud transitions with reduced motion', async ({ page }) => {
@@ -152,5 +150,4 @@ test('returning to About Me skips cloud transitions with reduced motion', async 
   await expect(mist).toHaveCSS('opacity', '1');
   await expect(mist).toHaveCSS('transform', 'none');
   expect(await mist.evaluate(element => element.getAnimations().length)).toBe(0);
-  await expect.poll(() => page.locator('.home-hero').evaluate(element => getComputedStyle(element, '::before').opacity)).toBe('1');
 });

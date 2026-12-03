@@ -435,7 +435,7 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
       expect(readings.alpha).toBeGreaterThanOrEqual(minAlpha);
       for (const text of readings.text) expect(text.contrast, `${theme}: ${text.selector}`).toBeGreaterThanOrEqual(text.selector === '.hero-name' ? 3 : 4.5);
     };
-    await checkCard('.about-profile', ['.hero-name', '.about-role', '.about-links a:first-child', '.about-links a:nth-child(2)', '.about-biography p'], theme === 'light' ? 0.54 : 0.78);
+    await checkCard('.about-profile', ['.hero-name', '.about-role', '.about-links a:first-child', '.about-links a:nth-child(2)', '.about-biography p'], theme === 'light' ? 0.05 : 0.78);
     for (const [section, selectors] of Object.entries({
       news: ['.timeline-content p', '.timeline-date'],
       publications: ['.pub-tldr', '.pub-authors', '.pub-links .link-pill:not(.link-pill--primary)'],
