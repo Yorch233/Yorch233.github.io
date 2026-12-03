@@ -24,6 +24,6 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
   because the build writes `520ms` as `.52s`. Reduced motion hands off at
   readiness without the fade.
 - Reduced motion uses a static indicator and immediate handoff at readiness.
-  The homepage dispatches its row entrance before `page:ready` opens eligible
-  welcome UI. Keep the sky stationary in screen space through the handoff.
+  The visible foreground fades in as the loader fades out on the same clock.
+  Dispatch `page:ready` at completion to open eligible welcome UI. Keep the sky stationary in screen space through the handoff.
 - Check [loader timing and media preferences](../../tests/e2e/loader.spec.ts).

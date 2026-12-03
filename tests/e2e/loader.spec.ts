@@ -162,34 +162,30 @@ for (const { path, width, height } of [
 	{ path: '/about', width: 390, height: 844 },
 	{ path: '/publications', width: 1440, height: 900 }
 ]) {
-	test(`${path} reveals visible rows in screen order after the loader hides`, async ({ page }) => {
+	test(`${path} crossfades the entire layout during loader dismissal`, async ({ page }) => {
 		await seenWelcome(page);
 		await page.setViewportSize({ width, height });
 		await page.addInitScript(() => {
-			const animate = Element.prototype.animate;
-			const rows: { kind: string; y: number; delay: number; loaderHidden: boolean }[] = [];
-			Object.assign(window, { entranceRows: rows });
-			Element.prototype.animate = function (frames, options) {
-				if (Array.isArray(frames) && frames[0]?.translate === '0 6px') {
-					rows.push({
-						kind: this.matches('.actions-pill') ? 'bottom-nav' : this.classList[0],
-						y: Math.max(0, this.getBoundingClientRect().top),
-						delay: typeof options === 'object' ? options.delay ?? 0 : 0,
-						loaderHidden: (document.querySelector('.page-loader') as HTMLElement).hidden
-					});
+			const samples: { loader: number; layout: number }[] = [];
+			Object.assign(window, { crossfadeSamples: samples });
+			const sample = () => {
+				const root = document.documentElement;
+				if (root?.classList.contains('is-revealing')) {
+					const opacity = (selector: string) => Number(getComputedStyle(document.querySelector(selector)!).opacity);
+					samples.push({ loader: opacity('.page-loader'), layout: opacity('.layout') });
 				}
-				return animate.call(this, frames, options);
+				if (!root?.classList.contains('is-revealed')) requestAnimationFrame(sample);
 			};
+			requestAnimationFrame(sample);
 		});
 		await page.goto(path);
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
-		const rows = await page.evaluate(() => (window as unknown as {
-			entranceRows: { kind: string; y: number; delay: number; loaderHidden: boolean }[]
-		}).entranceRows);
-		expect(rows.length).toBeGreaterThan(4);
-		expect(rows.every((row, index) => row.loaderHidden && row.y < height &&
-			(!index || row.y >= rows[index - 1].y && row.delay >= rows[index - 1].delay))).toBe(true);
-		expect(new Set(rows.map(row => row.delay)).size).toBeGreaterThan(3);
-		expect(rows.map(row => row.kind)).toContain(width < 960 ? 'bottom-nav' : 'pub');
+		const frames = await page.evaluate(() => (window as unknown as {
+			crossfadeSamples: { loader: number; layout: number }[]
+		}).crossfadeSamples);
+		const overlap = frames.filter(frame => frame.loader > .1 && frame.loader < .9);
+		expect(overlap.length).toBeGreaterThan(1);
+		for (const frame of overlap) expect(frame.layout).toBeCloseTo(1 - frame.loader, 1);
+		await expect(page.locator('.layout')).toHaveCSS('opacity', '1');
 	});
 }
