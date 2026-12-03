@@ -5,7 +5,7 @@ import UiIcon from '@/components/ui/UiIcon.jsx';
 import CitationDialog from './CitationDialog.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
 import Timeline from './Timeline.jsx';
-import { AwardCompetition, NewsEntry, NewsKind } from './NewsDetails.jsx';
+import { AwardCompetition, NewsEntry, NewsKind, newsAwardIds, newsAwards } from './NewsDetails.jsx';
 import DemoLink from './DemoLink.jsx';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '@/lib/collapse-motion.js';
@@ -23,9 +23,9 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 	const [closing, setClosing] = useState(false);
 	const showingAll = all || closing;
 	const items = (showingAll ? profile.news : profile.news.slice(0, 4)).map(item => {
-		const award = item.awardId ? profile.awards.find(entry => entry.id === item.awardId) : null;
+		const awards = newsAwards(item);
 		const paper = item.paperSlug ? publications.find(entry => entry.slug === item.paperSlug) : null;
-		return { ...item, id: item.awardId, date: item.date ?? award?.date, award, paper, yoHint: item.yoHint || award?.yoHint };
+		return { ...item, id: newsAwardIds(item).join('+') || undefined, date: item.date ?? awards[0]?.date, awards, paper, yoHint: item.yoHint || awards[0]?.yoHint };
 	});
 	useEffect(() => () => {
 		sweepRef.current?.cancel();
@@ -106,7 +106,7 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 	return <>
 		<div class="news-collapse" ref={listRef}>
 			<Timeline id={timelineId} items={items} renderType={item => <NewsKind item={item} />}
-				renderItem={item => <NewsEntry item={item} award={item.award} paper={item.paper} />} />
+				renderItem={item => <NewsEntry item={item} awards={item.awards} paper={item.paper} />} />
 		</div>
 		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
 			{all ? 'Show less' : 'View all news'} <Icon id={all ? 'arrow-up' : 'arrow-down'} />

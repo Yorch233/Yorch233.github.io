@@ -7,7 +7,8 @@ export interface AwardGroup {
 export interface NewsItem {
   date?: string;
   dateTime?: string;
-  awardId?: string;
+  // Awards that arrived together share one entry.
+  awardId?: string | string[];
   headline?: string;
   kind?: string;
   paperSlug?: string;
@@ -74,10 +75,8 @@ export default {
     {
       "date": "2026 · Dec",
       "dateTime": "2026-12",
-      "awardId": "graduate-scholarship-2025-2026"
-    },
-    {
-      "awardId": "doctoral-national-scholarship-2026"
+      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students and a first-class graduate scholarship for 2025–2026.",
+      "awardId": ["doctoral-national-scholarship-2026", "graduate-scholarship-2025-2026"]
     },
     {
       "date": "2026 · Sep",

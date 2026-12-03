@@ -11,6 +11,9 @@ and [NewsDetails](../features/home/NewsDetails.md). The data is in
 - Preserve supplied date precision and order. Show only the year when the
   month is unknown. Graduate scholarship announcements use December where the
   month is provided. Reuse the award record for the award title and issuer.
+  Awards that arrived together share one entry with several `awardId`s:
+  scholarships read as one sentence that ends with the last award's issuer and
+  year, so a stand-alone honour such as the national scholarship comes first.
 - Keep event-type icons and links close to the entry. The RSB acceptance
   links the paper title to IEEE Xplore and ends with More to Publications.
   Award details use More where an entry needs a separate detail link.

@@ -180,7 +180,9 @@ test.describe('Yo mascot life, narration & actions', () => {
 				await expect(news.getByRole('link', { name: 'National Scholarship for Doctoral Students' })).toBeVisible();
 				await page.evaluate("document.querySelector('.news-toggle').click(); true");
 				const scholarships = news.locator('li').filter({ has: page.getByRole('link', { name: /Scholarship/ }) });
-				await expect(scholarships.locator('time')).toHaveText(['2026 · Dec', '2026', '2025 · Dec', '2024 · Dec']);
+				// The national and first-class graduate scholarships share one entry.
+				await expect(scholarships.first()).toHaveText(/2026 · Dec\s*Received the National Scholarship for Doctoral Students and the First-Class Graduate Scholarship from Jiangsu University for 2025–2026\./);
+				await expect(scholarships.locator('time')).toHaveText(['2026 · Dec', '2025 · Dec', '2024 · Dec']);
 				const competitions = news.locator('li').filter({ hasText: 'team leader and primary contributor' });
 				await expect(competitions.locator('time')).toHaveText(['2025', '2023']);
 				await expect(competitions.locator('.accent')).toHaveText(['National First Prize', 'National First Prize']);
