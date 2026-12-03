@@ -15,5 +15,10 @@ Source: [`src/features/home/components/HomeCards.jsx`](../../../src/features/hom
 - Keep award artwork reusable by the static fallback. Position a competition’s
   Chinese-name tooltip above the pointer (clamped to the text area and viewport)
   or above the focused event title. Use CSS properties for pointer position.
-- The contact ring is the only pointer-reactive part of the main card. Batch
+- The contact background is the only pointer-reactive part of the main card. Batch
   updates in a frame and cancel them when leaving or unmounting.
+- ContactCard adds its light motes after hydration from the seeded table in
+  [`contact-specks.js`](../../../src/features/home/contact-specks.js), then fades
+  the group in. Prerendered, they would push `/contact` past its HTML budget.
+  Each mote is one composited animation, so keep its keyframes to `translate`,
+  `transform` and `opacity`.
