@@ -95,7 +95,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var haze = document.createElement('link');
 				haze.rel = 'preload';
 				haze.as = 'image';
-				haze.href = '/backgrounds/cloud-' + (dark ? 'dusk' : 'sky') + '-v1.webp';
+				haze.href = dark ? '/backgrounds/cloud-dusk-v1.webp' : '/backgrounds/cloud-sky-soft-v1.webp';
 				document.head.appendChild(haze);
 			})();
 		</script>}

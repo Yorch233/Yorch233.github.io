@@ -14,8 +14,8 @@ and the research quickly. Publications stays available in the navigation.
   gesture cancels the automatic handoff and browser history restores precisely.
 - Fit the introduction in the desktop viewport when space permits. Let the
   hero grow on shorter screens. The light theme uses a white surface at 5%
-  opacity and a 1.5px backdrop blur behind the introduction. Both themes fade
-  the surface into the sky below.
+  opacity behind the introduction, over a pre-softened cloud texture. Both
+  themes fade the surface into the sky below.
 - Place the full biography directly below identity. Keep the first paragraph
   as the lead, use the source wording and emphasis, and let research terms wrap
   naturally. Omit a second biography title or a separate research summary.

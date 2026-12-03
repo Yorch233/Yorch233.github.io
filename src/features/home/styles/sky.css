@@ -21,7 +21,7 @@ html[data-theme=dark] .home-ref .home-clouds {
   /* Let the returning clouds rise gently while they emerge. */
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1), transform 2s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
-  --foreground-cloud: url('/backgrounds/cloud-sky-v1.webp');
+  --foreground-cloud: url('/backgrounds/cloud-sky-soft-v1.webp');
   --foreground-grade: saturate(.68) brightness(1.14);
   /* The joint is sized with the texture, which scales with the viewport height. */
   --mist-blend: 28vh;
@@ -81,7 +81,7 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) :is(.home-c
   position: absolute;
   inset: auto -12% -8% -12%;
   height: 68%;
-  background: url('/backgrounds/cloud-sky-v1.webp') center 70% / cover no-repeat;
+  background: url('/backgrounds/cloud-sky-soft-v1.webp') center 70% / cover no-repeat;
   opacity: .62;
   mask-image: linear-gradient(transparent, #000 52%, #000);
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1);

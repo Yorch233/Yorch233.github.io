@@ -28,6 +28,11 @@ the homepage HTML.
 Keep the original as the homepage sharing image. The logo command generates
 the self-contained favicon, touch icon, and static Yo exports.
 
+The light cloud texture `cloud-sky-soft-v1.webp` is a derivative of
+`cloud-sky-v1.webp` with a Gaussian sigma of 2 image pixels. Keep this
+softening in the asset so drifting clouds can animate without a live
+backdrop blur across the homepage.
+
 Keep production assets in `public/`, source artwork in the shared source modules,
 and asset documentation in `docs/`. The paired `/icons/` SVGs and manifest are
 supported static exports alongside the inline runtime registry. Keep local
