@@ -34,10 +34,10 @@ tests/
 └── performance/    Playwright: runtime budgets from performance.budgets.mjs
 ```
 
-Folders without a responsibility in this project are not created. There is no
-`src/assets/`, because every asset is served from `public/` at a fixed URL,
-and no `content/`, `services/`, `stores/`, or `types/`: there are no content
-collections, server code, client stores, or shared type-only modules.
+Assets with fixed URLs live in `public/`. The small portrait embedded in the
+homepage loader lives beside BaseLayout. The site has no content collections,
+server code, client stores, or shared type-only modules, so those folders are
+unnecessary.
 
 ## Dependency rules
 

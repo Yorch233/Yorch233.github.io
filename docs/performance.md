@@ -70,7 +70,7 @@ be a product decision, not an engineering one.
 
 | Tier | Loads | On this site |
 | --- | --- | --- |
-| P0 Critical | with the HTML | the document, the global and page stylesheets, first-screen text |
+| P0 Critical | with the HTML | the document, the global and page stylesheets, first-screen text, and the embedded loader portrait |
 | P1 High | preloaded | the portrait, the sky panorama and cloud layer, the MiSans font |
 | P2 Normal | after first paint | the homepage island and Yo, theme, navigation glass |
 | P3 Deferred | near the viewport | below-the-fold images, the audio island (`client:visible`) |
