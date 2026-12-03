@@ -3,7 +3,7 @@ import profile, { awardGroups } from '@/data/profile';
 import { publications } from '@/data/publications';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { AwardTitle, ScholarshipTitle } from './HomeCards.jsx';
-import { NewsEntry } from './NewsDetails.jsx';
+import { NewsEntry, newsAwards } from './NewsDetails.jsx';
 
 const { section } = Astro.props;
 ---
@@ -13,11 +13,11 @@ const { section } = Astro.props;
     <h2 id="static-news-title">News</h2>
     <ol class="home-static-list">
       {profile.news.map(item => {
-        const award = item.awardId ? profile.awards.find(entry => entry.id === item.awardId) : undefined;
-        const paper = item.paperSlug && publications.find(entry => entry.slug === item.paperSlug);
+        const awards = newsAwards(item);
+        const paper = item.paperSlug ? publications.find(entry => entry.slug === item.paperSlug) : undefined;
         return <li>
-          <span class="home-static-date">{item.date ?? award?.date}</span>
-          <NewsEntry item={item} award={award} paper={paper} />
+          <span class="home-static-date">{item.date ?? awards[0]?.date}</span>
+          <NewsEntry item={item} awards={awards} paper={paper} />
         </li>;
       })}
     </ol>

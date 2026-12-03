@@ -1,4 +1,11 @@
 import Icon from '@/components/ui/UiIcon.jsx';
+import profile from '@/data/profile';
+
+// One entry may report several awards that arrived together.
+/** @param {import('@/data/profile').NewsItem} item */
+export const newsAwardIds = item => (Array.isArray(item.awardId) ? item.awardId : item.awardId ? [item.awardId] : []);
+/** @param {import('@/data/profile').NewsItem} item @returns {import('@/data/profile').Award[]} */
+export const newsAwards = item => newsAwardIds(item).flatMap(id => profile.awards.filter(award => award.id === id));
 
 const kinds = {
   preprint: { icon: 'arxiv-logo', label: 'arXiv preprint' },
@@ -17,15 +24,29 @@ export function AwardCompetition({ item, includeCategory = true }) {
   return <><span class="tip tip-wide" tabIndex={0} data-tip={item.competitionChinese}>{item.competition}</span>{includeCategory && item.category && <> ({item.category})</>}</>;
 }
 
-function AwardNews({ award }) {
-  if (award.kind === 'scholarship') {
-    return <p>Received the <a href="/awards" data-yo-say={award.yoHint}>{award.title}</a>{award.issuer && <> from {award.issuer} for {award.date}</>}.</p>;
+// Scholarships share one sentence, and the issuer and year at its end belong to
+// the last one, so an entry lists a stand-alone honour such as a national
+// scholarship first. Competitions get a sentence each.
+function AwardNews({ awards }) {
+  if (awards.some(award => award.kind !== awards[0].kind)) {
+    return awards.map(award => <AwardNews key={award.id} awards={[award]} />);
   }
-  return <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="/awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>;
+  if (awards[0].kind === 'scholarship') {
+    const last = awards.at(-1);
+    const titles = awards.map((award, index) => <>{index > 0 && (index === awards.length - 1 ? ' and the ' : ', ')}<a href="/awards" data-yo-say={award.yoHint}>{award.title}</a></>);
+    return <p>Received the {titles}{last.issuer && <> from {last.issuer} for {last.date}</>}.</p>;
+  }
+  return awards.map(award => <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="/awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>);
 }
 
-export function NewsEntry({ item, award, paper }) {
-  if (award) return <AwardNews award={award} />;
+/**
+ * @param {object} props
+ * @param {import('@/data/profile').NewsItem} props.item
+ * @param {import('@/data/profile').Award[]} [props.awards]
+ * @param {import('@/data/publications').Publication} [props.paper]
+ */
+export function NewsEntry({ item, awards = [], paper }) {
+  if (awards.length) return <AwardNews awards={awards} />;
   if (item.kind === 'publication' && paper) {
     const title = <em>“{paper.title}”</em>;
     return <p>Our paper {paper.paper
