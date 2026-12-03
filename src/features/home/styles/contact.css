@@ -1,31 +1,99 @@
-/* The contact page shares the reading-card frame and keeps its blue tone quiet. */
+/* The contact page shares the reading-card frame. */
+.home-ref .home-reading-card:has(.card-contact) {
+  --panel-glass-fill: rgb(242 250 255 / .88);
+  --panel-glass-sheen: linear-gradient(145deg, rgb(255 255 255 / .62), transparent 56%);
+}
+html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
+  --panel-glass-fill: rgb(17 39 57 / .96);
+  --panel-glass-sheen: linear-gradient(145deg, rgb(130 205 238 / .08), transparent 56%);
+}
 .home-ref .card-contact {
   display: grid; grid-template-columns: minmax(0, 1fr);
-  align-items: stretch; gap: clamp(24px, 3.5vw, 40px);
+  align-items: stretch; gap: clamp(24px, 3vw, 32px);
 }
 /* The address and mail action sit together above the research profiles. */
 .home-ref .contact-primary {
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; min-width: 0; gap: 24px;
-  padding: clamp(22px, 3vw, 36px);
-  border: 1px solid rgb(137 186 246 / .35); border-radius: 24px;
-  background: linear-gradient(135deg, #496783 0%, #344f6d 57%, #273e59 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 12px 28px -26px rgb(20 48 91 / .6);
+  display: grid; min-width: 0; gap: 0;
+  --contact-inset: clamp(24px, 3.4vw, 40px);
+  border: 1px solid rgb(28 105 149 / .24); border-radius: 24px;
+  --ripple-width: 720px; --ripple-height: 400px;
+  --water-glow: #b4efff;
+  --water-shallow: #39adf1;
+  --water-blue: #0879c4;
+  --water-deep: #103d6a;
+  background:
+    radial-gradient(ellipse at 0% 118%, var(--water-glow), transparent 44%),
+    radial-gradient(ellipse at 98% 115%, var(--water-shallow), transparent 59%),
+    linear-gradient(30deg, var(--water-shallow), var(--water-blue) 38%, var(--water-deep) 90%);
+  box-shadow: inset 0 1px 0 rgb(225 251 255 / .58), inset 1px 0 0 rgb(202 246 255 / .32), 0 12px 26px -20px rgb(11 77 122 / .56);
+}
+.home-ref .contact-primary::before,
+.home-ref .contact-primary::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
 }
 .home-ref .contact-primary::before {
-  content: ''; position: absolute; z-index: -1; inset: 0 0 auto auto; width: 40%; height: 58%;
-  background:
-    linear-gradient(135deg, transparent 34%, rgb(219 235 255 / .06) 34% 35%, transparent 35% 48%, rgb(219 235 255 / .04) 48% 49%, transparent 49%),
-    radial-gradient(circle, rgb(207 229 255 / .24) 1px, transparent 1.4px) 0 0 / 12px 12px;
-  mask-image: linear-gradient(115deg, transparent, #000);
-  pointer-events: none;
+  inset: calc(-1 * var(--ripple-height)) 0 0 calc(-1 * var(--ripple-width));
+  background: url('/backgrounds/contact-ripples.webp') left top / var(--ripple-width) var(--ripple-height) repeat;
 }
 .home-ref .contact-primary::after {
-  content: ''; position: absolute; z-index: -1; top: -125px; right: -30px;
-  width: 300px; aspect-ratio: 1; border-radius: 50%;
-  border: 1px solid rgb(207 229 255 / .15);
-  box-shadow: 0 0 0 34px rgb(207 229 255 / .04), 0 0 0 68px rgb(207 229 255 / .035), 0 0 0 102px rgb(207 229 255 / .025);
-  pointer-events: none;
+  inset: -4%;
+  background: radial-gradient(ellipse at 0% 100%, rgb(170 239 255 / .17), transparent 42%);
+}
+/* Light motes, built by the island once it hydrates. Each one fades in, drifts
+   with the ripple current while swaying sideways, and fades out. Travel and
+   sway are shares of the card, so the field scales with it. One easing serves
+   the drift, the sway and the fades, so a mote is a single composited
+   animation, and it starts from rest, which keeps the fades nearly still. */
+.home-ref .contact-specks { position: absolute; z-index: -1; inset: 0; pointer-events: none; container-type: size; }
+.home-ref .contact-specks > i {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--s); height: var(--s); margin: calc(var(--s) * -.5);
+  border-radius: 50%; background: #fff; opacity: var(--o);
+}
+@keyframes contact-speck-life {
+  0% { translate: calc(var(--dx) * -.5) calc(var(--dy) * -.5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
+  12% { opacity: 1; }
+  32% { opacity: .5; }
+  50% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); opacity: .95; }
+  68% { opacity: .55; }
+  84% { opacity: 1; }
+  100% { translate: calc(var(--dx) * .5) calc(var(--dy) * .5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
+}
+/* Every third mote sways twice in its life instead of once. */
+@keyframes contact-speck-life-twice {
+  0% { translate: calc(var(--dx) * -.5) calc(var(--dy) * -.5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
+  12% { opacity: 1; }
+  25% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); }
+  32% { opacity: .5; }
+  50% { transform: translate3d(var(--ax), var(--ay), 0); opacity: .95; }
+  68% { opacity: .55; }
+  75% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); }
+  84% { opacity: 1; }
+  100% { translate: calc(var(--dx) * .5) calc(var(--dy) * .5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-ref .contact-specks { transition: opacity 800ms ease-out; }
+  .home-ref .contact-specks:not(.is-ready) { opacity: 0; }
+  .home-ref .contact-specks > i { animation: contact-speck-life var(--life) ease-in-out var(--wait) infinite; }
+  .home-ref .contact-specks > i:nth-child(3n) { animation: contact-speck-life-twice var(--life) ease-in-out var(--wait) infinite; }
+  .home-ref .contact-primary::before { animation: contact-ripple-flow 28s linear infinite; }
+  html[data-clouds-paused=true] .home-ref .contact-specks > i,
+  html[data-clouds-paused=true] .home-ref .contact-primary::before { animation-play-state: paused; }
+}
+/* A small card shows fewer motes so their spacing stays the same: every other
+   one up to 720px, then one in three. */
+@media (max-width: 720px) {
+  .home-ref .contact-specks > i:nth-child(even) { display: none; }
+}
+@media (max-width: 480px) {
+  .home-ref .contact-specks > i:nth-child(n) { display: block; }
+  .home-ref .contact-specks > i:not(:nth-child(3n + 1)) { display: none; }
+}
+/* Advance exactly one tile on each axis so successive wavefronts join seamlessly. */
+@keyframes contact-ripple-flow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--ripple-width), var(--ripple-height), 0); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-ref .contact-primary::after { transition: transform 400ms ease-out; }
@@ -33,28 +101,36 @@
     transform: translate3d(var(--contact-shift-x, 0px), var(--contact-shift-y, 0px), 0);
   }
 }
-.home-ref .contact-identity { display: flex; align-items: center; gap: clamp(20px, 3vw, 32px); min-width: 0; }
-.home-ref .contact-portrait { width: clamp(96px, 13vw, 138px); aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 50%; background: linear-gradient(145deg, #e6f2ff, #c5def7); box-shadow: inset 0 0 0 1px rgb(93 137 185 / .16), 0 7px 18px -14px rgb(42 87 139 / .5); }
+.home-ref .contact-identity { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 30px); min-width: 0; padding: var(--contact-inset); }
+.home-ref .contact-portrait {
+  width: clamp(94px, 10vw, 116px); aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 50%;
+  background: linear-gradient(145deg, #f1fbff, #badff1);
+  box-shadow: 0 0 0 1px rgb(244 253 255 / .82), 0 0 0 5px rgb(206 244 255 / .16), 0 6px 16px rgb(6 57 91 / .2);
+}
 .home-ref .contact-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.home-ref .contact-person { min-width: 0; }
-.home-ref .contact-person h3 { margin: 0 0 7px; color: #fff; font: var(--font-heading) var(--text-4)/1.2 var(--sans); }
-.home-ref .contact-person p { margin: 0; color: #e2efff; font-size: var(--text-2); line-height: 1.5; }
-.home-ref .contact-person p + p { margin-top: 4px; color: #cddff0; font-size: var(--text-1); }
+.home-ref .contact-person { position: relative; isolation: isolate; min-width: 0; }
+.home-ref .contact-person::before {
+  content: ''; position: absolute; z-index: -1; inset: -45% -16%; pointer-events: none;
+  background: radial-gradient(ellipse, rgb(4 47 92 / .46) 26%, transparent 72%);
+}
+.home-ref .contact-person h3 { margin: 0 0 6px; color: #fff; font: var(--font-heading) clamp(28px, 3vw, 40px)/1.08 var(--display); letter-spacing: -.035em; }
+.home-ref .contact-person p { margin: 0; color: #f4faff; font-size: var(--text-2); line-height: 1.5; }
+.home-ref .contact-person p + p { margin-top: 5px; color: #e3f4ff; font-size: var(--text-1); }
 .home-ref .contact-banner-content {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px;
-  min-width: 0; padding: 20px 24px; border: 1px solid rgb(208 231 255 / .2); border-radius: 14px;
-  background: rgb(214 233 255 / .1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .13);
+  min-width: 0; padding: 14px var(--contact-inset); border-top: 1px solid rgb(224 247 255 / .42);
+  background: linear-gradient(100deg, rgb(11 65 105 / .78), rgb(9 63 102 / .5));
 }
 .home-ref .contact-email {
   margin: 0; color: #fff; font: 480 clamp(18px, 2vw, 22px)/1.4 var(--sans);
   letter-spacing: -.015em; overflow-wrap: anywhere;
 }
 body.home-ref .home-stage .contact-address {
-  --glass-tint: #e7f2ff; --glass-opacity: 100%; --glass-lower-opacity: 100%;
+  --glass-tint: #dff6ff; --glass-opacity: 100%; --glass-lower-opacity: 100%;
   --edge-x: 0%; --edge-y: 50%;
   position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  min-height: 52px; max-width: 100%; margin-top: 0; padding: 12px 22px;
+  min-height: 46px; max-width: 100%; margin-top: 0; padding: 10px 20px;
   border: 0; border-radius: 999px; color: #173e70;
   font: 450 15px/1.5 var(--sans); text-decoration: none; scroll-margin-block: 90px;
   transition: color 180ms ease, transform 160ms, box-shadow 160ms;
@@ -96,10 +172,10 @@ body.home-ref .home-stage .contact-address:is(:focus-visible, :active) {
    narrow column never leaves one row taller than its neighbours. */
 .home-ref .contact-profile-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin-top: 16px; }
 body.home-ref .home-stage .contact-profile {
-  --glass-tint: #fff; --glass-opacity: 84%; --glass-lower-opacity: 70%;
-  --button-rim: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(115 156 207 / .38) 55%, rgb(132 173 220 / .48));
-  --ui-icon-inactive: #627a98; --ui-icon-active: #2f68c4; --ui-icon-secondary: #b5cce9;
-  display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 12px;
+  --glass-tint: #daedf7; --glass-opacity: 58%; --glass-lower-opacity: 35%;
+  --button-rim: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(107 166 192 / .32) 55%, rgb(130 183 209 / .48));
+  --ui-icon-inactive: #416e89; --ui-icon-active: #2f68c4; --ui-icon-secondary: #b5cce9;
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; gap: 10px;
   align-items: center; min-height: 56px; padding: 10px 14px; scroll-margin-block: 90px;
   border-radius: 14px; color: var(--ink); text-decoration: none;
   transition: color 160ms, background 160ms;
@@ -107,8 +183,8 @@ body.home-ref .home-stage .contact-profile {
 body.home-ref .home-stage .contact-profile:is(:hover, :focus-visible) {
   --glass-opacity: 95%; --glass-lower-opacity: 80%; color: var(--accent-deep);
 }
-.home-ref .contact-profile > .icon:first-child { width: 22px; height: 22px; }
-.home-ref .contact-profile > .icon:last-child { width: 18px; height: 18px; }
+.home-ref .contact-profile > .icon:first-child { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: rgb(82 156 192 / .12); }
+.home-ref .contact-profile > .icon:last-child { width: 16px; height: 16px; }
 /* Each row names its platform and shows the account beside it on one line, so
    all three rows keep the same height; narrow phones let it wrap. */
 .home-ref .contact-profile-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
@@ -116,13 +192,13 @@ body.home-ref .home-stage .contact-profile:is(:hover, :focus-visible) {
 .home-ref .contact-profile-copy > span { color: var(--muted); font-size: var(--text-1); line-height: 1.6; overflow-wrap: anywhere; }
 
 html[data-theme=dark] .home-ref .contact-primary {
-  border-color: rgb(169 201 240 / .42);
-  background: linear-gradient(135deg, #3a526b, #263c55 70%, #1e3047);
-  box-shadow: inset 0 1px 0 rgb(223 239 255 / .14);
+  border-color: rgb(161 220 241 / .3);
+  --water-glow: #4596b8; --water-shallow: #14679a; --water-blue: #104d7a; --water-deep: #0b233f;
+  box-shadow: inset 0 1px 0 rgb(207 242 255 / .25), 0 12px 26px -20px rgb(1 15 32 / .7);
 }
-html[data-theme=dark] .home-ref .contact-banner-content { background: rgb(214 233 255 / .1); border-color: rgb(208 231 255 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+html[data-theme=dark] .home-ref .contact-banner-content { background: linear-gradient(100deg, rgb(10 42 67 / .64), rgb(5 29 50 / .32)); border-color: rgb(182 229 247 / .26); }
 html[data-theme=dark] .home-ref .contact-email { color: #f1f7ff; }
-html[data-theme=dark] .home-ref .contact-portrait { background: #314e6a; }
+html[data-theme=dark] .home-ref .contact-portrait { background: linear-gradient(145deg, #6693ac, #3c667e); }
 html[data-theme=dark] body.home-ref .home-stage .contact-profile {
   --glass-tint: #345171; --glass-opacity: 55%; --glass-lower-opacity: 40%;
   --button-rim: linear-gradient(150deg, rgb(213 234 255 / .55), rgb(153 194 242 / .22) 55%, rgb(169 206 247 / .38));
@@ -133,11 +209,11 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
 }
 @media (max-width: 720px) {
   .home-ref .card-contact { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .home-ref .contact-primary { padding: 20px; gap: 20px; border-radius: 20px; }
+  .home-ref .contact-primary { --contact-inset: 20px; border-radius: 20px; }
   .home-ref .contact-identity { gap: 16px; }
-  .home-ref .contact-portrait { width: 82px; }
-  .home-ref .contact-person h3 { font-size: 20px; }
-  .home-ref .contact-banner-content { padding: 16px; }
+  .home-ref .contact-portrait { width: clamp(56px, 16vw, 82px); }
+  .home-ref .contact-person h3 { font-size: clamp(22px, 5vw, 28px); }
+  .home-ref .contact-banner-content { padding: 14px var(--contact-inset); }
   .home-ref .contact-email { font-size: clamp(16px, 4vw, 19px); }
   .home-ref .contact-actions { gap: 8px; }
   body.home-ref .home-stage .contact-address { padding-inline: 18px; }
@@ -164,9 +240,9 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
     grid-template-columns: minmax(0, 1.2fr) minmax(min(12.5rem, 50%), 1fr); align-items: center;
     padding: 14px; gap: 14px;
   }
-  .home-ref .contact-identity { gap: 12px; }
+  .home-ref .contact-identity { gap: 12px; padding: 0; }
   .home-ref .contact-portrait { width: clamp(52px, 9vw, 76px); }
-  .home-ref .contact-banner-content { display: grid; align-self: start; justify-content: start; gap: 6px; padding: 8px; }
+  html .home-ref .contact-primary .contact-banner-content { display: grid; align-self: center; justify-content: start; gap: 6px; padding: 4px 0 4px 12px; border-top: 0; border-left: 1px solid rgb(202 242 255 / .4); background: transparent; }
   .home-ref .contact-email { font-size: var(--text-2); }
   .home-ref .contact-actions { justify-content: flex-start; }
   body.home-ref .home-stage .contact-address { min-height: 44px; padding: 8px 14px; }

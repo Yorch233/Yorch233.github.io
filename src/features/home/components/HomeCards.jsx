@@ -9,6 +9,7 @@ import { AwardCompetition, NewsEntry, NewsKind, newsAwardIds, newsAwards } from 
 import DemoLink from './DemoLink.jsx';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '@/lib/collapse-motion.js';
+import { contactSpecks } from '@/features/home/contact-specks.js';
 
 export const Icon = UiIcon;
 const paperHints = {
@@ -268,7 +269,23 @@ const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').spl
 export function ContactCard() {
 	const pointerFrame = useRef(0);
 	const pointerPosition = useRef(null);
+	const specks = useRef(null);
 	useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+	// The motes are built here rather than prerendered, to keep /contact inside
+	// its HTML budget. They fade in as a group so the field does not pop.
+	useEffect(() => {
+		const host = specks.current;
+		if (!host) return;
+		const motes = document.createDocumentFragment();
+		for (const style of contactSpecks) {
+			const mote = document.createElement('i');
+			Object.entries(style).forEach(([name, value]) => mote.style.setProperty(name, value));
+			motes.append(mote);
+		}
+		host.append(motes);
+		const frame = requestAnimationFrame(() => host.classList.add('is-ready'));
+		return () => cancelAnimationFrame(frame);
+	}, []);
 	const movePointer = event => {
 		if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const target = event.currentTarget;
@@ -295,6 +312,7 @@ export function ContactCard() {
 	};
 	return <div class="card-contact">
 		<div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
+			<div class="contact-specks" aria-hidden="true" ref={specks} />
 			<div class="contact-identity">
 				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" /></div>
 				<div class="contact-person">
