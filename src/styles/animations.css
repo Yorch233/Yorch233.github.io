@@ -110,8 +110,8 @@ html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { vi
     animation: page-surface-in var(--loader-handoff) cubic-bezier(.38, 0, .22, 1) both;
   }
 }
-/* End at the surface's own opacity, including controls hidden at this scroll position. */
-@keyframes page-surface-in { from { opacity: 0; } }
+/* A barely visible first frame lets Chromium register contentful paint during the fade. */
+@keyframes page-surface-in { from { opacity: .001; } }
 @media (forced-colors: active) {
   .page-loader { background: Canvas; }
   .page-loader-spinner { border: 2px solid GrayText; border-top-color: Highlight; }
