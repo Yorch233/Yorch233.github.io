@@ -266,7 +266,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await check(page, `(() => {
 			const nav = document.querySelector('.actions-pill'), box = nav.getBoundingClientRect();
 			const pill = document.querySelector('.home-nav-indicator'), pillBox = pill.getBoundingClientRect();
-			return Math.abs(pillBox.width - 64) < 1 && Math.abs(pillBox.height - 50) < 1 && getComputedStyle(pill).backgroundColor === 'rgba(255, 255, 255, 0.35)' &&
+			return Math.abs(pillBox.width - 64) < 1 && Math.abs(pillBox.height - 50) < 1 && getComputedStyle(pill).backgroundColor === 'rgba(88, 150, 215, 0.2)' &&
 				getComputedStyle(nav).borderRadius === '999px' && getComputedStyle(pill).borderRadius === '999px' &&
 				getComputedStyle(document.querySelector('.home-nav-glass')).display === 'none' && getComputedStyle(nav).position === 'fixed' && box.bottom <= innerHeight && innerHeight - box.bottom <= 36 &&
 				box.left >= 0 && box.right <= innerWidth && !document.querySelector('.nav-toggle') &&
