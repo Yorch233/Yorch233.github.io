@@ -13,6 +13,9 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
   come from `siteConfig.logo` in [`site.ts`](../../src/config/site.ts), distinct from Yo.
 - The homepage loader shows the avatar, name and progress line above a
   gradually frosted, drifting sky. The paper Demos use a blue spinner on white.
+  Set the day or night sky color in the document head before the sky textures
+  arrive. Embed the small AVIF portrait in the loader markup so it can paint
+  with the name and progress line. The regular WebP is the format fallback.
   The loader holds at least 777 ms, counted after a paint opportunity, and
   otherwise follows the first screen loading: its fonts and images each count
   once, each with a deadline so one stalled file never holds the page. On the

@@ -2,6 +2,7 @@
 import '@/styles/index.css';
 import { siteConfig } from '@/config/site';
 import profile from '@/data/profile';
+import loaderPortrait from './loader-portrait.js';
 
 interface SocialImage {
 	src: string;
@@ -46,6 +47,25 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
+		<script is:inline>document.documentElement.classList.add("js","is-loading");</script>
+		{isHome && <>
+			<style is:inline>
+				@media screen and (forced-colors: none) {
+					html.is-loading[data-theme=light] { background-color: #a8c5dd; }
+					html.is-loading[data-theme=dark] { background-color: #111b2b; }
+				}
+			</style>
+			<script is:inline>
+				(function () {
+					var theme;
+					try { theme = localStorage.getItem('home-theme.v1'); } catch {}
+					if (theme !== 'light' && theme !== 'dark') theme = 'light';
+					document.documentElement.dataset.theme = theme;
+					document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#111b2b' : '#f7faff');
+				})();
+			</script>
+		</>}
 		<meta name="description" content={description} />
 		{canonicalUrl && <link rel="canonical" href={canonicalUrl.href} />}
 		<meta property="og:type" content="website" />
@@ -63,16 +83,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={socialImageUrl.href} />
 		<meta name="twitter:image:alt" content={socialImage.alt} />
-		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
-		{isHome && <script is:inline>
-			(function () {
-				var theme;
-				try { theme = localStorage.getItem('home-theme.v1'); } catch {}
-				if (theme !== 'light' && theme !== 'dark') theme = 'light';
-				document.documentElement.dataset.theme = theme;
-				document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#111b2b' : '#f7faff');
-			})();
-		</script>}
 		{isHome && <script is:inline>
 			(function () {
 				var dark = document.documentElement.dataset.theme === 'dark';
@@ -96,13 +106,15 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		<link rel="license" href="/fonts/MiSans-License.pdf" title="MiSans font license" />
 		<title>{title}</title>
 		<slot name="head" />
-		<script is:inline>document.documentElement.classList.add("js","is-loading");</script>
 	</head>
 	<body class={bodyClass}>
 		<div class:list={['page-loader', isHome ? 'page-loader--home' : 'page-loader--demo']} aria-hidden="true">
 			<div class="page-loader-content">
 				{isHome ? <>
-					<span class="page-loader-avatar"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" /></span>
+					<picture class="page-loader-avatar">
+						<source type="image/avif" srcset={loaderPortrait} />
+						<img src={profile.avatarSmall} alt="" width="160" height="160" decoding="sync" />
+					</picture>
 					<span class="page-loader-name">{profile.name}</span>
 					<span class="page-loader-progress"><span></span></span>
 				</> : <span class="page-loader-spinner"></span>}

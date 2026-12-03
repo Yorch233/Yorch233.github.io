@@ -98,6 +98,30 @@ test('the homepage loader follows loading instead of a timer', async ({ page }) 
 	expect(await page.evaluate(() => window.__loaderVisibleDuration ?? 0)).toBeGreaterThanOrEqual(1100);
 });
 
+test('the homepage loader shows its portrait before the sky and full-size portrait arrive', async ({ page }) => {
+	await seenWelcome(page);
+	let releaseImages!: () => void;
+	const imagesMayLoad = new Promise<void>(resolve => { releaseImages = resolve; });
+	await page.route(/\/(?:backgrounds\/[^/]+|profile\/about-reference-portrait-\d+)\.webp$/, async route => {
+		await imagesMayLoad;
+		await route.continue();
+	});
+
+	try {
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		const loader = page.locator('.page-loader');
+		const avatar = loader.locator('.page-loader-avatar img');
+		await expect(loader.locator('.page-loader-progress')).toBeVisible();
+		await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(168, 197, 221)');
+		await expect(avatar).toBeVisible();
+		await expect(avatar).toHaveJSProperty('complete', true);
+		expect(await avatar.evaluate((image: HTMLImageElement) => image.currentSrc.startsWith('data:image/avif;') && image.naturalWidth > 0)).toBe(true);
+	} finally {
+		releaseImages();
+	}
+	await expect(page.locator('html')).toHaveClass(/is-revealed/);
+});
+
 test('the homepage sky stays fixed through the loader handoff', async ({ page }) => {
 	await seenWelcome(page);
 	await page.addInitScript(() => {
