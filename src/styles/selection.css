@@ -14,13 +14,19 @@ input[type='range'] {
   user-select: none;
 }
 
-/* Page chrome and loading state. */
+/* Page chrome and loading state. The reading-card header is a navigation bar,
+   so neither its title nor its Home link selects. */
 .page-loader,
 .home-clouds,
 .home-ref :is(.skip-link, .brand, .toplink, .topic-pill, .link-pill, .chip),
+.home-ref .home-reading-card-head,
 .home-ref .yo-companion,
 .home-ref .yo-welcome,
-.home-ref .citation-dialog :is(.citation-header, .citation-tabs, .citation-footer) {
+.home-ref .citation-dialog :is(.citation-header, .citation-tabs, .citation-footer),
+/* Link cards that act as buttons or navigation rows. The email address set
+   out as text beside them stays selectable. */
+.home-ref :is(.contact-address, .contact-profile),
+.not-found :is(.not-found-home, .not-found-links a) {
   -webkit-user-select: none;
   user-select: none;
 }

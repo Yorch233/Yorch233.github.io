@@ -102,6 +102,13 @@ the loader handoff. Content and focus remain available under reduced motion.
 Continuous motion stays on the compositor and pauses when the page is hidden;
 the budgets are in [Performance](performance.md).
 
+Text selection is reserved for reading content. Controls, navigation bars, the
+reading-card header, link cards that act as buttons, chart furniture and the
+mascot opt out in
+[`selection.css`](../src/styles/selection.css), so a new control class joins
+that list. Prose, headings, inline text links, contact details written out as
+text and citations stay selectable.
+
 ## Validation
 
 Check light and dark themes where supported on desktop, 390px/375px/320px
