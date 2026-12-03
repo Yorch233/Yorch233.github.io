@@ -64,6 +64,13 @@
   }
   .home-ref .toplink:focus-visible { z-index: 3; }
 }
+/* On compact screens the inset thumb is the one mark of the current page, so
+   it takes a light blue tint in place of the desktop capsule's white. This
+   sits before the reduced-transparency fallback, which still wins there. */
+@media (max-width: 960px) {
+  .home-ref .home-nav-links { --nav-selection-fill: rgb(88 150 215 / .2); }
+  :where(html[data-theme=dark]) .home-ref .home-nav-links { --nav-selection-fill: rgb(151 190 235 / .26); }
+}
 @media (prefers-reduced-transparency: reduce) {
   .home-ref .home-nav-links {
     --nav-selection-fill: var(--surface);
