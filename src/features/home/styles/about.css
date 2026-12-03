@@ -5,7 +5,6 @@
   --about-name: #164783;
   --about-matte: #dfedfc;
   --about-gutter: clamp(22px, 3vw, 36px);
-  --about-hero-blur: blur(1.5px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   color: var(--about-ink);
@@ -13,7 +12,6 @@
 html[data-theme=dark] .home-ref .about-page {
   --about-term-ink: #b1d0ff;
   --about-ink: #edf5ff;
-  --about-hero-blur: none;
   --about-hero-fill: rgb(24 40 61 / .78);
   --about-hero-center: rgb(19 33 51 / .36);
   --about-hero-sheen: linear-gradient(150deg, rgb(210 232 255 / .16), rgb(210 232 255 / .03) 48%, rgb(210 232 255 / .07) 78%, transparent);
@@ -94,8 +92,6 @@ html[data-theme=dark] .home-ref .about-page {
     inset-block-end: -96px;
     background-color: rgb(255 255 255 / .05);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / .55) calc(100% - 32px), rgb(0 0 0 / .16) calc(100% - 12px), transparent);
-    -webkit-backdrop-filter: var(--about-hero-blur);
-    backdrop-filter: var(--about-hero-blur);
   }
   :where(html[data-theme=dark]) .home-ref .home-hero::before {
     background: linear-gradient(90deg, transparent 4%, var(--about-hero-highlight) 26%, transparent 80%) top / 100% 1px no-repeat,

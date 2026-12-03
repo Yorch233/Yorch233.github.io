@@ -7,6 +7,8 @@ test('appearance controls the sky and the additional clouds follow the page', as
   const mist = page.locator('.home-clouds-mist');
   await expect(root).toHaveClass(/is-revealed/);
   await expect(mist).toHaveCSS('opacity', '1');
+  await expect(mist.locator('.home-clouds-mist-track span').first()).toHaveCSS('background-image', /cloud-sky-soft-v1\.webp/);
+  await expect(page.locator('link[rel="preload"][href*="cloud-"]')).toHaveAttribute('href', '/backgrounds/cloud-sky-soft-v1.webp');
 
   await page.getByRole('link', { name: 'News', exact: true }).first().click();
   await expect(mist).toHaveCSS('opacity', '0');
@@ -136,7 +138,7 @@ test('returning to About Me brings the drifting upper clouds in gradually', asyn
     const { backgroundColor, backdropFilter } = getComputedStyle(element, '::before');
     return { backgroundColor, backdropFilter };
   });
-  expect(surface).toEqual({ backgroundColor: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'blur(1.5px)' });
+  expect(surface).toEqual({ backgroundColor: 'rgba(255, 255, 255, 0.05)', backdropFilter: 'none' });
 });
 
 test('returning to About Me skips cloud transitions with reduced motion', async ({ page }) => {
