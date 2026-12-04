@@ -259,10 +259,8 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
 }
 
 /* Inline research glyphs share the term color in both themes. */
-/* A marked term keeps the term color from end to end, so one research direction
-   reads as a single unit; its head phrases take the weight and stay on one
-   line wherever they fit, and the first carries the icon. */
 .home-ref .about-biography .research-term { color: var(--about-term-ink); font-weight: var(--font-body); }
+html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
 /* A head stays on one line, so a method is never split across lines. The icon
    and the first word stay together even where a head may wrap. */
 .home-ref .research-term-head { font-weight: var(--font-heading); white-space: nowrap; }
