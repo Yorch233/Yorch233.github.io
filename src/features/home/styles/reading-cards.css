@@ -312,7 +312,7 @@ html[data-theme=dark] .home-ref .award-title--honored { --gold: #efc451; }
   .home-ref .scholarship-list > li:last-child { padding-bottom: 20px; }
   .home-ref .scholarship-list :is(.award-title, .award-static-title) { margin: 0; }
   .home-ref .competition-award { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .home-ref .competition-prize { justify-content: flex-start; }
+  .home-ref .competition-prize { grid-row: 1; justify-content: flex-start; }
   .home-ref .award-title-artwork { gap: 6px; }
   .home-ref .award-olive { width: 16px; height: 28px; }
 }

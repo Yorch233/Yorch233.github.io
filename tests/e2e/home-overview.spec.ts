@@ -37,11 +37,13 @@ test('awards group scholarships and competition prizes with their correct years'
     ]);
     if (size.width > 720) expect(date!.x + date!.width).toBeLessThanOrEqual(title!.x);
     else expect(date!.y + date!.height).toBeLessThanOrEqual(title!.y + 1);
-    const [details, prize] = await Promise.all([
-      competitions.first().locator('.competition-info').boundingBox(), competitions.first().locator('.competition-prize').boundingBox()
-    ]);
-    if (size.width > 720) expect(details!.x + details!.width).toBeLessThanOrEqual(prize!.x);
-    else expect(details!.y + details!.height).toBeLessThanOrEqual(prize!.y + 1);
+    for (const competition of await competitions.all()) {
+      const [details, prize] = await Promise.all([
+        competition.locator('.competition-info').boundingBox(), competition.locator('.competition-prize').boundingBox()
+      ]);
+      if (size.width > 720) expect(details!.x + details!.width).toBeLessThanOrEqual(prize!.x);
+      else expect(prize!.y + prize!.height).toBeLessThanOrEqual(details!.y + 1);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
