@@ -1,8 +1,7 @@
 import profile from '@/data/profile';
 
-// One marked term is one research direction, so it keeps the term color from
-// end to end and reads as a single unit. Only its head phrases take the weight
-// and the icon, and the first head carries the term's compact solid silhouette.
+// A marked research direction can contain several head phrases. Only the
+// heads are bold, and the first carries the icon.
 const termHeads = [
   { text: 'generative speech enhancement', icon: 'speech', heads: ['generative speech enhancement'] },
   { text: 'diffusion generative modeling', icon: 'diffusion', heads: ['diffusion generative modeling'] },
@@ -19,7 +18,9 @@ function researchTerm(term, key) {
   let cursor = 0;
   for (const [index, head] of heads.entries()) {
     const start = term.indexOf(head, cursor);
-    if (start > cursor) parts.push(term.slice(cursor, start));
+    if (start > cursor) {
+      parts.push(<span key={`${key}-connector-${index}`} class="research-term-connector">{term.slice(cursor, start)}</span>);
+    }
     const [lead, ...rest] = head.split(' ');
     parts.push(<span key={`${key}-${index}`} class="research-term-head">
       {index === 0 && entry ? <span class="research-term-lead"><ResearchTermIcon kind={entry.icon} />{lead}</span> : lead}{rest.length ? ' ' + rest.join(' ') : ''}
