@@ -6,6 +6,7 @@
   pointer-events: none;
   overflow: clip;
   --sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
+  --day-sky-wash: rgb(255 255 255 / .24);
   background: #a8c5dd var(--sky-image) center / cover no-repeat;
 }
 html[data-theme=dark] .home-ref .home-clouds {
@@ -110,8 +111,10 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
   flex: 0 0 25%;
   background: var(--sky-image) center / cover no-repeat;
 }
+/* Contact uses more of the panorama's blue around the reading card. */
+.home-ref:has(.card-contact) .home-clouds { --day-sky-wash: rgb(255 255 255 / .1); }
 html:not([data-theme=dark]) .home-ref .home-clouds-track span {
-  background-image: linear-gradient(rgb(255 255 255 / .24), rgb(255 255 255 / .24)), var(--sky-image);
+  background-image: linear-gradient(var(--day-sky-wash), var(--day-sky-wash)), var(--sky-image);
 }
 .home-ref .home-clouds-track span:nth-child(even) { transform: scaleX(-1); }
 @keyframes sky-drift {

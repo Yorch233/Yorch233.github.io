@@ -95,10 +95,11 @@ work on optional indexing or delegate merely to locate files.
 
 ## Versioning
 
-The versioning baseline is `1.0.0`. Before creating each commit, automatically
-increment the patch number by one (for example, `1.0.0` to `1.0.1`). Update
-`package.json` and both project version entries in `package-lock.json`, and
-include the bump in the same commit.
+Current project version: `1.0.15`.
+
+Before creating each commit, increment the patch number by one. Update the
+current version above, `package.json`, and both project version entries in
+`package-lock.json` in the same commit.
 
 For a small feature release, recommend incrementing the minor number and
 resetting the patch number to zero. For a major change, recommend incrementing
