@@ -10,16 +10,20 @@
   color: var(--about-ink);
 }
 html[data-theme=dark] .home-ref .about-page {
-  --about-term-ink: #b1d0ff;
+  --about-term-ink: #c6deff;
   --about-ink: #edf5ff;
-  --about-hero-fill: rgb(24 40 61 / .78);
-  --about-hero-center: rgb(19 33 51 / .36);
+  --about-hero-fill: rgb(24 40 61 / .38);
+  --about-hero-center: rgb(19 33 51 / .28);
   --about-hero-sheen: linear-gradient(150deg, rgb(210 232 255 / .16), rgb(210 232 255 / .03) 48%, rgb(210 232 255 / .07) 78%, transparent);
   --about-hero-reflection: linear-gradient(to top, rgb(157 194 236 / .1), transparent 140px);
   --about-hero-highlight: rgb(219 236 255 / .32);
-  --about-muted: #c2d4e8;
-  --about-name: #cde3ff;
+  --about-muted: #d8e8fa;
+  --about-name: #d5e8ff;
   --about-matte: #314e6a;
+}
+/* Short phone layouts put more compact text over the brighter cloud bank. */
+@media (max-width: 720px) and (max-height: 480px) {
+  html[data-theme=dark] .home-ref .about-page { --about-hero-fill: rgb(24 40 61 / .46); }
 }
 .home-ref .about-panel {
   min-width: 0;
