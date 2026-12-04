@@ -122,6 +122,32 @@ test('the homepage loader shows its portrait before the sky and full-size portra
 	await expect(page.locator('html')).toHaveClass(/is-revealed/);
 });
 
+test.describe('high-density phone loader', () => {
+	test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+
+	test('shows an embedded portrait while the sharper image loads', async ({ page }) => {
+		let releasePortrait!: () => void;
+		const portraitMayLoad = new Promise<void>(resolve => { releasePortrait = resolve; });
+		await page.route('**/about-reference-portrait-384.webp', async route => {
+			await portraitMayLoad;
+			await route.continue();
+		});
+
+		const picture = page.locator('.page-loader-avatar');
+		const avatar = picture.locator('img');
+		try {
+			await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+			await expect(picture).toBeVisible();
+			await expect(picture).toHaveCSS('width', '128px');
+			await expect(picture).toHaveCSS('background-image', /data:image\/avif/);
+		} finally {
+			releasePortrait();
+		}
+		await expect(avatar).toHaveJSProperty('naturalWidth', 384);
+		await expect(picture).not.toHaveCSS('background-image', /data:image\/avif/);
+	});
+});
+
 test('the homepage sky stays fixed through the loader handoff', async ({ page }) => {
 	await seenWelcome(page);
 	await page.addInitScript(() => {

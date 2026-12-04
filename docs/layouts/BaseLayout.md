@@ -15,7 +15,15 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
   gradually frosted, drifting sky. The paper Demos use a blue spinner on white.
   Set the day or night sky color in the document head before the sky textures
   arrive. Embed the small AVIF portrait in the loader markup so it can paint
-  with the name and progress line. The regular WebP is the format fallback.
+  with the name and progress line. On phones the avatar is 128 CSS pixels
+  wide. High-density phones use the existing 384px WebP, with the embedded
+  portrait visible until it decodes. The sharper image does not gate readiness.
+  The WebP also serves as the format fallback. Use a 4px progress line with
+  white fill on a translucent blue-gray track in light mode and near-white
+  fill in dark mode. The line is
+  160px wide on phones and 200px on desktop, with a viewport cap for narrow
+  windows. On phones, place the name 12px below the avatar and the line 18px
+  below the name.
   The loader holds at least 777 ms, counted after a paint opportunity, and
   otherwise follows the first screen loading: its fonts and images each count
   once, each with a deadline so one stalled file never holds the page. On the

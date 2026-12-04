@@ -111,7 +111,8 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		<div class:list={['page-loader', isHome ? 'page-loader--home' : 'page-loader--demo']} aria-hidden="true">
 			<div class="page-loader-content">
 				{isHome ? <>
-					<picture class="page-loader-avatar">
+					<picture class="page-loader-avatar" style={`--loader-avatar-placeholder: url("${loaderPortrait}")`}>
+						<source media="(max-width: 720px) and (min-resolution: 1.5dppx)" srcset={profile.avatarSmall} />
 						<source type="image/avif" srcset={loaderPortrait} />
 						<img src={profile.avatarSmall} alt="" width="160" height="160" decoding="sync" />
 					</picture>
@@ -126,6 +127,12 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var de = document.documentElement;
 				var loader = document.querySelector('.page-loader');
 				var home = loader.classList.contains('page-loader--home');
+				var avatar = loader.querySelector('.page-loader-avatar img');
+				if (avatar && avatar.decode) {
+					avatar.decode().then(function () {
+						avatar.parentElement.style.removeProperty('--loader-avatar-placeholder');
+					}, function () {});
+				}
 				// The build minifies 520ms to .52s, so read the unit before the number.
 				var milliseconds = function (value) { return (parseFloat(value) || 0) * (/ms\s*$/.test(value) ? 1 : 1000); };
 				var wait = function (promise, ms) { return Promise.race([promise, new Promise(function (resolve) { setTimeout(resolve, ms); })]); };
@@ -160,7 +167,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var pending = [settle(document.fonts ? document.fonts.ready : Promise.resolve())];
 				if (home) {
 					Array.prototype.slice.call(document.querySelectorAll('img')).forEach(function (image) {
-						if (image.loading === 'lazy') return;
+						if (image.loading === 'lazy' || image === avatar) return;
 						total += 1;
 						pending.push(settle(image.decode ? image.decode() : Promise.resolve()));
 					});
