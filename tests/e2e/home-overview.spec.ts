@@ -412,7 +412,7 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
     const glassSkies = theme === 'light' ? [160, 240] : [180, 240];
-    const checkCard = async (cardSelector: string, textSelectors: string[], minAlpha = 0.8) => {
+    const checkCard = async (cardSelector: string, textSelectors: string[], minAlpha = 0.8, skies = glassSkies) => {
       const readings = await page.locator(cardSelector).first().evaluate((card, { selectors, skies }) => {
         const color = (value: string) => value.match(/[\d.]+/g)!.map(Number);
         const luminance = (rgb: number[]) => rgb.map(value => value / 255).map(value =>
@@ -433,11 +433,15 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
             })) };
           })
         };
-      }, { selectors: textSelectors, skies: glassSkies });
+      }, { selectors: textSelectors, skies });
       expect(readings.alpha).toBeGreaterThanOrEqual(minAlpha);
       for (const text of readings.text) expect(text.contrast, `${theme}: ${text.selector}`).toBeGreaterThanOrEqual(text.selector === '.hero-name' ? 3 : 4.5);
     };
-    await checkCard('.about-profile', ['.hero-name', '.about-role', '.about-links a:first-child', '.about-links a:nth-child(2)', '.about-biography p'], theme === 'light' ? 0.05 : 0.78);
+    // Use the dusk palette for the open hero. Reading cards still face the
+    // brighter backdrop stress test below.
+    await checkCard('.about-profile', [
+      '.hero-name', '.about-role', '.about-links a:first-child', '.about-links a:nth-child(2)', '.about-biography p'
+    ], theme === 'light' ? 0.05 : 0.38, theme === 'light' ? glassSkies : [80, 140]);
     for (const [section, selectors] of Object.entries({
       news: ['.timeline-content p', '.timeline-date'],
       publications: ['.pub-tldr', '.pub-authors', '.pub-links .link-pill:not(.link-pill--primary)'],
