@@ -43,8 +43,13 @@ html.js .page-loader:not([hidden]) { display: grid; }
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
-  background: linear-gradient(155deg, #fff, #d7eaff);
+  --loader-avatar-fill: linear-gradient(155deg, #fff, #d7eaff);
+  background: var(--loader-avatar-placeholder, none) center bottom / contain no-repeat,
+    var(--loader-avatar-fill);
   box-shadow: 0 16px 36px rgb(31 69 112 / .22);
+}
+:where(html[data-theme=dark]) .page-loader-avatar {
+  --loader-avatar-fill: linear-gradient(155deg, #d8e6f3, #c4d7ea);
 }
 .page-loader-avatar::after {
   content: '';
@@ -66,7 +71,7 @@ html.js .page-loader:not([hidden]) { display: grid; }
   color: #18385d;
   font: 520 18px/1.4 var(--sans);
 }
-html[data-theme=dark] .page-loader-name { color: #f4f8ff; }
+:where(html[data-theme=dark]) .page-loader-name { color: #f4f8ff; }
 .page-loader-progress {
   position: relative;
   width: min(200px, 60vw);
@@ -87,7 +92,14 @@ html[data-theme=dark] .page-loader-name { color: #f4f8ff; }
   transform-origin: left;
   transition: transform 300ms ease-out;
 }
-html[data-theme=dark] .page-loader-progress { background: rgb(255 255 255 / .28); }
+:where(html[data-theme=dark]) .page-loader-progress { background: rgb(255 255 255 / .28); }
+:where(html[data-theme=dark]) .page-loader-progress > span { background: #f4f8ff; }
+
+@media (max-width: 720px) {
+  .page-loader-avatar { width: 128px; }
+  .page-loader-name { margin-top: 12px; }
+  .page-loader-progress { width: min(160px, 60vw); margin-top: 18px; }
+}
 html.is-ready .page-loader-progress > span { transform: scaleX(1); transition: transform 350ms ease-out; }
 .page-loader-spinner {
   width: 30px;
@@ -121,7 +133,7 @@ html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { vi
 }
 @media (prefers-reduced-transparency: reduce) {
   .page-loader--home { -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
-  .page-loader-avatar { background: #e3f0ff; }
+  .page-loader-avatar { --loader-avatar-fill: #e3f0ff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-loader--home { animation: none; }
