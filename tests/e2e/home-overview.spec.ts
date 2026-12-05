@@ -48,6 +48,39 @@ test('awards group scholarships and competition prizes with their correct years'
   }
 });
 
+test.describe('touch navigation', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('tapping sections leaves headings unfocused while keyboard navigation focuses them', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/about');
+    await expect(page.locator('html')).toHaveClass(/home-hydrated/);
+    await expect(page.locator('html')).toHaveClass(/is-revealed/);
+    const heading = page.locator('.hero-name, #section-heading');
+
+    for (const section of ['news', 'publications', 'awards', 'contact', 'about']) {
+      const destination = page.locator(`.toplink[href="/${section}"]`);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await destination.tap();
+      await expect(page).toHaveURL(new RegExp(`/${section}$`));
+      await expect(destination).toHaveAttribute('aria-current', 'location');
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(heading).not.toBeFocused();
+    }
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/contact$/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(heading).not.toBeFocused();
+
+    await page.locator('.toplink[href="/news"]').press('Enter');
+    await expect(page.locator('#section-heading')).toBeFocused();
+    await page.locator('.toplink[href="/about"]').press('Enter');
+    await expect(page.locator('.hero-name')).toBeFocused();
+  });
+});
+
 test('the hero introduces Qing, preserves the full biography, and restores focus', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
