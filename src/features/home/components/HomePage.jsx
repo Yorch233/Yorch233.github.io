@@ -18,6 +18,7 @@ const TOPICS = [
 const topicFor = (id) => TOPICS.find((topic) => topic.id === id);
 const topicAt = pathname => TOPICS.find(topic => homeHref(topic.id) === pathname)?.id ?? null;
 const currentPath = () => location.pathname + location.hash;
+const COMPACT_SCREEN = '(max-width: 960px)';
 const focusSelector = element => {
 	if (!(element instanceof HTMLElement)) return null;
 	if (element.matches('.toplink[href]') && location.hash !== '#main-content' && document.querySelector('.home-hero')) return `.toplink[href="${CSS.escape(element.getAttribute('href'))}"]`;
@@ -87,7 +88,7 @@ export default function HomePage({ initialSection = '' }) {
 	const focusFrame = useRef(0);
 	const hintPointer = useRef(null);
 	useEffect(() => {
-		const media = matchMedia('(max-width: 960px)');
+		const media = matchMedia(COMPACT_SCREEN);
 		const update = () => setCompactScreen(media.matches);
 		update();
 		media.addEventListener('change', update);
@@ -136,9 +137,10 @@ export default function HomePage({ initialSection = '' }) {
 		// state while the browser still points to the entry being saved.
 		if (readHomeEntry(history.state)?.id === entry.id) history.replaceState(withHomeEntry(history.state, entry), '');
 	}, []);
-	const focusEntry = useCallback(entry => {
+	const focusEntry = useCallback((entry, fallback = true) => {
 		let target = entry.focus ? document.querySelector(entry.focus) : null;
 		if (!target?.getClientRects().length || target.closest('[hidden], [inert]')) {
+			if (!fallback) return;
 			if (entry.topic) target = heading.current;
 			else target = document.querySelector('.hero-name');
 		}
@@ -164,7 +166,7 @@ export default function HomePage({ initialSection = '' }) {
 			const maximum = document.documentElement.scrollHeight - window.innerHeight;
 			if (maximum + 1 >= entry.scrollY || performance.now() - started >= 1500) {
 				window.scrollTo({ top: entry.scrollY, behavior: 'instant' });
-				if (focus) focusEntry(entry);
+				if (focus) focusEntry(entry, !matchMedia(COMPACT_SCREEN).matches);
 				restoring.current = false;
 				return;
 			}
@@ -188,13 +190,11 @@ export default function HomePage({ initialSection = '' }) {
 		url.search = location.search;
 		const changed = writeHistory && location.href !== url.href;
 		if (changed || !currentEntry.current) {
-			// Brand and About Me return to the welcome page and land on the
-			// name; closing a reading card returns to the chip that opened
-			// the section. The selector is stored with the entry so history
-			// restoration keeps the same landing.
-			const focused = landing === 'welcome' ? '.hero-name'
+			// Save a requested focus landing so history restores it. Compact
+			// pointer navigation leaves the entry without a heading landing.
+			const focused = !focus ? null
 				: landing === 'return' ? `.toplink[href="${homeHref(returnTopic.current)}"]`
-					: null;
+					: next ? '#section-heading' : '.hero-name';
 			const entry = {
 				id: `${performance.timeOrigin}-${++entrySequence.current}`,
 				path: writeHistory ? url.pathname : currentPath(),
@@ -216,7 +216,7 @@ export default function HomePage({ initialSection = '' }) {
 		setTopic(next);
 		setSection(destination ?? '');
 		cancelAnimationFrame(focusFrame.current);
-		if (focus || next) {
+		if (writeHistory || focus || next) {
 			restoring.current = true;
 			focusFrame.current = requestAnimationFrame(() => {
 				window.scrollTo({ top: 0, behavior: 'instant' });
@@ -274,7 +274,9 @@ export default function HomePage({ initialSection = '' }) {
 			const homeLink = link.matches('.brand, .home-reading-close');
 			if (!homeLink && !id) return;
 			event.preventDefault();
-			open(homeLink ? null : id, true, true, homeLink ? (link.matches('.brand') ? 'welcome' : 'return') : null);
+			// A keyboard or assistive-technology click has no click count.
+			const focus = event.detail === 0 || !matchMedia(COMPACT_SCREEN).matches;
+			open(homeLink ? null : id, true, focus, link.matches('.home-reading-close') ? 'return' : null);
 		};
 		const scroll = () => {
 			if (!restoring.current && currentEntry.current?.path === currentPath()) currentEntry.current.scrollY = window.scrollY;

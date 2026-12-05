@@ -7,8 +7,10 @@ Source: [`src/features/home/components/HomePage.jsx`](../../../src/features/home
   sharing metadata, selected link, scroll, focus, and content synchronized.
 - [History snapshots](../../../src/features/home/home-history.js) preserve reading position,
   focus, News expansion, and independent abstracts. Preserve native modified
-  clicks and accessible skip links. Home restores focus to the opening
-  navigation link. The brand and About Me lead to the name.
+  clicks and accessible skip links. Desktop and keyboard navigation move
+  focus to the destination heading or return it to the opening link. On
+  compact screens, tapping a destination resets scroll without focusing
+  the heading. Back and Forward restore a saved focus target when available.
 - Incoming reading cards fade and rise 16px without scaling; up to 960px wide
   they only fade in place, because the scroll reset to the top of the new topic
   makes a rise read as a jolt. On initial load the header,
