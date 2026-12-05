@@ -247,7 +247,7 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 			<PublicationAbstract paper={paper} expanded={abstracts[paper.slug] === true} onExpandedChange={onAbstractChange} />
 			<div class="pub-links">
 				<DemoLink paper={paper} />
-				{paper.paper && <a class="link-pill" href={paper.paper} target="_blank" rel="noopener" data-yo-say="Open the published paper on IEEE Xplore."><Icon id="ieee" />IEEE</a>}
+				{paper.paper && <a class="link-pill" href={paper.paper} target="_blank" rel="noopener" aria-label="IEEE" data-yo-say="Open the published paper on IEEE Xplore."><Icon id="ieee" /><span class="compact-action-label">IEEE</span></a>}
 				<a class="link-pill compact-ghost" aria-label="arXiv preprint" title="arXiv preprint" href={paper.arxiv} target="_blank" rel="noopener" data-yo-say={'Read the ' + paper.slug + ' preprint on arXiv.'}><Icon id="arxiv-logo" /><span class="compact-action-label">arXiv</span></a>
 				<a class="link-pill compact-ghost" aria-label="Source code on GitHub" title="Source code on GitHub" href={paper.code} target="_blank" rel="noopener" data-yo-say={'Take a peek at the open-source ' + paper.slug + ' implementation on GitHub!'}><Icon id="github" /><span class="compact-action-label">GitHub</span></a>
 				{paper.huggingface && <a class="link-pill compact-ghost" aria-label="Models on Hugging Face" title="Models on Hugging Face" href={paper.huggingface} target="_blank" rel="noopener" data-yo-say={'Browse the ' + paper.slug + ' models on Hugging Face.'}><Icon id="huggingface" /><span class="compact-action-label">Hugging Face</span></a>}
