@@ -12,13 +12,15 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
   and 180px touch icon. Keep the SVG favicon self-contained. The shared assets
   come from `siteConfig.logo` in [`site.ts`](../../src/config/site.ts), distinct from Yo.
 - The homepage loader shows the avatar, name and progress line above a
-  gradually frosted, drifting sky. The paper Demos use a blue spinner on white.
-  Set the day or night sky color in the document head before the sky textures
-  arrive. Embed the small AVIF portrait in the loader markup so it can paint
-  with the name and progress line. On phones the avatar is 128 CSS pixels
-  wide. High-density phones use the existing 384px WebP, with the embedded
-  portrait visible until it decodes. The sharper image does not gate readiness.
-  The WebP also serves as the format fallback. Use a 4px progress line with
+  gradually frosted, drifting sky. In each tab's first homepage load, start
+  with the paper Demos' blue spinner on white while the sky textures and
+  384px WebP portrait decode. Fade the overlay into the branded loader, using
+  a deadline for stalled assets. Record the transition in session storage so
+  later homepage loads in that tab open directly on the branded loader.
+  Set the day or night sky color in the head. Embed the small AVIF portrait
+  so the branded loader has a fallback before the WebP is ready. Phones use a
+  128px portrait, and high-density phones select the 384px WebP on return visits
+  as well. On return visits, the sharper portrait does not gate readiness. Use a 4px progress line with
   white fill on a translucent blue-gray track in light mode and near-white
   fill in dark mode. The line is
   160px wide on phones and 200px on desktop, with a viewport cap for narrow

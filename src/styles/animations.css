@@ -28,7 +28,20 @@ html.js .page-loader:not([hidden]) { display: grid; }
   from { -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); }
   to { -webkit-backdrop-filter: blur(8px) saturate(1.08); backdrop-filter: blur(8px) saturate(1.08); }
 }
-.page-loader--demo { background: #fff; }
+.page-loader--demo,
+.page-loader-boot { background: #fff; }
+.page-loader-boot {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+.is-loader-boot .page-loader-boot { opacity: 1; visibility: visible; transition: none; }
+html:not(.is-loader-boot) .page-loader-boot .page-loader-spinner { animation-play-state: paused; }
 .page-loader-content {
   display: grid;
   justify-items: center;
@@ -125,7 +138,7 @@ html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { vi
 /* A barely visible first frame lets Chromium register contentful paint during the fade. */
 @keyframes page-surface-in { from { opacity: .001; } }
 @media (forced-colors: active) {
-  .page-loader { background: Canvas; }
+  .page-loader, .page-loader-boot { background: Canvas; }
   .page-loader-spinner { border: 2px solid GrayText; border-top-color: Highlight; }
   .page-loader-name { color: CanvasText; }
   .page-loader-progress { background: GrayText; }
@@ -170,7 +183,7 @@ html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { vi
 
 /* ---------- reduced motion: static loader and instant entrances ---------- */
 @media (prefers-reduced-motion: reduce){
-  html.js .page-loader { transition: none; }
+  html.js .page-loader, .page-loader-boot { transition: none; }
   .page-loader-spinner,
   html.is-revealing :is(.rsb-page, .cof-page) { animation: none; }
   *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
