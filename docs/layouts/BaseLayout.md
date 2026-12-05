@@ -14,13 +14,14 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
 - The homepage loader shows the avatar, name and progress line above a
   gradually frosted, drifting sky. In each tab's first homepage load, start
   with the paper Demos' blue spinner on white while the sky textures and
-  384px WebP portrait decode. Fade the overlay into the branded loader, using
+  768px AVIF portrait decode. Fade the overlay into the branded loader, using
   a deadline for stalled assets. Record the transition in session storage so
   later homepage loads in that tab open directly on the branded loader.
   Set the day or night sky color in the head. Embed the small AVIF portrait
-  so the branded loader has a fallback before the WebP is ready. Phones use a
-  128px portrait, and high-density phones select the 384px WebP on return visits
-  as well. On return visits, the sharper portrait does not gate readiness. Use a 4px progress line with
+  so the branded loader has a fallback before the larger image is ready. Phones use a
+  128px portrait, and high-density screens select the 768px AVIF on return visits
+  as well, with WebP for browsers that lack AVIF support. On return visits,
+  the sharper portrait does not gate readiness. Use a 4px progress line with
   white fill on a translucent blue-gray track in light mode and near-white
   fill in dark mode. The line is
   160px wide on phones and 200px on desktop, with a viewport cap for narrow

@@ -9,6 +9,11 @@ for (const width of [384, 768]) {
 	await sharp(fileURLToPath(source)).resize({ width, withoutEnlargement: true }).webp({ quality: 90 }).toFile(fileURLToPath(output));
 }
 
+await sharp(fileURLToPath(source))
+	.resize({ width: 768, withoutEnlargement: true })
+	.avif({ quality: 74, effort: 7, chromaSubsampling: '4:4:4' })
+	.toFile(fileURLToPath(new URL('../public/profile/loader-portrait-768.avif', import.meta.url)));
+
 const loaderPortrait = await sharp(fileURLToPath(source))
 	.resize({ width: 160, withoutEnlargement: true })
 	.avif({ quality: 49, effort: 7, chromaSubsampling: '4:2:0' })

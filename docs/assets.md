@@ -23,8 +23,8 @@ npm run profile:build
 ```
 
 The profile command generates the 384px and 768px portraits from the original.
-It also generates the small loader portrait beside BaseLayout for embedding in
-the homepage HTML.
+It also generates a 768px AVIF for the loader and the small portrait beside
+BaseLayout for embedding in the homepage HTML.
 Keep the original as the homepage sharing image. The logo command generates
 the self-contained favicon, touch icon, and static Yo exports.
 
