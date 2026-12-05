@@ -126,11 +126,12 @@ html[data-theme=dark] .home-ref .home-reading-card { --panel-glass-fill: rgb(24 
   .home-ref .home-reading-card .card-body { padding-inline: 16px; }
 }
 
-/* Resource actions keep their touch targets when phones show only icons. */
+/* Phones show icons for secondary actions while keeping the Demo label. */
 @media (max-width: 720px) {
   .home-ref .home-reading-card-head h2 { font-size: 22px; line-height: 1.25; }
   .home-ref .pub-links { gap: 4px; align-items: center; }
   .home-ref .pub-links .link-pill { min-width: 44px; padding-inline: 0; }
+  .home-ref .pub-links .pub-demo-link { padding-inline: 12px; white-space: nowrap; }
   .home-ref .pub-links .link-pill .icon { width: 20px; height: 20px; }
   .home-ref .pub-links .compact-action-label { display: none; }
 }

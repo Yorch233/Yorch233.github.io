@@ -39,7 +39,7 @@ export default function DemoLink({ paper }) {
 		], { duration: 360, easing: 'cubic-bezier(.22,.7,.22,1)', fill: 'forwards' }));
 	};
 
-	return <a class="link-pill link-pill--primary pub-demo-link" href={paper.demo} aria-label={paper.demoLabel}
+	return <a class="link-pill link-pill--primary pub-demo-link" href={paper.demo}
 		onPointerEnter={event => { if (event.pointerType === 'touch') return; hovered.current = true; play(event.currentTarget); }}
 		onPointerLeave={() => { hovered.current = false; if (!focused.current) reset(); }}
 		onFocus={event => {
@@ -49,6 +49,6 @@ export default function DemoLink({ paper }) {
 		}}
 		onBlur={() => { focused.current = false; if (!hovered.current) reset(); }}
 		data-yo-say={paper.slug === 'RSB' ? 'Want to hear the difference? Let’s try the RSB Demo.' : 'Let’s explore the CoF Demo and its results.'}>
-		<UiIcon id={paper.demoIcon} /><span class="compact-action-label">{paper.demoLabel}</span>
+		<UiIcon id={paper.demoIcon} /><span>{paper.demoLabel}</span>
 	</a>;
 }

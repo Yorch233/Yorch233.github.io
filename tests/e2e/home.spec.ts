@@ -652,7 +652,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await waitForExpr(page, "location.hash === '' && !!document.querySelector('.home-overview')", 'Forward did not restore the home page.');
 		await page.evaluate("document.querySelector('.toplink[href=\"/publications\"]').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.card-body .pub')", 'Publications content never appeared.', 3000);
-		await check(page, "!document.querySelector('.card-skel') && [...document.querySelectorAll('.pub-links .link-pill--primary')].every(a => a.textContent.trim() === 'Demo')", 'Local content is delayed or the CoF destination is misleading.');
+		await check(page, "!document.querySelector('.card-skel') && [...document.querySelectorAll('.pub-links .link-pill--primary')].every(a => a.textContent.trim() === 'View Demo')", 'Local content is delayed or the CoF destination is misleading.');
 		await page.evaluate("document.querySelector('.brand').click(); true");
 		await waitForExpr(page, "!!document.querySelector('.home-overview')", 'The brand click never returned home.');
 		expect(requests.some(url => url.includes('/fonts/MiSans-Latin-VF.woff2')), 'The bundled MiSans Latin font never loaded.').toBe(true);

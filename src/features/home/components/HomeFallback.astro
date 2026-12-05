@@ -31,7 +31,7 @@ const { section } = Astro.props;
       <p><strong>TLDR:</strong> {paper.tldr}</p>
       <details><summary>Abstract</summary><p>{paper.abstract}</p></details>
       <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
-      <p><a href={paper.demo}>Demo</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
+      <p><a href={paper.demo}>{paper.demoLabel}</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
     </article>)}
   </section>}
   {section === 'awards' && <section class="home-static-section" aria-labelledby="static-awards-title">
