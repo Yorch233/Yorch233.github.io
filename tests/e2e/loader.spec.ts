@@ -100,7 +100,7 @@ test('a first visit waits for the sky and sharp portrait behind the white spinne
 		await skyMayLoad;
 		await route.continue();
 	});
-	await page.route('**/about-reference-portrait-384.webp', async route => {
+	await page.route('**/loader-portrait-768.avif', async route => {
 		await portraitMayLoad;
 		await route.continue();
 	});
@@ -118,7 +118,7 @@ test('a first visit waits for the sky and sharp portrait behind the white spinne
 		await expect(portrait).toHaveJSProperty('naturalWidth', 0);
 		releasePortrait();
 		await expect(html).not.toHaveClass(/is-loader-boot/);
-		await expect(portrait).toHaveJSProperty('naturalWidth', 384);
+		await expect(portrait).toHaveJSProperty('naturalWidth', 768);
 		await expect(page.locator('.page-loader--home')).toBeVisible();
 		await expect(html).toHaveClass(/is-revealed/);
 		await page.reload({ waitUntil: 'domcontentloaded' });
@@ -175,7 +175,7 @@ test.describe('high-density phone loader', () => {
 		await seenBoot(page);
 		let releasePortrait!: () => void;
 		const portraitMayLoad = new Promise<void>(resolve => { releasePortrait = resolve; });
-		await page.route('**/about-reference-portrait-384.webp', async route => {
+		await page.route('**/loader-portrait-768.avif', async route => {
 			await portraitMayLoad;
 			await route.continue();
 		});
@@ -190,7 +190,7 @@ test.describe('high-density phone loader', () => {
 		} finally {
 			releasePortrait();
 		}
-		await expect(avatar).toHaveJSProperty('naturalWidth', 384);
+		await expect(avatar).toHaveJSProperty('naturalWidth', 768);
 		await expect(picture).not.toHaveCSS('background-image', /data:image\/avif/);
 	});
 });

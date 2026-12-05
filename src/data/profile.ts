@@ -36,6 +36,7 @@ export interface Award {
 export interface Profile {
   avatar: string;
   avatarSmall: string;
+  avatarLarge: string;
   avatarSrcset: string;
   avatarSizes: string;
   name: string;
@@ -52,10 +53,14 @@ export const awardGroups = [
   { kind: "competition", title: "Competitions", yoHint: "Here are Qing's competition awards." }
 ] satisfies AwardGroup[];
 
+const avatarSmall = "/profile/about-reference-portrait-384.webp";
+const avatarLarge = "/profile/about-reference-portrait-768.webp";
+
 export default {
   "avatar": "/profile/about-reference-portrait.webp",
-  "avatarSmall": "/profile/about-reference-portrait-384.webp",
-  "avatarSrcset": "/profile/about-reference-portrait-384.webp 384w, /profile/about-reference-portrait-768.webp 768w",
+  avatarSmall,
+  avatarLarge,
+  "avatarSrcset": `${avatarSmall} 384w, ${avatarLarge} 768w`,
   "avatarSizes": "(min-width: 1320px) 363px, (min-width: 961px) 27.5vw, 150px",
   "name": "Qing Yao",
   "heroRole": "Jiangsu University",
