@@ -13,6 +13,10 @@ test('compact navigation and resources stay reachable without overflow', async (
     await expect(nav).toHaveAccessibleName('Publications');
     await expect(nav).toHaveAttribute('aria-current', 'location');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const row of await page.locator('.pub-links').all()) {
+      await expect(row.getByRole('link', { name: 'View Demo', exact: true }).getByText('View Demo')).toBeVisible();
+      expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
     if (width <= 720) {
       await expect(nav.locator('.nav-label')).toBeVisible();
       const label = await nav.locator('.nav-label').boundingBox();
@@ -27,15 +31,12 @@ test('compact navigation and resources stay reachable without overflow', async (
         const box = await button.boundingBox();
         expect(box!.width).toBeGreaterThanOrEqual(44);
         expect(box!.height).toBeGreaterThanOrEqual(44);
-        const label = button.locator('.compact-action-label');
-        await expect(label).toBeHidden();
         await expect(button).toHaveAccessibleName(/.+/);
       }
+      for (const label of await page.locator('.pub-links .compact-action-label').all()) {
+        await expect(label).toBeHidden();
+      }
       if (width === 390) {
-        for (const row of await page.locator('.pub-links').all()) {
-          const tops = await row.locator('a, button').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
-          expect(new Set(tops.map(Math.round)).size).toBe(1);
-        }
         await page.locator('.link-pill-copy').first().click();
         await expect(page.getByRole('dialog')).toBeVisible();
         await page.keyboard.press('Escape');

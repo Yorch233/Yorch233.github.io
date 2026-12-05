@@ -10,6 +10,7 @@ test.describe('Homepage without JavaScript', () => {
     await expect(active).toHaveAttribute('href', '/publications');
     const fallback = page.locator('.home-static-fallback');
     for (const paper of publications) await expect(fallback.getByText(paper.title, { exact: true })).toBeVisible();
+    await expect(fallback.getByRole('link', { name: 'View Demo', exact: true })).toHaveCount(publications.length);
     const abstract = fallback.locator('details').first();
     await abstract.locator('summary').click();
     await expect(abstract.locator('p')).toBeVisible();
