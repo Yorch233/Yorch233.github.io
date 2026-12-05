@@ -54,6 +54,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				@media screen and (forced-colors: none) {
 					html.is-loading[data-theme=light] { background-color: #a8c5dd; }
 					html.is-loading[data-theme=dark] { background-color: #111b2b; }
+					html.is-loading.is-loader-boot { background-color: #fff; }
 				}
 			</style>
 			<script is:inline>
@@ -62,6 +63,9 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 					try { theme = localStorage.getItem('home-theme.v1'); } catch {}
 					if (theme !== 'light' && theme !== 'dark') theme = 'light';
 					document.documentElement.dataset.theme = theme;
+					try {
+						if (!sessionStorage.getItem('home-loader-seen')) document.documentElement.classList.add('is-loader-boot');
+					} catch {}
 					document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#111b2b' : '#f7faff');
 				})();
 			</script>
@@ -109,6 +113,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 	</head>
 	<body class={bodyClass}>
 		<div class:list={['page-loader', isHome ? 'page-loader--home' : 'page-loader--demo']} aria-hidden="true">
+			{isHome && <div class="page-loader-boot"><span class="page-loader-spinner"></span></div>}
 			<div class="page-loader-content">
 				{isHome ? <>
 					<picture class="page-loader-avatar" style={`--loader-avatar-placeholder: url("${loaderPortrait}")`}>
@@ -128,14 +133,15 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var loader = document.querySelector('.page-loader');
 				var home = loader.classList.contains('page-loader--home');
 				var avatar = loader.querySelector('.page-loader-avatar img');
-				if (avatar && avatar.decode) {
-					avatar.decode().then(function () {
-						avatar.parentElement.style.removeProperty('--loader-avatar-placeholder');
-					}, function () {});
-				}
+				var boot = de.classList.contains('is-loader-boot');
+				if (boot) avatar.parentElement.querySelector('source').removeAttribute('media');
+				var avatarReady = avatar && avatar.decode ? avatar.decode().then(function () {
+					avatar.parentElement.style.removeProperty('--loader-avatar-placeholder');
+				}, function () {}) : Promise.resolve();
 				// The build minifies 520ms to .52s, so read the unit before the number.
 				var milliseconds = function (value) { return (parseFloat(value) || 0) * (/ms\s*$/.test(value) ? 1 : 1000); };
-				var wait = function (promise, ms) { return Promise.race([promise, new Promise(function (resolve) { setTimeout(resolve, ms); })]); };
+				var delay = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+				var wait = function (promise, ms) { return Promise.race([promise, delay(ms)]); };
 				var ready = function () {
 					var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 					var duration = milliseconds(getComputedStyle(loader).getPropertyValue('--loader-handoff'));
@@ -165,6 +171,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var advance = function () { done += 1; loader.style.setProperty('--loader-progress', String(Math.min(.92, done / total))); };
 				var settle = function (promise) { return wait(promise.catch(function () {}), 2500).then(advance); };
 				var pending = [settle(document.fonts ? document.fonts.ready : Promise.resolve())];
+				var skyReady = [];
 				if (home) {
 					Array.prototype.slice.call(document.querySelectorAll('img')).forEach(function (image) {
 						if (image.loading === 'lazy' || image === avatar) return;
@@ -176,16 +183,22 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 						var image = new Image();
 						total += 1;
 						image.src = link.href;
-						pending.push(settle(image.decode ? image.decode() : Promise.resolve()));
+						skyReady.push(settle(image.decode ? image.decode() : Promise.resolve()));
 					});
 				}
-				// Start the minimum after a paint opportunity, including reduced motion.
-				var minimumVisible = new Promise(function (resolve) {
-					requestAnimationFrame(function () {
-						requestAnimationFrame(function () { setTimeout(resolve, 777); });
-					});
+				// Share the original minimum across both stages, with a short branded
+				// hold if the white overlay was still up near the end of loading.
+				var painted = new Promise(function (resolve) {
+					requestAnimationFrame(function () { requestAnimationFrame(resolve); });
 				});
-				Promise.all([wait(Promise.all(pending), 4000), minimumVisible]).then(ready);
+				var minimumVisible = painted.then(function () { return delay(777); });
+				var branded = boot ? Promise.all([painted.then(function () { return delay(120); }),
+					wait(avatarReady, 2500), Promise.all(skyReady)]).then(function () {
+					de.classList.remove('is-loader-boot');
+					try { sessionStorage.setItem('home-loader-seen', '1'); } catch {}
+					return delay(300);
+				}) : Promise.resolve();
+				Promise.all([wait(Promise.all(pending.concat(skyReady)), 4000), minimumVisible, branded]).then(ready);
 			})();
 		</script>
 	</body>

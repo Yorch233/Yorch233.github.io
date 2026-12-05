@@ -1,10 +1,14 @@
+import type { Page } from '@playwright/test';
 import { expect, instrumentLoader, seenWelcome, test } from './helpers';
+
+const seenBoot = (page: Page) => page.addInitScript(() => sessionStorage.setItem('home-loader-seen', '1'));
 
 for (const path of ['/', '/RSB/', '/CoF/']) {
 	const home = path === '/';
 
 	test(`${path} opens with its own loader and fades into the page in place`, async ({ page }) => {
 		await instrumentLoader(page);
+		if (home) await seenBoot(page);
 		await page.goto(path, { waitUntil: 'domcontentloaded' });
 		const loader = page.locator('.page-loader');
 		const surface = page.locator(home ? '.layout' : 'main');
@@ -33,7 +37,7 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 			await expect(loader).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.08)');
 			await expect(loader).toHaveCSS('background-color', 'rgba(32, 50, 78, 0.16)');
 			await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-name', 'sky-drift');
-			await expect(loader.locator('.page-loader-spinner')).toHaveCount(0);
+			await expect(loader.locator('.page-loader-boot')).toBeHidden();
 			await expect(loader.locator('.page-loader-avatar img')).toHaveCount(1);
 			await expect(loader.locator('.page-loader-name')).toHaveText('Qing Yao');
 			await expect(loader.locator('.page-loader-progress')).toHaveCount(1);
@@ -79,12 +83,53 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 	test(`${path} keeps the loader static with reduced motion`, async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto(path, { waitUntil: 'domcontentloaded' });
-		const indicator = page.locator(home ? '.page-loader-progress > span' : '.page-loader-spinner');
+		const indicator = page.locator('.page-loader-spinner');
 		await expect(indicator).toHaveCSS('animation-name', 'none');
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
 		await expect(page.locator('.page-loader')).toBeHidden();
 	});
 }
+
+test('a first visit waits for the sky and sharp portrait behind the white spinner, then skips it on reload', async ({ page }) => {
+	await seenWelcome(page);
+	let releaseSky!: () => void;
+	let releasePortrait!: () => void;
+	const skyMayLoad = new Promise<void>(resolve => { releaseSky = resolve; });
+	const portraitMayLoad = new Promise<void>(resolve => { releasePortrait = resolve; });
+	await page.route('**/backgrounds/*.webp', async route => {
+		await skyMayLoad;
+		await route.continue();
+	});
+	await page.route('**/about-reference-portrait-384.webp', async route => {
+		await portraitMayLoad;
+		await route.continue();
+	});
+	const html = page.locator('html');
+	const boot = page.locator('.page-loader-boot');
+	const portrait = page.locator('.page-loader-avatar img');
+	try {
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		await expect(boot).toBeVisible();
+		await expect(boot).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+		await expect(boot.locator('.page-loader-spinner')).toHaveCSS('animation-name', 'loader-spin');
+		await expect(boot.locator('.page-loader-spinner')).toHaveCSS('border-right-color', 'rgb(47, 104, 196)');
+		releaseSky();
+		await expect(html).toHaveClass(/is-loader-boot/);
+		await expect(portrait).toHaveJSProperty('naturalWidth', 0);
+		releasePortrait();
+		await expect(html).not.toHaveClass(/is-loader-boot/);
+		await expect(portrait).toHaveJSProperty('naturalWidth', 384);
+		await expect(page.locator('.page-loader--home')).toBeVisible();
+		await expect(html).toHaveClass(/is-revealed/);
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await expect(boot).toBeHidden();
+		await expect(portrait).toHaveJSProperty('naturalWidth', 160);
+		await expect(html).toHaveClass(/is-revealed/);
+	} finally {
+		releaseSky();
+		releasePortrait();
+	}
+});
 
 test('the homepage loader follows loading instead of a timer', async ({ page }) => {
 	await instrumentLoader(page);
@@ -98,8 +143,9 @@ test('the homepage loader follows loading instead of a timer', async ({ page }) 
 	expect(await page.evaluate(() => window.__loaderVisibleDuration ?? 0)).toBeGreaterThanOrEqual(1100);
 });
 
-test('the homepage loader shows its portrait before the sky and full-size portrait arrive', async ({ page }) => {
+test('the returning homepage loader shows its portrait before other images arrive', async ({ page }) => {
 	await seenWelcome(page);
+	await seenBoot(page);
 	let releaseImages!: () => void;
 	const imagesMayLoad = new Promise<void>(resolve => { releaseImages = resolve; });
 	await page.route(/\/(?:backgrounds\/[^/]+|profile\/about-reference-portrait-\d+)\.webp$/, async route => {
@@ -125,7 +171,8 @@ test('the homepage loader shows its portrait before the sky and full-size portra
 test.describe('high-density phone loader', () => {
 	test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
 
-	test('shows an embedded portrait while the sharper image loads', async ({ page }) => {
+	test('shows an embedded portrait while the sharper image loads on a return visit', async ({ page }) => {
+		await seenBoot(page);
 		let releasePortrait!: () => void;
 		const portraitMayLoad = new Promise<void>(resolve => { releasePortrait = resolve; });
 		await page.route('**/about-reference-portrait-384.webp', async route => {
