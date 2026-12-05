@@ -141,18 +141,14 @@ test.describe('Yo mascot life, narration & actions', () => {
 		// including nested icons, rich-text links and controls updated in place.
 		const hoverYo = async (selector: string, expected: string) => {
 			await page.mouse.move(0, 0);
-			/* Card entrances and the abstract Collapse animate height; hover once that
-			   motion settles so the pointer lands on the intended element. */
-			await page.evaluate(`Promise.all([...document.querySelectorAll('.home-reading-card *')].flatMap(node => node.getAnimations().filter(animation => animation.effect?.getTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})))).then(() => true)`);
-			await page.evaluate(`document.activeElement?.blur(); document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center',behavior:'instant'}); true`);
-			const pointOf = () => page.evaluate<{ x: number; y: number }>(`(() => {const rect=document.querySelector(${JSON.stringify(selector)}).getClientRects()[0];return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};})()`);
-			const overTarget = (point: { x: number; y: number }) => page.evaluate<boolean>(`(() => { const hit = document.elementFromPoint(${point.x}, ${point.y}); const target = document.querySelector(${JSON.stringify(selector)}); return Boolean(hit && target && (target === hit || target.contains(hit) || hit.contains(target))); })()`);
-			let point = await pointOf();
-			for (let attempt = 0; attempt < 20 && !(await overTarget(point)); attempt++) {
-				await page.waitForTimeout(80);
-				point = await pointOf();
-			}
-			await page.mouse.move(point.x, point.y);
+			// Include the card itself: its entrance moves every hover target.
+			await page.locator('.home-reading-card').evaluateAll(async cards => {
+				await Promise.allSettled(cards.flatMap(card => card.getAnimations({ subtree: true })
+					.filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+					.map(animation => animation.finished)));
+			});
+			await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+			await page.locator(selector).first().hover();
 			await waitForExpr(page, `getComputedStyle(document.querySelector('.yo-companion-bubble')).visibility === 'visible' && document.querySelector('.yo-companion-bubble').textContent.includes(${JSON.stringify(expected)})`, `Hover narration never appeared for ${selector}.`);
 		};
 		const hoverCases: Array<[string, Array<[string, string]>]> = [
