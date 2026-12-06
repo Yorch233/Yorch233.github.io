@@ -313,10 +313,23 @@ html[data-theme=dark] .home-ref .award-title--honored { --gold: #efc451; }
   .home-ref .scholarship-list > li:not(.scholarship-featured) + li { border: 0; }
   .home-ref .scholarship-list > li:last-child { padding-bottom: 20px; }
   .home-ref .scholarship-list :is(.award-title, .award-static-title) { margin: 0; }
-  .home-ref .competition-award { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .home-ref .competition-prize { grid-row: 1; justify-content: flex-start; }
-  .home-ref .award-title-artwork { gap: 6px; }
-  .home-ref .award-olive { width: 16px; height: 28px; }
+  .home-ref .competition-award { grid-template-columns: max-content auto minmax(0, 1fr); gap: 6px 8px; }
+  .home-ref .competition-award :is(.competition-info, .award-tags) { display: contents; }
+  .home-ref .competition-award :is(.competition-info, .award-tags) > * { grid-column: 1 / -1; }
+  .home-ref .competition-award .competition-info > time { grid-area: 1 / 1; margin: 0; }
+  .home-ref .competition-award .award-tags .award-role { grid-area: 1 / 2; justify-self: start; }
+  .home-ref .competition-info .award-category { margin: 0; }
+  .home-ref .competition-award .award-topic { justify-self: start; margin-top: 2px; }
+  .home-ref .competition-prize { grid-area: 1 / 3; justify-self: end; }
+  .home-ref .competition-prize .award-title-artwork { gap: 4px; text-align: end; }
+  .home-ref .competition-prize .award-olive { width: 14px; height: 24px; }
+}
+@media (max-width: 420px) {
+  .home-ref .competition-prize .award-title { font-size: var(--text-1); }
+}
+@media (max-width: 380px) {
+  .home-ref .competition-info > time { font-size: var(--text-1); }
+  .home-ref .competition-award .award-role { padding-inline: 6px; }
 }
 @media (max-width: 480px) {
   .home-ref .scholarship-list > .scholarship-featured { grid-template-areas: 'date mark' 'title title'; }

@@ -15,7 +15,9 @@ labels live in [`profile.js`](../../src/data/profile.ts).
 - Place the competition year and title at the left, with track and role/topic
   tags below, and the gold National First Prize with laurels at the right.
   At 961px and above the year aligns with the first line of the event title.
-  At 720px and below, place the prize above the year and event title.
+  At 720px and below, place the year and role together on the left of the first
+  row and the gold prize on the right. Give the event title, track, and topic
+  the full width below.
 - Keep the scholarship artwork and gold prize static. Keep the project topic
   visible without a disclosure. Chinese competition names use the shared
   [tooltip markup](../features/home/NewsDetails.md).
