@@ -26,7 +26,7 @@ test('awards group scholarships and competition prizes with their correct years'
   await expect(competitions.locator('.award-topic')).toHaveCount(2);
   await expect(competitions.locator('.award-tags .award-role')).toHaveText(['Team leader', 'Team leader']);
 
-  for (const size of [{ width: 1280, height: 800 }, { width: 320, height: 667 }, { width: 667, height: 375 }, { width: 640, height: 400 }]) {
+  for (const size of [{ width: 1280, height: 800 }, { width: 404, height: 844 }, { width: 320, height: 667 }, { width: 667, height: 375 }, { width: 640, height: 400 }]) {
     await page.setViewportSize(size);
     for (const award of await page.locator('.awards > li').all()) {
       await award.scrollIntoViewIfNeeded();
@@ -38,11 +38,30 @@ test('awards group scholarships and competition prizes with their correct years'
     if (size.width > 720) expect(date!.x + date!.width).toBeLessThanOrEqual(title!.x);
     else expect(date!.y + date!.height).toBeLessThanOrEqual(title!.y + 1);
     for (const competition of await competitions.all()) {
-      const [details, prize] = await Promise.all([
-        competition.locator('.competition-info').boundingBox(), competition.locator('.competition-prize').boundingBox()
-      ]);
-      if (size.width > 720) expect(details!.x + details!.width).toBeLessThanOrEqual(prize!.x);
-      else expect(prize!.y + prize!.height).toBeLessThanOrEqual(details!.y + 1);
+      const prize = (await competition.locator('.competition-prize').boundingBox())!;
+      if (size.width > 720) {
+        const details = (await competition.locator('.competition-info').boundingBox())!;
+        expect(details.x + details.width).toBeLessThanOrEqual(prize.x);
+      } else {
+        const [year, role, event] = await Promise.all(
+          ['time', '.award-role', '.award-event'].map(selector => competition.locator(selector).boundingBox())
+        );
+        expect(year!.x + year!.width).toBeLessThanOrEqual(role!.x);
+        expect(role!.x + role!.width).toBeLessThanOrEqual(prize.x);
+        for (const item of [year!, role!]) {
+          expect(Math.abs(item.y + item.height / 2 - (prize.y + prize.height / 2))).toBeLessThanOrEqual(1);
+        }
+        expect(prize.y + prize.height).toBeLessThanOrEqual(event!.y);
+        expect(prize.x + prize.width).toBeCloseTo(event!.x + event!.width, 0);
+        if (size.width === 404) {
+          const lineCount = await competition.locator('.award-title-artwork > span').evaluate(label => {
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            return range.getClientRects().length;
+          });
+          expect(lineCount).toBe(1);
+        }
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
