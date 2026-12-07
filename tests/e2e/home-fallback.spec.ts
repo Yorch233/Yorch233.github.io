@@ -1,5 +1,6 @@
 import { expect, test } from './helpers';
 import { publications } from '@/data/publications';
+import profile from '@/data/profile';
 
 test.describe('Homepage without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -9,7 +10,14 @@ test.describe('Homepage without JavaScript', () => {
     const active = page.locator('.toplink[aria-current]');
     await expect(active).toHaveAttribute('href', '/publications');
     const fallback = page.locator('.home-static-fallback');
-    for (const paper of publications) await expect(fallback.getByText(paper.title, { exact: true })).toBeVisible();
+    const papers = fallback.locator('.home-static-paper');
+    for (const [index, paper] of publications.entries()) {
+      const article = papers.nth(index);
+      await expect(article.getByText(paper.title, { exact: true })).toBeVisible();
+      await expect(article.getByText(paper.year, { exact: true })).toBeVisible();
+      await expect(article.getByText(paper.badge, { exact: true })).toBeVisible();
+      if ('paper' in paper && paper.paper) await expect(article.getByRole('link', { name: 'IEEE', exact: true })).toHaveAttribute('href', paper.paper);
+    }
     await expect(fallback.getByRole('link', { name: 'View Demo', exact: true })).toHaveCount(publications.length);
     const abstract = fallback.locator('details').first();
     await abstract.locator('summary').click();
@@ -30,6 +38,19 @@ test.describe('Homepage without JavaScript', () => {
     ]);
     await expect(scholarships.locator('p')).toHaveCount(0);
     await expect(awardGroups.nth(1).locator('.home-static-date')).toHaveText(['2025', '2023']);
+    const competitionAwards = profile.awards.filter(award => award.kind === 'competition');
+    const competitions = awardGroups.nth(1).locator('.competition-award');
+    await expect(competitions).toHaveCount(competitionAwards.length);
+    for (const [index, award] of competitionAwards.entries()) {
+      const competition = competitions.nth(index);
+      await expect(competition.locator('.award-event')).toHaveText(award.competition);
+      await expect(competition.locator('.award-category')).toHaveText(award.category);
+      await expect(competition.locator('.award-role')).toHaveText(award.role);
+      await expect(competition.locator('.award-topic')).toContainText(award.topic);
+      await expect(competition.locator('.competition-prize')).toContainText(award.title);
+      await expect(competition).not.toContainText(award.contribution);
+      await expect(competition).not.toContainText(award.technologies);
+    }
     await page.locator('.toplink[href="/contact"]').click();
     await expect(page).toHaveURL(/\/contact\/?$/);
     await expect(page.locator('.toplink[aria-current]')).toHaveAttribute('href', '/contact');
