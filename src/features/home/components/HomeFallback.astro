@@ -3,7 +3,7 @@ import profile, { awardGroups } from '@/data/profile';
 import { publications } from '@/data/publications';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { AwardTitle, ScholarshipTitle } from './HomeCards.jsx';
-import { NewsEntry, newsAwards } from './NewsDetails.jsx';
+import { AwardCompetition, NewsEntry, newsAwards } from './NewsDetails.jsx';
 
 const { section } = Astro.props;
 ---
@@ -25,13 +25,14 @@ const { section } = Astro.props;
   {section === 'publications' && <section class="home-static-section" aria-labelledby="static-publications-title">
     <h2 id="static-publications-title">Publications</h2>
     {publications.map(paper => <article class="home-static-paper">
+      <p><span>{paper.year}</span> <span>{paper.badge}</span></p>
       <h3><a href={paper.paper ?? paper.arxiv}>{paper.title}</a></h3>
       <p>{paper.authors.map(author => author.name).join(', ')}</p>
       <p>{paper.venueFull}</p>
       <p><strong>TLDR:</strong> {paper.tldr}</p>
       <details><summary>Abstract</summary><p>{paper.abstract}</p></details>
       <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
-      <p><a href={paper.demo}>{paper.demoLabel}</a> · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
+      <p><a href={paper.demo}>{paper.demoLabel}</a>{paper.paper && <> · <a href={paper.paper}>IEEE</a></>} · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
     </article>)}
   </section>}
   {section === 'awards' && <section class="home-static-section" aria-labelledby="static-awards-title">
@@ -46,13 +47,12 @@ const { section } = Astro.props;
         </li> : <li class="competition-award">
           <div class="competition-info">
             <time class="home-static-date" datetime={award.date}>{award.date}</time>
-            {award.competition && <h4 class="award-event">{award.competition}</h4>}
+            {award.competition && <h4 class="award-event"><AwardCompetition item={award} includeCategory={false} /></h4>}
             {award.category && <p class="award-category">{award.category}</p>}
             {(award.role || award.topic) && <div class="award-tags">
               {award.role && <span class="award-role">{award.role}</span>}
               {award.topic && <span class="award-topic"><span class="award-topic-label">Topic</span>{award.topic}</span>}
             </div>}
-            {award.contribution && <p>{award.contribution}</p>}{award.technologies && <p>{award.technologies}</p>}
           </div>
           <div class="competition-prize"><div class:list={['award-title', { 'award-title--honored': award.title === 'National First Prize' }]}><AwardTitle title={award.title} laurels={award.title === 'National First Prize'} /></div></div>
         </li>)}
