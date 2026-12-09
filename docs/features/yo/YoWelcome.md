@@ -2,12 +2,15 @@
 
 Source: [`src/features/yo/components/YoWelcome.jsx`](../../../src/features/yo/components/YoWelcome.jsx).
 
-- After the page loader finishes, greet a first-time visitor with a compact,
-  translucent glass notice at the center of the viewport. The manual popover
+- As the page loader fades, greet a first-time visitor with a compact,
+  translucent glass notice horizontally centered in the upper viewport, with
+  a soft blurred glow separating it from the page. The manual popover
   keeps it in the browser's top layer, above navigation and open dialogs.
   Show the same message and decorative Fluffy artwork on desktop and compact
   screens, including direct reading links.
-- On entry, a soft reflection expands over the glass as the greeting appears.
+- On entry, a full-screen frosted veil bridges the loader handoff, then contracts toward the notice and fades,
+  while a contrast-colored glow separates the notice from the page. A soft
+  reflection expands over the glass as the greeting appears.
   At the end of its four-second display, the text fades while the reflection
   lifts and dissolves. Fade the backdrop lens in place.
   With reduced motion, the notice appears and disappears without animation.
@@ -17,5 +20,6 @@ Source: [`src/features/yo/components/YoWelcome.jsx`](../../../src/features/yo/co
   A background tab waits until it is visible before showing the notice.
 - Store that the greeting was shown with `yo-welcome.v1`. Verify the timing,
   navigation and responsive layout in [the welcome spec](../../../tests/e2e/welcome.spec.ts).
-- After the notice disappears, Yo enters from the right edge. Returning
-  visitors see him without waiting for the notice.
+- While the notice is visible, Yo waits offscreen; after it disappears, he
+  enters from the right edge. Returning visitors see him without waiting for
+  the notice.

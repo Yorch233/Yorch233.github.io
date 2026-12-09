@@ -147,6 +147,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 					var duration = milliseconds(getComputedStyle(loader).getPropertyValue('--loader-handoff'));
 					de.classList.add('is-ready', 'is-revealing');
 					de.classList.remove('is-loading');
+					window.dispatchEvent(new CustomEvent('page:revealing'));
 					var finish = function () {
 						clearTimeout(fallback);
 						loader.removeEventListener('transitionend', onLoaderEnd);
