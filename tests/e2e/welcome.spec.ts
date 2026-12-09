@@ -34,7 +34,9 @@ test.describe('Homepage welcome & citations', () => {
 			await expect(welcome).toBeVisible();
 			const box = (await welcome.boundingBox())!;
 			expect(box.x).toBeGreaterThanOrEqual(0);
-			expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1);
+			expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(1);
+			expect(box.y).toBeGreaterThanOrEqual(24);
+			expect(box.y + box.height / 2).toBeLessThan(height / 2);
 			expect(box.x + box.width).toBeLessThanOrEqual(width);
 			expect(box.y + box.height).toBeLessThanOrEqual(height);
 			await expect(welcome).toHaveCSS('animation-name', 'none');

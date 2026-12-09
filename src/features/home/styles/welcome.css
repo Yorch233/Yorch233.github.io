@@ -2,16 +2,25 @@
 .home-ref .yo-welcome-overlay {
   --yo-welcome-gutter: 24px;
   position: fixed; z-index: 450;
-  inset-block: 50% auto;
+  inset-block: calc(max(24px, 12vh) + env(safe-area-inset-top, 0px)) auto;
   inset-inline: calc(var(--yo-welcome-gutter) + env(safe-area-inset-left, 0px)) calc(var(--yo-welcome-gutter) + env(safe-area-inset-right, 0px));
   width: auto; height: auto; margin: 0; padding: 0; border: 0;
   background: transparent; color: inherit; overflow: visible;
   display: flex; justify-content: center; pointer-events: none;
-  transform: translateY(-50%);
 }
 .home-ref .yo-welcome-overlay[popover]:not(:popover-open) { display: none; }
 .home-ref .yo-welcome-overlay::backdrop { background: transparent; pointer-events: none; }
+.home-ref .yo-welcome-curtain { display: none; }
 .home-ref .yo-welcome-stage { position: relative; width: max-content; max-width: min(520px, 100%); }
+.home-ref .yo-welcome-stage::after {
+  content: ''; position: absolute; inset: -12px; z-index: -1;
+  border-radius: 38px; pointer-events: none;
+  background: rgb(44 51 62 / .2);
+  filter: blur(38px);
+}
+html[data-theme=dark] .home-ref .yo-welcome-stage::after {
+  background: rgb(222 231 244 / .15);
+}
 .home-ref .yo-welcome {
   --yo-glass-fill: rgb(235 246 255 / .7);
   --yo-glass-sheen: rgb(255 255 255 / .72);
@@ -51,7 +60,17 @@ html[data-theme=dark] .home-ref .yo-welcome {
   color: #f1f7ff;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
+  .home-ref .yo-welcome-curtain {
+    display: block; position: fixed; z-index: -1; pointer-events: none;
+    left: 50%; top: calc(max(24px, 12vh) + env(safe-area-inset-top, 0px) + 50px);
+    width: 300vmax; height: 300vmax; border-radius: 50%;
+    background: rgb(220 236 255 / .16);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    animation: yo-welcome-curtain 1.9s ease-in-out both;
+  }
+  html[data-theme=dark] .home-ref .yo-welcome-curtain { background: rgb(11 23 42 / .22); }
   .home-ref .yo-welcome::before { animation: yo-welcome-lens var(--welcome-duration) ease both; }
+  .home-ref .yo-welcome-stage::after { animation: yo-welcome-lens var(--welcome-duration) ease both; }
   .home-ref .yo-welcome::after { animation: yo-welcome-reflection var(--welcome-duration) ease both; }
   .home-ref .yo-welcome > * { animation: yo-welcome-content var(--welcome-duration) ease both; }
   .home-ref .yo-welcome-stage::before {
@@ -62,6 +81,10 @@ html[data-theme=dark] .home-ref .yo-welcome {
   html[data-theme=dark] .home-ref .yo-welcome-stage::before {
     background: radial-gradient(ellipse closest-side, rgb(139 189 250 / .5), rgb(106 161 230 / .27) 64%, transparent 100%);
   }
+}
+@keyframes yo-welcome-curtain {
+  0%, 30% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
 }
 @keyframes yo-welcome-lens {
   0% { opacity: 0; }
@@ -91,7 +114,8 @@ html[data-theme=dark] .home-ref .yo-welcome {
   .home-ref .yo-welcome-overlay { --yo-welcome-gutter: 16px; }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .home-ref .yo-welcome-stage::before, .home-ref .yo-welcome::after { display: none; }
+  .home-ref .yo-welcome-curtain { display: none; }
+  .home-ref .yo-welcome-stage::before, .home-ref .yo-welcome-stage::after, .home-ref .yo-welcome::after { display: none; }
   .home-ref .yo-welcome::before { background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (forced-colors: active) { .home-ref .yo-welcome::before { background: Canvas; border: 1px solid CanvasText; } }

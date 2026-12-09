@@ -4,33 +4,34 @@ import YoCloud from './YoCloud.jsx';
 const SEEN_KEY = 'yo-welcome.v1';
 const WELCOME_DURATION = 4000;
 
-export default function YoWelcome({ onComplete }) {
+export default function YoWelcome({ onStart, onComplete }) {
 	const [visible, setVisible] = useState(false);
-	const [appearance, setAppearance] = useState(0);
 	const overlay = useRef(null);
 	const timer = useRef(0);
 	const showWelcome = useCallback(() => {
 		clearTimeout(timer.current);
-		setAppearance(value => value + 1);
+		onStart();
 		setVisible(true);
 		timer.current = setTimeout(() => { setVisible(false); onComplete(); }, WELCOME_DURATION);
-	}, [onComplete]);
+	}, [onStart, onComplete]);
 	useEffect(() => {
 		let seen = false;
 		try { seen = localStorage.getItem(SEEN_KEY) === 'seen'; } catch { /* Storage may be unavailable. */ }
 		if (seen) onComplete();
 		let shown = false;
 		const show = () => {
-			if (seen || shown || document.hidden || !document.documentElement.classList.contains('is-revealed')) return;
+			if (seen || shown || document.hidden || !document.documentElement.matches('.is-revealing, .is-revealed')) return;
 			shown = true;
 			showWelcome();
 			try { localStorage.setItem(SEEN_KEY, 'seen'); } catch { /* Show once for this page load. */ }
 		};
+		window.addEventListener('page:revealing', show);
 		window.addEventListener('page:ready', show);
 		document.addEventListener('visibilitychange', show);
 		show();
 		return () => {
 			clearTimeout(timer.current);
+			window.removeEventListener('page:revealing', show);
 			window.removeEventListener('page:ready', show);
 			document.removeEventListener('visibilitychange', show);
 		};
@@ -52,7 +53,8 @@ export default function YoWelcome({ onComplete }) {
 	return <>
 		<div class="yo-welcome-region" role="status" aria-live="polite" aria-atomic="true" style={{ '--welcome-duration': `${WELCOME_DURATION}ms` }}>
 			{visible && <div class="yo-welcome-overlay" popover="manual" ref={overlay}>
-				<div class="yo-welcome-stage" key={appearance}>
+				<div class="yo-welcome-curtain" aria-hidden="true" />
+				<div class="yo-welcome-stage">
 					<div class="yo-welcome">
 						<div class="yo-welcome-cloud" aria-hidden="true" inert><YoCloud mood="happy" quiet /></div>
 						<p>Hi, I’m Yo. Welcome to Qing’s academic home.</p>
