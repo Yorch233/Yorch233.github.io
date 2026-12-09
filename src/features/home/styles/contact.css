@@ -11,65 +11,86 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
   display: grid; grid-template-columns: minmax(0, 1fr);
   align-items: stretch; gap: clamp(24px, 3vw, 32px);
 }
-/* The address and mail action sit together above the research profiles. */
+/* Centre the identity and contact details over the water. */
 .home-ref .contact-primary {
-  position: relative; isolation: isolate; overflow: hidden;
-  display: grid; min-width: 0; gap: 0;
-  --contact-inset: clamp(24px, 3.4vw, 40px);
-  border: 1px solid rgb(28 105 149 / .24); border-radius: 24px;
-  --ripple-width: 720px; --ripple-height: 400px;
-  --water-glow: #b4efff;
-  --water-shallow: #39adf1;
-  --water-blue: #0879c4;
-  --water-deep: #103d6a;
+  position: relative; isolation: isolate; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 14px; min-width: 0; padding: 18px 24px; text-align: center;
+  border: 1px solid transparent; border-radius: 24px;
+  --contact-rim: linear-gradient(152deg, #d4f2ff, #73afd9 30%, #3973a5 66%, #a3cde9);
+  --ripple-duration: 24s; --sweep-duration: 8s; --ripple-opacity: .88;
+  --mote-glow: rgb(199 239 255 / .57);
+  --water-glow: #a1daf8;
+  --water-shallow: #488fcb;
+  --water-blue: #246cad;
+  --water-deep: #10345e;
+  --water-haze: rgb(196 235 255 / .66);
   background:
-    radial-gradient(ellipse at 0% 118%, var(--water-glow), transparent 44%),
-    radial-gradient(ellipse at 98% 115%, var(--water-shallow), transparent 59%),
-    linear-gradient(30deg, var(--water-shallow), var(--water-blue) 38%, var(--water-deep) 90%);
-  box-shadow: inset 0 1px 0 rgb(225 251 255 / .58), inset 1px 0 0 rgb(202 246 255 / .32), 0 12px 26px -20px rgb(11 77 122 / .56);
+    radial-gradient(ellipse 48% 85% at 50% 58%, rgb(7 40 76 / .47), transparent) padding-box,
+    radial-gradient(ellipse at 0% 118%, var(--water-glow), transparent 44%) padding-box,
+    linear-gradient(34deg, var(--water-shallow), var(--water-blue) 41%, var(--water-deep) 94%) padding-box,
+    var(--contact-rim) border-box;
+  box-shadow: inset 0 1px 0 rgb(230 248 255 / .32), 0 1px 2px rgb(24 72 112 / .14), 0 16px 28px -22px rgb(16 58 101 / .62);
 }
 .home-ref .contact-primary::before,
 .home-ref .contact-primary::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
 }
 .home-ref .contact-primary::before {
-  inset: calc(-1 * var(--ripple-height)) 0 0 calc(-1 * var(--ripple-width));
-  background: url('/backgrounds/contact-ripples.webp') left top / var(--ripple-width) var(--ripple-height) repeat;
+  inset: -16%;
+  background:
+    radial-gradient(ellipse 56% 68% at 34% 83%, rgb(105 189 244 / .29), transparent 78%),
+    radial-gradient(ellipse 53% 78% at 73% 13%, rgb(7 31 64 / .32), transparent 80%);
+  opacity: .66;
 }
 .home-ref .contact-primary::after {
   inset: -4%;
-  background: radial-gradient(ellipse at 0% 100%, rgb(170 239 255 / .17), transparent 42%);
+  background: radial-gradient(ellipse 83% 103% at 1% 108%, var(--water-haze), transparent 78%);
+  opacity: .69;
 }
 /* Light motes, built by the island once it hydrates. Each one fades in, drifts
    with the ripple current while swaying sideways, and fades out. Travel and
    sway are shares of the card, so the field scales with it. One easing serves
    the drift, the sway and the fades, so a mote is a single composited
    animation, and it starts from rest, which keeps the fades nearly still. */
-.home-ref .contact-specks { position: absolute; z-index: -1; inset: 0; pointer-events: none; container-type: size; }
+.home-ref .contact-specks { position: absolute; z-index: 0; inset: 0; pointer-events: none; container-type: size; }
+.home-ref .contact-specks::before {
+  content: ''; position: absolute; inset: -18% -9%;
+  background: radial-gradient(ellipse 110% 135% at 4% -30%,
+    transparent 47%, rgb(124 219 255 / .11) 55%, rgb(124 219 255 / .04) 60%,
+    rgb(2 22 49 / .28) 67%, rgb(2 22 49 / .42) 73%, rgb(2 22 49 / .22) 81%,
+    rgb(131 221 255 / .06) 91%, transparent 100%);
+  /* Feather the moving sheet itself. Its bounds cross the card during a sweep. */
+  mask-image: linear-gradient(90deg, transparent, #000 17%, #000 83%, transparent),
+    linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
+  opacity: calc(var(--ripple-opacity) * .45);
+}
 .home-ref .contact-specks > i {
   position: absolute; left: var(--x); top: var(--y);
   width: var(--s); height: var(--s); margin: calc(var(--s) * -.5);
   border-radius: 50%; background: #fff; opacity: var(--o);
+  box-shadow: 0 0 4px var(--mote-glow);
+}
+.home-ref .contact-specks > i:nth-child(5n + 2) {
+  background: radial-gradient(circle, rgb(230 249 255 / .9), transparent 72%);
+  box-shadow: 0 0 5px 1px var(--mote-glow);
 }
 @keyframes contact-speck-life {
   0% { translate: calc(var(--dx) * -.5) calc(var(--dy) * -.5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
-  12% { opacity: 1; }
-  32% { opacity: .5; }
-  50% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); opacity: .95; }
-  68% { opacity: .55; }
-  84% { opacity: 1; }
+  12%, 84% { opacity: var(--o); }
+  32%, 68% { opacity: calc(var(--o) * .5); }
+  50% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); opacity: var(--o); }
   100% { translate: calc(var(--dx) * .5) calc(var(--dy) * .5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
 }
 /* Every third mote sways twice in its life instead of once. */
 @keyframes contact-speck-life-twice {
   0% { translate: calc(var(--dx) * -.5) calc(var(--dy) * -.5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
-  12% { opacity: 1; }
+  12%, 84% { opacity: var(--o); }
   25% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); }
-  32% { opacity: .5; }
-  50% { transform: translate3d(var(--ax), var(--ay), 0); opacity: .95; }
-  68% { opacity: .55; }
+  32%, 68% { opacity: calc(var(--o) * .5); }
+  50% { transform: translate3d(var(--ax), var(--ay), 0); opacity: var(--o); }
   75% { transform: translate3d(calc(var(--ax) * -1), calc(var(--ay) * -1), 0); }
-  84% { opacity: 1; }
   100% { translate: calc(var(--dx) * .5) calc(var(--dy) * .5); transform: translate3d(var(--ax), var(--ay), 0); opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -77,23 +98,36 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
   .home-ref .contact-specks:not(.is-ready) { opacity: 0; }
   .home-ref .contact-specks > i { animation: contact-speck-life var(--life) ease-in-out var(--wait) infinite; }
   .home-ref .contact-specks > i:nth-child(3n) { animation: contact-speck-life-twice var(--life) ease-in-out var(--wait) infinite; }
-  .home-ref .contact-primary::before { animation: contact-ripple-flow 28s linear infinite; }
+  .home-ref .contact-specks::before { animation: contact-ripple-sweep var(--sweep-duration) linear infinite; }
+  .home-ref .contact-primary::before { animation: contact-water-flow var(--ripple-duration) ease-in-out infinite alternate; }
+  .home-ref .contact-primary::after { animation: contact-water-light var(--ripple-duration) ease-in-out infinite alternate; }
   html[data-clouds-paused=true] .home-ref .contact-specks > i,
-  html[data-clouds-paused=true] .home-ref .contact-primary::before { animation-play-state: paused; }
+  html[data-clouds-paused=true] .home-ref .contact-specks::before,
+  html[data-clouds-paused=true] .home-ref .contact-primary::before,
+  html[data-clouds-paused=true] .home-ref .contact-primary::after { animation-play-state: paused; }
 }
-/* A small card shows fewer motes so their spacing stays the same: every other
-   one up to 720px, then one in three. */
-@media (max-width: 720px) {
-  .home-ref .contact-specks > i:nth-child(even) { display: none; }
+/* Touch and compact layouts keep a quieter current and a sparser field. */
+@media (max-width: 720px), (hover: none) {
+  .home-ref .contact-primary { --ripple-duration: 42s; --sweep-duration: 12s; --ripple-opacity: .36; --mote-glow: rgb(199 239 255 / .35); }
+  .home-ref .contact-specks > i:not(:nth-child(4n + 1)) { display: none; }
 }
 @media (max-width: 480px) {
-  .home-ref .contact-specks > i:nth-child(n) { display: block; }
-  .home-ref .contact-specks > i:not(:nth-child(3n + 1)) { display: none; }
+  .home-ref .contact-specks > i:not(:nth-child(8n + 1)) { display: none; }
 }
-/* Advance exactly one tile on each axis so successive wavefronts join seamlessly. */
-@keyframes contact-ripple-flow {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(var(--ripple-width), var(--ripple-height), 0); }
+@keyframes contact-water-flow {
+  from { transform: translate3d(-6%, -4%, 0); opacity: .52; }
+  to { transform: translate3d(6%, 4%, 0); opacity: .8; }
+}
+@keyframes contact-water-light {
+  from { opacity: .56; }
+  to { opacity: .86; }
+}
+@keyframes contact-ripple-sweep {
+  0% { transform: translate3d(-58%, -39%, 0) rotate(-10deg) skewY(-4deg) scaleY(.88); opacity: 0; }
+  22% { transform: translate3d(-32%, -23%, 0) rotate(-4deg) skewY(2deg) scaleY(.96); opacity: calc(var(--ripple-opacity) * .6); }
+  48% { transform: translate3d(-2%, -4%, 0) rotate(5deg) skewY(4deg) scaleY(1.08); opacity: var(--ripple-opacity); }
+  72% { transform: translate3d(27%, 15%, 0) rotate(-2deg) skewY(-3deg) scaleY(.98); opacity: calc(var(--ripple-opacity) * .52); }
+  100% { transform: translate3d(61%, 39%, 0) rotate(-8deg) skewY(-5deg) scaleY(.9); opacity: 0; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-ref .contact-primary::after { transition: transform 400ms ease-out; }
@@ -101,71 +135,54 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
     transform: translate3d(var(--contact-shift-x, 0px), var(--contact-shift-y, 0px), 0);
   }
 }
-.home-ref .contact-identity { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 30px); min-width: 0; padding: var(--contact-inset); }
+.home-ref :is(.contact-person, .contact-actions) {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px;
+  min-width: 0;
+}
 .home-ref .contact-portrait {
-  width: clamp(94px, 10vw, 116px); aspect-ratio: 1; flex: none; overflow: hidden; border-radius: 50%;
+  width: clamp(61px, 8.5vw, 82px); aspect-ratio: 1; overflow: hidden; border-radius: 50%;
   background: linear-gradient(145deg, #f1fbff, #badff1);
   box-shadow: 0 0 0 1px rgb(244 253 255 / .82), 0 0 0 5px rgb(206 244 255 / .16), 0 6px 16px rgb(6 57 91 / .2);
 }
 .home-ref .contact-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.home-ref .contact-person { position: relative; isolation: isolate; min-width: 0; }
-.home-ref .contact-person::before {
-  content: ''; position: absolute; z-index: -1; inset: -45% -16%; pointer-events: none;
-  background: radial-gradient(ellipse, rgb(4 47 92 / .46) 26%, transparent 72%);
+.home-ref .contact-identity {
+  display: grid; justify-items: center; gap: 4px;
+  text-shadow: 0 1px 6px rgb(4 28 55 / .65);
 }
-.home-ref .contact-person h3 { margin: 0 0 6px; color: #fff; font: var(--font-heading) clamp(28px, 3vw, 40px)/1.08 var(--display); letter-spacing: -.035em; }
-.home-ref .contact-person p { margin: 0; color: #f4faff; font-size: var(--text-2); line-height: 1.5; }
-.home-ref .contact-person p + p { margin-top: 5px; color: #e3f4ff; font-size: var(--text-1); }
-.home-ref .contact-banner-content {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px;
-  min-width: 0; padding: 14px var(--contact-inset); border-top: 1px solid rgb(224 247 255 / .42);
-  background: linear-gradient(100deg, rgb(11 65 105 / .78), rgb(9 63 102 / .5));
-}
+.home-ref .contact-identity h3 { margin: 0; color: #fff; font: var(--font-heading) clamp(24px, 3vw, 36px)/1.15 var(--display); letter-spacing: -.035em; }
+.home-ref .contact-identity p { margin: 0; color: #e3f4ff; font: 430 clamp(12px, 1.3vw, 15px)/1.45 var(--sans); }
 .home-ref .contact-email {
-  margin: 0; color: #fff; font: 480 clamp(18px, 2vw, 22px)/1.4 var(--sans);
-  letter-spacing: -.015em; overflow-wrap: anywhere;
+  margin: 0; color: #d3e8f8; font: 430 clamp(12px, 1.26vw, 14px)/1.35 var(--sans);
+  overflow-wrap: anywhere; text-shadow: 0 1px 4px rgb(4 28 55 / .65);
 }
-body.home-ref .home-stage .contact-address {
-  --glass-tint: #dff6ff; --glass-opacity: 100%; --glass-lower-opacity: 100%;
-  --edge-x: 0%; --edge-y: 50%;
-  position: relative; isolation: isolate; overflow: hidden;
+.home-ref .contact-actions::before {
+  content: ''; width: min(220px, 100%); height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(232 250 255 / .45), transparent);
+}
+.home-ref .contact-address {
+  position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  min-height: 46px; max-width: 100%; margin-top: 0; padding: 10px 20px;
-  border: 0; border-radius: 999px; color: #173e70;
+  min-height: 46px; min-width: min(100%, 146px); max-width: 100%; padding: 10px 20px;
+  border: 1px solid rgb(222 242 255 / .52); border-radius: 999px;
+  background-color: rgb(204 232 251 / .85); color: #123962;
   font: 450 15px/1.5 var(--sans); text-decoration: none; scroll-margin-block: 90px;
-  transition: color 180ms ease, transform 160ms, box-shadow 160ms;
+  transition: background-color 180ms ease;
 }
-/* Amber sweep on hover, keyboard focus and press; clip-path keeps it zero-JS
-   once the state changes. */
-body.home-ref .home-stage .contact-address > i {
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  border-radius: inherit; background: var(--amber);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px rgb(255 255 255 / .18), inset 0 -6px 10px -7px rgb(122 74 12 / .5);
-  clip-path: circle(0 at var(--edge-x) var(--edge-y));
-  transition: clip-path .42s cubic-bezier(.16, 1, .3, 1);
-}
-body.home-ref .home-stage .contact-address:is(:focus-visible, :active) > i {
-  clip-path: circle(160% at var(--edge-x) var(--edge-y));
-}
-body.home-ref .home-stage .contact-address:is(:focus-visible, :active) {
-  color: var(--amber-ink);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--amber) 50%, #6d4410), 0 12px 22px -16px rgb(94 58 12 / .5) !important;
+.home-ref .contact-address::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit; opacity: 0;
+  background: radial-gradient(ellipse 53% 110% at 100% 0%, rgb(82 93 194 / .28), transparent);
+  transition: opacity 180ms ease;
 }
 @media (hover: hover) {
-  body.home-ref .home-stage .contact-address:hover > i {
-    clip-path: circle(160% at var(--edge-x) var(--edge-y));
-  }
-  body.home-ref .home-stage .contact-address:hover {
-    color: var(--amber-ink);
-    box-shadow: 0 3px 0 color-mix(in srgb, var(--amber) 50%, #6d4410), 0 12px 22px -16px rgb(94 58 12 / .5) !important;
-  }
+  .home-ref .contact-address:hover { background-color: rgb(222 241 255 / .94); }
+  .home-ref .contact-address:hover::before { opacity: 1; }
 }
+.home-ref .contact-address:active { background-color: rgb(188 221 246 / .92); }
+.home-ref .contact-address:focus-visible { outline: 2px solid #f0faff; outline-offset: 3px; }
 .home-ref .contact-address .icon { width: 19px; height: 19px; }
 
-.home-ref .contact-actions {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
-  margin-top: 0; max-width: 100%;
-}
 .home-ref .contact-social { display: block; min-width: 0; margin: 0; }
 .home-ref .contact-social h3 { margin: 0; color: var(--ink); font: 520 var(--text-3)/1.3 var(--display); }
 /* Every row takes the height of the tallest, so an identifier that wraps on a
@@ -192,12 +209,11 @@ body.home-ref .home-stage .contact-profile:is(:hover, :focus-visible) {
 .home-ref .contact-profile-copy > span { color: var(--muted); font-size: var(--text-1); line-height: 1.6; overflow-wrap: anywhere; }
 
 html[data-theme=dark] .home-ref .contact-primary {
-  border-color: rgb(161 220 241 / .3);
-  --water-glow: #4596b8; --water-shallow: #14679a; --water-blue: #104d7a; --water-deep: #0b233f;
+  --contact-rim: linear-gradient(152deg, #89b9d8, #416c95 30%, #2b537b 66%, #587c9e);
+  --water-glow: #4385ad; --water-shallow: #235f91; --water-blue: #144a7a; --water-deep: #0b213e;
+  --water-haze: rgb(162 218 255 / .34);
   box-shadow: inset 0 1px 0 rgb(207 242 255 / .25), 0 12px 26px -20px rgb(1 15 32 / .7);
 }
-html[data-theme=dark] .home-ref .contact-banner-content { background: linear-gradient(100deg, rgb(10 42 67 / .64), rgb(5 29 50 / .32)); border-color: rgb(182 229 247 / .26); }
-html[data-theme=dark] .home-ref .contact-email { color: #f1f7ff; }
 html[data-theme=dark] .home-ref .contact-portrait { background: linear-gradient(145deg, #6693ac, #3c667e); }
 html[data-theme=dark] body.home-ref .home-stage .contact-profile {
   --glass-tint: #345171; --glass-opacity: 55%; --glass-lower-opacity: 40%;
@@ -209,23 +225,10 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
 }
 @media (max-width: 720px) {
   .home-ref .card-contact { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .home-ref .contact-primary { --contact-inset: 20px; border-radius: 20px; }
-  .home-ref .contact-identity { gap: 16px; }
-  .home-ref .contact-portrait { width: clamp(56px, 16vw, 82px); }
-  .home-ref .contact-person h3 { font-size: clamp(22px, 5vw, 28px); }
-  .home-ref .contact-banner-content { padding: 14px var(--contact-inset); }
-  .home-ref .contact-email { font-size: clamp(16px, 4vw, 19px); }
-  .home-ref .contact-actions { gap: 8px; }
-  body.home-ref .home-stage .contact-address { padding-inline: 18px; }
+  .home-ref .contact-primary { padding: 17px 14px; border-radius: 20px; }
+  .home-ref .contact-address { padding-inline: 18px; }
   .home-ref .contact-social h3 { font-size: 16px; }
-  .home-ref .contact-profile-list { margin-top: 12px; }
-}
-@media (max-width: 720px) {
-  .home-ref .contact-profile-list { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 360px) {
-  .home-ref .contact-actions { width: 100%; }
-  .home-ref .contact-actions > a { flex: 1; }
+  .home-ref .contact-profile-list { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
 }
 
 @media screen and (min-width: 480px) and (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
@@ -236,19 +239,21 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
   .home-ref .home-stage:has(.card-contact) { padding-top: 6px; }
   .home-ref .home-reading-card:has(.card-contact) .home-reading-card-head { padding-block: 4px; }
   .home-ref .home-reading-card:has(.card-contact) .card-body { padding-top: 8px; }
-  .home-ref .contact-primary {
-    grid-template-columns: minmax(0, 1.2fr) minmax(min(12.5rem, 50%), 1fr); align-items: center;
-    padding: 14px; gap: 14px;
-  }
-  .home-ref .contact-identity { gap: 12px; padding: 0; }
-  .home-ref .contact-portrait { width: clamp(52px, 9vw, 76px); }
-  html .home-ref .contact-primary .contact-banner-content { display: grid; align-self: center; justify-content: start; gap: 6px; padding: 4px 0 4px 12px; border-top: 0; border-left: 1px solid rgb(202 242 255 / .4); background: transparent; }
-  .home-ref .contact-email { font-size: var(--text-2); }
-  .home-ref .contact-actions { justify-content: flex-start; }
-  body.home-ref .home-stage .contact-address { min-height: 44px; padding: 8px 14px; }
+  .home-ref .contact-primary { padding: 7px 14px; gap: 8px; }
+  .home-ref :is(.contact-person, .contact-actions) { gap: 3px; }
+  .home-ref .contact-portrait { width: 34px; }
+  .home-ref .contact-identity { gap: 2px; }
+  .home-ref .contact-identity h3 { font-size: 22px; }
+  .home-ref .contact-address { min-height: 44px; padding: 8px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.home-ref .home-stage .contact-address,
-  body.home-ref .home-stage .contact-address > i { transition: none; }
+  .home-ref .contact-address,
+  .home-ref .contact-address::before { transition: none; }
+}
+@media (forced-colors: active) {
+  .home-ref .contact-primary { border-color: CanvasText; }
+  .home-ref .contact-address { border-color: LinkText; }
+  .home-ref .contact-address:focus-visible { outline-color: Highlight; }
+  .home-ref .contact-address::before { display: none; }
 }

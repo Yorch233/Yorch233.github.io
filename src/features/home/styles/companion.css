@@ -2,6 +2,14 @@
    The 50px strip beneath him holds the menu trigger and the bye control. */
 .home-ref .layout { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .home-ref .home-stage .yo-companion { position: fixed; z-index: 35; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 128px; min-height: 0; margin: 0; padding: 0 0 42px; border: 0; display: block; opacity: 1; pointer-events: none; }
+.home-ref .home-stage .yo-companion[data-greeting-complete=false] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-ref .home-stage .yo-companion[data-greeting-complete=true] { animation: yo-companion-arrive 650ms cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes yo-companion-arrive {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
 .home-ref .home-stage .yo-companion-avatar { width: 128px; margin: 0; padding: 0; transform: none; opacity: 1; pointer-events: auto; }
 .home-ref .home-stage .yo-companion-bubble { position: absolute; bottom: calc(100% + 8px); right: 0; width: max-content; max-width: min(240px, calc(100vw - 40px)); margin: 0; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 18px 18px 8px 18px; background: var(--surface); color: var(--muted); box-shadow: 0 8px 24px -12px var(--glass-shadow); font: 380 12px/1.6 var(--sans); text-align: left; animation: none; opacity: 0; visibility: hidden; transition: opacity 140ms ease, visibility 140ms ease; }
 .home-ref .home-stage .yo-companion:is(:hover, :focus-within, [data-feedback=true]) .yo-companion-bubble { opacity: 1; visibility: visible; }

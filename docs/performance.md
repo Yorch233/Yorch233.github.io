@@ -128,8 +128,8 @@ A full migration to MPA would make each section a plain document navigation:
   navigation.
 - It costs the switch itself. A document load re-runs hydration and shows the
   page loader, so a header click takes about a second instead of 20 ms. Yo's
-  mood and the welcome dialog restart on every navigation unless the island
-  persists. About forty functional assertions on scroll, focus and
+  mood resets on every navigation unless the island persists. About forty
+  functional assertions on scroll, focus and
   reading-state restoration, narration and the entrance choreography would be
   rewritten.
 
