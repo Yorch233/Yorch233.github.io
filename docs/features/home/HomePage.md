@@ -19,7 +19,8 @@ Source: [`src/features/home/components/HomePage.jsx`](../../../src/features/home
 - Author content comes first in reading order. On desktop Yo peeks from the
   right edge with one visible eye, tucked props, and a small “Hi”. Invite him
   with click, Enter or Space. Bye and Escape return him to the edge.
-  Compact screens keep Yo hidden and inert and skip the welcome.
+  Compact screens keep the floating companion hidden and inert; the brief
+  first-visit greeting remains available.
 - After activation, meaningful content offers contextual hover hints, and
   interactive controls offer equivalent keyboard hints. Hints clear on leave,
   do not add tab stops to static content, and stay out of live announcements.

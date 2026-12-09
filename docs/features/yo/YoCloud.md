@@ -6,7 +6,7 @@ with [pose data](../../../src/features/yo/yo-pose.js) and
 
 - Use a live SVG Fluffy with round black glasses, black bean eyes, and the
   blue bow. The peeking crop shows one eye and keeps props tucked. The full
-  body is shared by the homepage companion and welcome dialog.
+  body is shared by the homepage companion and welcome notice.
 - Keep the traced silhouette, smooth color bands, and body/face/accessory
   drawing order. Use the pure vector surface in
   [`yo-fluffy-svg.js`](../../../src/features/yo/yo-fluffy-svg.js). Keep standalone branding

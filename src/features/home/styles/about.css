@@ -5,6 +5,8 @@
   --about-name: #164783;
   --about-matte: #dfedfc;
   --about-gutter: clamp(22px, 3vw, 36px);
+  --about-portrait-width: clamp(108px, 12vw, 136px);
+  --about-reading-wash: linear-gradient(175deg, rgb(206 230 249 / .84), rgb(224 239 250 / .79) 43%, rgb(228 240 249 / .67) 79%, rgb(225 239 249 / .5));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   color: var(--about-ink);
@@ -20,6 +22,7 @@ html[data-theme=dark] .home-ref .about-page {
   --about-muted: #d8e8fa;
   --about-name: #d5e8ff;
   --about-matte: #314e6a;
+  --about-reading-wash: linear-gradient(180deg, rgb(23 38 58 / .52), rgb(26 42 62 / .54) 47%, rgb(30 47 67 / .48));
 }
 /* Short phone layouts put more compact text over the brighter cloud bank. */
 @media (max-width: 720px) and (max-height: 480px) {
@@ -31,6 +34,7 @@ html[data-theme=dark] .home-ref .about-page {
   border-radius: var(--panel-radius);
 }
 .home-ref .about-profile {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -97,6 +101,26 @@ html[data-theme=dark] .home-ref .about-page {
     background-color: rgb(255 255 255 / .05);
     mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), rgb(0 0 0 / .55) calc(100% - 32px), rgb(0 0 0 / .16) calc(100% - 12px), transparent);
   }
+  /* Anchor the wash to the text rows so it follows wrapping and scrolls with
+     the introduction. Soften both axes independently to leave the outer sky visible. */
+  .home-ref .home-hero::after {
+    --about-reading-feather-x: 20px;
+    --about-reading-feather-top: 34px;
+    --about-reading-feather-bottom: 88px;
+    content: '';
+    position: absolute;
+    z-index: -1;
+    grid-area: 1 / 1 / 3 / 2;
+    inset-inline: calc(-1 * var(--about-reading-feather-x));
+    inset-block: calc(var(--about-portrait-width) - 27px) calc(-1 * var(--about-reading-feather-bottom));
+    pointer-events: none;
+    background: var(--about-reading-wash);
+    clip-path: inset(4px);
+    mask-image:
+      linear-gradient(to right, transparent 3px, #000 var(--about-reading-feather-x), #000 calc(100% - var(--about-reading-feather-x)), transparent calc(100% - 3px)),
+      linear-gradient(to bottom, transparent 3px, #000 var(--about-reading-feather-top), #000 calc(100% - var(--about-reading-feather-bottom)), transparent calc(100% - 3px));
+    mask-composite: intersect;
+  }
   :where(html[data-theme=dark]) .home-ref .home-hero::before {
     background: linear-gradient(90deg, transparent 4%, var(--about-hero-highlight) 26%, transparent 80%) top / 100% 1px no-repeat,
       var(--about-hero-sheen), radial-gradient(ellipse 75% 100% at 50% 65%, var(--about-hero-center), transparent),
@@ -143,7 +167,7 @@ html[data-theme=dark] .home-ref .about-page {
   width: 100%;
   text-align: center;
 }
-.home-ref .about-portrait-slot { width: clamp(108px, 12vw, 136px); margin-bottom: 8px; }
+.home-ref .about-portrait-slot { width: var(--about-portrait-width); margin-bottom: 8px; }
 .home-ref .about-identity { display: grid; justify-items: center; min-width: 0; max-width: 100%; }
 .home-ref .about-name-slot { width: fit-content; }
 .home-ref .about-portrait {
@@ -226,11 +250,6 @@ html[data-theme=dark] .home-ref .about-page {
 .home-ref .about-links a:first-child {
   color: var(--about-name);
 }
-.home-ref .about-links a:first-child span {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: .2em;
-}
 .home-ref .about-links img { flex: none; }
 html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: invert(1); }
 .home-ref .about-links a:is(:focus-visible, :active) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
@@ -279,6 +298,13 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
   .home-ref .layout:has(.home-hero) > .home-footer { align-self: end; position: relative; }
   .home-ref .layout:has(.home-hero) > .home-stage { padding-bottom: 0; }
   .home-ref .home-hero::before { inset-block-end: 0; }
+  .home-ref .home-hero::after {
+    --about-reading-feather-x: clamp(32px, calc((100vw - 1000px) / 3), 148px);
+    --about-reading-feather-top: 100px;
+    --about-reading-feather-bottom: 68px;
+    grid-area: 1 / 2 / 3 / 3;
+    inset-block: calc(-1 * var(--about-reading-feather-top)) calc(-1 * var(--about-reading-feather-bottom));
+  }
   /* The portrait hangs in a column of its own, and the name, role, contact
      links and biography share one text edge: the eye travels straight down
      from the name into the prose. */
@@ -299,7 +325,10 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
     row-gap: 0;
   }
   .home-ref .home-hero .about-intro { display: contents; }
-  .home-ref .about-portrait-slot { grid-area: portrait; align-self: center; width: 100%; margin-bottom: 0; }
+  .home-ref .about-portrait-slot {
+    grid-area: portrait; align-self: start; justify-self: center;
+    width: 85%; margin-block: clamp(6px, 1.2vw, 18px) 0;
+  }
   .home-ref .about-identity { grid-area: identity; justify-items: start; max-width: none; text-align: left; }
   /* The name is the one display-size line on the page. */
   .home-ref .hero-name { font-size: var(--text-6); line-height: 1.1; }
@@ -316,11 +345,14 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
 }
 
 @media (max-width: 720px) {
-  .home-ref .about-page { --about-gutter: clamp(16px, 5vw, 26px); }
+  .home-ref .about-page {
+    --about-gutter: clamp(16px, 5vw, 26px);
+    --about-portrait-width: clamp(112px, 30vw, 120px);
+  }
   /* Compact the identity, not the reading text, so the first research
      paragraph enters the initial viewport on ordinary phones. */
   body.home-ref .home-overview .home-hero { gap: 8px; }
-  .home-ref .about-portrait-slot { width: clamp(112px, 30vw, 120px); margin-bottom: 4px; }
+  .home-ref .about-portrait-slot { margin-bottom: 4px; }
   .home-ref .about-portrait { padding: 0; border-radius: 50%; }
   .home-ref .about-role { font-size: 15px; }
   .home-ref .about-links { gap: 0 16px; margin-top: 0; }
@@ -333,7 +365,7 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
 @media (min-width: 721px) and (max-width: 960px) {
   /* The tablet is a centered, single-column introduction with the same
      bottom navigation as phones, rather than a compressed desktop hero. */
-  .home-ref .about-portrait-slot { width: 132px; }
+  .home-ref .about-page { --about-portrait-width: 132px; }
   .home-ref .about-portrait { border-radius: 50%; }
   .home-ref .hero-name { font-size: 44px; }
   .home-ref .home-hero .about-biography { width: min(100%, 62ch); }
@@ -347,6 +379,7 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
 /* Short landscape screens (phones on their side, up to the tablet column)
    use two columns for identity and biography. Both start in the first screen. */
 @media screen and (max-width: 960px) and (max-height: 420px) and (orientation: landscape) {
+  .home-ref .about-page { --about-portrait-width: 76px; }
   body.home-ref .home-overview .home-hero {
     padding-block-start: calc(var(--home-header-gap) + var(--home-header-row) + 12px);
     padding-block-end: 28px;
@@ -354,8 +387,9 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
     align-items: start;
     column-gap: 24px;
   }
+  .home-ref .home-hero::after { grid-area: 1 / 1 / 2 / 3; inset-block-start: -28px; }
   .home-ref .home-hero .about-intro { align-self: start; }
-  .home-ref .about-portrait-slot { width: 76px; margin-bottom: 2px; }
+  .home-ref .about-portrait-slot { margin-bottom: 2px; }
   .home-ref .about-portrait { border-radius: 50%; }
   .home-ref .hero-name { font-size: 30px; }
   .home-ref .about-role { font-size: 15px; }
@@ -379,7 +413,7 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
 }
 @media (forced-colors: active) {
   .home-ref .about-page { --about-ink: CanvasText; --about-muted: CanvasText; --about-name: CanvasText; }
-  .home-ref .about-profile::before { display: none; }
+  .home-ref .about-profile::before, .home-ref .home-hero::after { display: none; }
   .home-ref .about-links a:any-link { color: LinkText; }
   .home-ref .about-links a:focus-visible { outline-color: Highlight; }
 }

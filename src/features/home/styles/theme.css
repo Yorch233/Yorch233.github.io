@@ -7,8 +7,8 @@ html[data-theme=dark] body.home-ref {
   --control-rim: #0b1422; --home-shadow: 0 16px 32px -24px #0008;
 }
 .home-ref .floating-capsule { background: var(--surface); }
-.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail) { color: white; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-rim); }
-.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail):hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.home-ref :is(.topic-pill--primary, .link-pill--primary) { color: white; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-rim); }
+.home-ref :is(.topic-pill--primary, .link-pill--primary):hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .theme-toggle { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
 .theme-toggle:hover { background: var(--accent-soft); }
 .theme-toggle svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

@@ -1,16 +1,15 @@
 // Light motes for the contact card, built by the island once it hydrates:
-// prerendered, 256 of them would push /contact past its HTML budget.
+// prerendering the field would push /contact past its HTML budget.
 // A mote fades in, drifts with the ripple current while swaying sideways, and
 // fades out again. Nearer motes are larger and faster; far ones hang back.
 // The table is seeded, so every visit and every build draw the same field.
 
-const COUNT = 256;
+const COUNT = 288;
 // An R2 sequence spreads the paths evenly, with no clumps or voids.
 const SPREAD = [0.7548776662466927, 0.5698402909980532];
-// The ripple tile is 720 by 400, so its current runs about 30 degrees down.
+// The current runs diagonally across the card.
 const CURRENT = Math.atan2(4, 7.2);
-// The card is about 3.6 times as wide as it is tall. Travel and sway are shares
-// of the card, so this keeps a mote on the same line as the current.
+// Travel and sway use the card's width and height as their respective units.
 const SHAPE = 3.6;
 // Core size in px, peak opacity, lifetime in s, and travel and sway as shares
 // of the card width, from the far motes to the near ones.
@@ -25,7 +24,7 @@ const degrees = Math.PI / 180;
 const trim = value => String(value).replace(/^(-?)0\./, '$1.');
 const fixed = (value, digits, suffix = '') => trim(value.toFixed(digits)) + suffix;
 
-export const contactSpecks = (() => {
+const contactSpecks = (() => {
 	let seed = 0x1f2e3d4c;
 	const random = () => {
 		seed = seed + 0x6D2B79F5 | 0;
@@ -64,3 +63,18 @@ export const contactSpecks = (() => {
 		};
 	});
 })();
+
+export function mountContactSpecks(host) {
+	const nodes = contactSpecks.map(style => {
+		const mote = document.createElement('i');
+		for (const [name, value] of Object.entries(style)) mote.style.setProperty(name, value);
+		return mote;
+	});
+	host.append(...nodes);
+	const frame = requestAnimationFrame(() => host.classList.add('is-ready'));
+	return () => {
+		cancelAnimationFrame(frame);
+		nodes.forEach(mote => mote.remove());
+		host.classList.remove('is-ready');
+	};
+}

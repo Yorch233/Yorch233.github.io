@@ -68,16 +68,17 @@ export default function HomePage({ initialSection = '' }) {
 	const [pointerHint, setPointerHint] = useState(null);
 	const [focusHint, setFocusHint] = useState(null);
 	const [note, setNote] = useState(null);
-	const [welcomeOpen, setWelcomeOpen] = useState(false);
 	const [companionHovered, setCompanionHovered] = useState(false);
 	const [companionFocused, setCompanionFocused] = useState(false);
 	const [awake, setAwake] = useState(false);
+	const [greetingComplete, setGreetingComplete] = useState(false);
+	const completeGreeting = useCallback(() => setGreetingComplete(true), []);
 	const [compactScreen, setCompactScreen] = useState(false);
 	const awakeRef = useRef(false);
 	awakeRef.current = awake;
 	const peeking = !awake;
 	const companion = useRef(null);
-	const { mood, acting, react, reset, stopSpeech, waitingQuiet, onVisibilityChange } = useYoMachine({ reading: Boolean(topic), hidden: welcomeOpen || compactScreen, attentive: !compactScreen && (Boolean(pointerHint ?? focusHint) || companionHovered || companionFocused) });
+	const { mood, acting, react, reset, stopSpeech, waitingQuiet, onVisibilityChange } = useYoMachine({ reading: Boolean(topic), hidden: compactScreen, attentive: !compactScreen && (Boolean(pointerHint ?? focusHint) || companionHovered || companionFocused) });
 	// A requested animation keeps its line in the bubble until it ends; only
 	// direct feedback (a note) may cut in. Content hints wait for the next one.
 	const hover = awake && !acting ? pointerHint ?? focusHint : null;
@@ -113,10 +114,10 @@ export default function HomePage({ initialSection = '' }) {
 		// Escape closes one layer only. An open action menu owns it and returns
 		// focus to Yo; both handlers live on document, where stopPropagation in
 		// the menu cannot reach this listener, so check the menu explicitly.
-		const escape = event => { if (event.key === 'Escape' && awake && !welcomeOpen && !document.querySelector('dialog[open], .yo-actions-panel:not([hidden])')) tuck(); };
+		const escape = event => { if (event.key === 'Escape' && awake && !document.querySelector('dialog[open], .yo-actions-panel:not([hidden])')) tuck(); };
 		document.addEventListener('keydown', escape);
 		return () => document.removeEventListener('keydown', escape);
-	}, [awake, welcomeOpen, tuck]);
+	}, [awake, tuck]);
 	const announce = useCallback((text, duration = 2400) => {
 		clearTimeout(noteTimer.current);
 		setNote(text);
@@ -452,7 +453,7 @@ export default function HomePage({ initialSection = '' }) {
 		moodLine.current = { mood, text: lines[Math.floor(Math.random() * lines.length)] };
 	}
 	const line = note ?? hover ?? selected?.line ?? moodLine.current.text;
-	const dialogueActive = awake && !compactScreen && !welcomeOpen && Boolean(note || hover || companionHovered || companionFocused);
+	const dialogueActive = awake && !compactScreen && Boolean(note || hover || companionHovered || companionFocused);
 	useEffect(() => {
 		if (dialogueActive && !topic && !note && !MOOD_LINES[moodRef.current]) react('speaking', Math.max(2000, Math.min(3000, line.length * 24 + 680)), 2);
 		if (!dialogueActive) stopSpeech();
@@ -473,12 +474,12 @@ export default function HomePage({ initialSection = '' }) {
 				<section class="home-about" aria-label="About Me"><AboutMe /></section>
 			</div>}
 		</div>
-		<div ref={companion} class="yo-companion" data-welcoming={welcomeOpen ? 'true' : undefined} inert={compactScreen} aria-hidden={compactScreen ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
+		<div ref={companion} class="yo-companion" inert={compactScreen || !greetingComplete} aria-hidden={compactScreen || !greetingComplete ? 'true' : undefined} data-greeting-complete={greetingComplete} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
 			onPointerEnter={() => setCompanionHovered(true)} onPointerLeave={() => setCompanionHovered(false)}
 			onFocusIn={() => setCompanionFocused(true)} onFocusOut={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCompanionFocused(false); }}>
 			<div class="yo-companion-bubble" id="home-yo-dialogue" aria-live="off" aria-hidden={!dialogueActive}><YoDialogue text={line} active={dialogueActive} /></div>
 			<div class="yo-companion-avatar" data-yo-say="That's me, Yo! Give this little cloud a gentle pat.">
-				<YoCloud peek={peeking} label={peeking ? "Yo, Qing's Bot. Hi! Click to say hello." : "Yo, Qing Yao's mascot. Pet the little cloud."} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || welcomeOpen || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
+				<YoCloud peek={peeking} label={peeking ? "Yo, Qing's Bot. Hi! Click to say hello." : "Yo, Qing Yao's mascot. Pet the little cloud."} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
 					{peeking && <span class="yo-peek-hi yo-companion-hi" aria-hidden="true">Hi</span>}
 				</YoCloud>
 			</div>
@@ -502,6 +503,6 @@ export default function HomePage({ initialSection = '' }) {
 			}} />
 		</div>
 		<span class="sr-only" role="status">{note}</span>
-		<YoWelcome onOpenChange={setWelcomeOpen} />
+		<YoWelcome onComplete={completeGreeting} />
 	</>;
 }

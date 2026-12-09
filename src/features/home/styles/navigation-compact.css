@@ -1,7 +1,7 @@
 /* Shared rounded icons: align labels without changing the capsule geometry. */
 .home-ref .toplink { gap: 6px; }
 .home-ref .news-toggle .ui-icon { width: 16px; height: 16px; }
-.home-ref :is(.topic-pill--primary, .link-pill--primary, .contact-mail) .ui-icon { color: inherit !important; }
+.home-ref :is(.topic-pill--primary, .link-pill--primary) .ui-icon { color: inherit !important; }
 
 /* Narrow screens keep all five destinations within one thumb reach. */
 @media screen and (max-width: 960px) {

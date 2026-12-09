@@ -14,13 +14,13 @@
     --desktop-glass-edge: inset 1.5px 1.5px 1px -1px rgb(255 255 255 / .32), inset -1.5px -1.5px 1px -1px rgb(255 255 255 / .18), inset 0 0 0 .5px rgb(255 255 255 / .1), 0 0 0 .5px rgb(0 0 0 / .25), 0 6px 24px rgb(0 0 0 / .24);
     --desktop-glass-highlight: radial-gradient(ellipse at top left, rgb(255 255 255 / .1), transparent 55%);
   }
-  body.home-ref :is(.yo-actions-panel, .yo-welcome) {
+  body.home-ref .yo-actions-panel {
     background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
     -webkit-backdrop-filter: var(--desktop-glass-filter);
     backdrop-filter: var(--desktop-glass-filter) var(--glass-refraction, saturate(1));
     box-shadow: var(--desktop-glass-edge);
   }
-  html[data-theme=dark] body.home-ref :is(.yo-actions-panel, .yo-welcome) {
+  html[data-theme=dark] body.home-ref .yo-actions-panel {
     background: var(--desktop-glass-highlight), var(--desktop-glass-fill);
     box-shadow: var(--desktop-glass-edge);
   }
@@ -40,8 +40,8 @@
     backdrop-filter: var(--glass-refraction, saturate(1)) var(--capsule-blur);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-    body.home-ref :is(.yo-actions-panel, .yo-welcome),
-    html[data-theme=dark] body.home-ref :is(.yo-actions-panel, .yo-welcome) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    body.home-ref .yo-actions-panel,
+    html[data-theme=dark] body.home-ref .yo-actions-panel { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
     body.home-ref .topbar .floating-capsule::before { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
     body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   }

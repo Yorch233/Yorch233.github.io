@@ -9,7 +9,7 @@ import { AwardCompetition, NewsEntry, NewsKind, newsAwardIds, newsAwards } from 
 import DemoLink from './DemoLink.jsx';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '@/lib/collapse-motion.js';
-import { contactSpecks } from '@/features/home/contact-specks.js';
+import { mountContactSpecks } from '@/features/home/contact-specks.js';
 
 export const Icon = UiIcon;
 const paperHints = {
@@ -271,21 +271,7 @@ export function ContactCard() {
 	const pointerPosition = useRef(null);
 	const specks = useRef(null);
 	useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
-	// The motes are built here rather than prerendered, to keep /contact inside
-	// its HTML budget. They fade in as a group so the field does not pop.
-	useEffect(() => {
-		const host = specks.current;
-		if (!host) return;
-		const motes = document.createDocumentFragment();
-		for (const style of contactSpecks) {
-			const mote = document.createElement('i');
-			Object.entries(style).forEach(([name, value]) => mote.style.setProperty(name, value));
-			motes.append(mote);
-		}
-		host.append(motes);
-		const frame = requestAnimationFrame(() => host.classList.add('is-ready'));
-		return () => cancelAnimationFrame(frame);
-	}, []);
+	useEffect(() => mountContactSpecks(specks.current), []);
 	const movePointer = event => {
 		if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const target = event.currentTarget;
@@ -313,19 +299,18 @@ export function ContactCard() {
 	return <div class="card-contact">
 		<div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
 			<div class="contact-specks" aria-hidden="true" ref={specks} />
-			<div class="contact-identity">
+			<div class="contact-person">
 				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" /></div>
-				<div class="contact-person">
+				<div class="contact-identity">
 					<h3>{profile.name}</h3>
-					<p>{profile.role}</p>
 					<p>{profile.heroRole}</p>
 				</div>
 			</div>
-			<div class="contact-banner-content">
+			<div class="contact-actions">
 				<p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>
-				<div class="contact-actions">
-					<a class="contact-address contact-mail" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app."><i class="contact-mail-fill" aria-hidden="true" /><Icon id="mail" /><span>Email Qing</span></a>
-				</div>
+				<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
+					<Icon id="mail" tone="inverse" />Email Qing
+				</a>
 			</div>
 		</div>
 		<section class="contact-social" aria-labelledby="contact-profiles-title">
