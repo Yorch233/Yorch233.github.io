@@ -72,6 +72,7 @@ export default function HomePage({ initialSection = '' }) {
 	const [companionFocused, setCompanionFocused] = useState(false);
 	const [awake, setAwake] = useState(false);
 	const [greetingComplete, setGreetingComplete] = useState(false);
+	const startGreeting = useCallback(() => setGreetingComplete(false), []);
 	const completeGreeting = useCallback(() => setGreetingComplete(true), []);
 	const [compactScreen, setCompactScreen] = useState(false);
 	const awakeRef = useRef(false);
@@ -503,6 +504,6 @@ export default function HomePage({ initialSection = '' }) {
 			}} />
 		</div>
 		<span class="sr-only" role="status">{note}</span>
-		<YoWelcome onComplete={completeGreeting} />
+		<YoWelcome onStart={startGreeting} onComplete={completeGreeting} />
 	</>;
 }

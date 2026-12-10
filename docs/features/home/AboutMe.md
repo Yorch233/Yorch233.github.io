@@ -10,5 +10,6 @@ Layout and reading order are specified in the [About Me view](../../pages/AboutM
   research direction, and keep the small silhouette with the first word of
   the first head. Use black for connectors between heads in light mode.
 - The responsive portrait uses the supplied variants and an empty alt text
-  beside the author’s name. Keep authored links and keyboard focus visible.
+  beside the author’s name. Reserve its space with a silhouette while loading
+  or when unavailable. Keep authored links and keyboard focus visible.
 - See [asset maintenance](../../assets.md) for the 384px and 768px derivatives.

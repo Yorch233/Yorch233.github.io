@@ -49,6 +49,7 @@ position: relative; display: flex; align-items: center; justify-content: center;
 }
 
 .rsb-figure-open {
+	position: relative;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -61,6 +62,17 @@ position: relative; display: flex; align-items: center; justify-content: center;
 	font: inherit;
 	cursor: zoom-in;
 }
+.rsb-image-loading, .rsb-image-fallback { display: none; color: var(--muted); font: 450 15px/1.5 var(--sans); text-align: center; }
+html.js .rsb-figure-open:has(img:not([data-image-state])) .rsb-image-loading,
+html.js .rsb-figure-modal-media:has(img[src]:not([data-image-state])) .rsb-image-loading { display: block; }
+html.js .rsb-figure-open:has(img:not([data-image-state])) img,
+html.js .rsb-figure-modal-media:has(img[src]:not([data-image-state])) img { visibility: hidden; }
+html.js .rsb-figure-open .rsb-image-loading,
+html.js .rsb-figure-modal-media .rsb-image-loading { position: absolute; }
+.rsb-figure-open:has(img[data-image-state=error]) .rsb-image-fallback,
+.rsb-figure-modal-media:has(img[data-image-state=error]) .rsb-image-fallback { display: block; }
+.rsb-figure-open:has(img[data-image-state=error]) img,
+.rsb-figure-modal-media:has(img[data-image-state=error]) img { display: none; }
 
 .rsb-figure-open:focus-visible {
 	outline: 3px solid rgba(44, 82, 130, 0.45);

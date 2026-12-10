@@ -49,6 +49,15 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
 		<script is:inline>document.documentElement.classList.add("js","is-loading");</script>
+		<script is:inline>
+			// Capture resource events before images are parsed, including island images.
+			for (const type of ['load', 'error']) document.addEventListener(type, (event) => {
+				const image = event.target;
+				if (image instanceof HTMLImageElement && image.hasAttribute('data-image-fallback')) {
+					image.dataset.imageState = type === 'load' ? 'loaded' : 'error';
+				}
+			}, true);
+		</script>
 		{isHome && <>
 			<style is:inline>
 				@media screen and (forced-colors: none) {
@@ -119,7 +128,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 					<picture class="page-loader-avatar" style={`--loader-avatar-placeholder: url("${loaderPortrait}")`}>
 						<source type="image/avif" media="(min-resolution: 1.5dppx)" srcset="/profile/loader-portrait-768.avif" />
 						<source type="image/avif" srcset={loaderPortrait} />
-						<img src={profile.avatarLarge} alt="" width="160" height="160" decoding="sync" />
+						<img src={profile.avatarLarge} alt="" width="160" height="160" decoding="sync" data-image-fallback />
 					</picture>
 					<span class="page-loader-name">{profile.name}</span>
 					<span class="page-loader-progress"><span></span></span>
@@ -147,6 +156,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 					var duration = milliseconds(getComputedStyle(loader).getPropertyValue('--loader-handoff'));
 					de.classList.add('is-ready', 'is-revealing');
 					de.classList.remove('is-loading');
+					window.dispatchEvent(new CustomEvent('page:revealing'));
 					var finish = function () {
 						clearTimeout(fallback);
 						loader.removeEventListener('transitionend', onLoaderEnd);
