@@ -252,7 +252,7 @@ function SpectrogramImage({ src, alt, comparing = true, magnifierEnabled = false
 			onMouseLeave={() => onMagnifierMove?.(null)}
 		>
 			{comparing ? (
-				<img key={src} ref={imageRef} class="spectrogram-canvas" src={src} alt={alt} onLoad={() => { setLoaded(true); setFailed(false); }} onError={() => setFailed(true)} decoding="async" />
+				<img key={src} ref={imageRef} class="spectrogram-canvas" src={src} alt={alt} style={{ visibility: loaded ? 'visible' : 'hidden' }} onLoad={() => { setLoaded(true); setFailed(false); }} onError={() => { setLoaded(false); setFailed(true); }} decoding="async" />
 			) : (
 				<span class="spectrogram-placeholder">Select a method</span>
 			)}

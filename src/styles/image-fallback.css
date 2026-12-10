@@ -1,0 +1,4 @@
+/* Leave decorative images in their reserved space if their resource fails. */
+html.js img[data-image-fallback][data-image-state=error] { visibility: hidden; }
+/* Portrait placeholders remain visible until the image has actually loaded. */
+html.js :is(.about-portrait, .contact-portrait) img[data-image-fallback]:not([data-image-state=loaded]) { visibility: hidden; }

@@ -80,7 +80,7 @@ export default function AboutMe() {
       <div class="about-intro">
         <div class="about-portrait-slot">
           <div class="about-portrait" data-yo-say="That's Qing! I'm the little cloud keeping him company.">
-            <img src={profile.avatarSmall} srcSet={profile.avatarSrcset} sizes={profile.avatarSizes} alt="" width="1349" height="1166" decoding="async" />
+            <img src={profile.avatarSmall} srcSet={profile.avatarSrcset} sizes={profile.avatarSizes} alt="" width="1349" height="1166" decoding="async" data-image-fallback />
           </div>
         </div>
         {/* The name, role and contact links form one text column beside the portrait. */}
@@ -93,7 +93,7 @@ export default function AboutMe() {
             {links.map(link => <a key={link.href} href={link.href} data-yo-say={link.hint}
               aria-label={link.platform && `${link.platform} ${link.label}`}
               target={link.icon === 'email' ? undefined : '_blank'} rel={link.icon === 'email' ? undefined : 'noopener'}>
-              <img src={'/profile/social-icons/' + link.icon + '.svg'} width="16" height="16" alt="" />
+              <img src={'/profile/social-icons/' + link.icon + '.svg'} width="16" height="16" alt="" data-image-fallback />
               <span>{link.label}</span>
             </a>)}
           </div>

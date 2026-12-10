@@ -8,6 +8,8 @@ owns the identity, address, and profile destinations.
   university together, then use a subtle divider to separate them from the selectable
   email address and the Email Qing action. Keep the address in secondary type
   and use a real `mailto:` link for the action.
+- Reserve the portrait space and show a neutral silhouette while the image is
+  loading or unavailable; remove it once the portrait loads.
 - Let one soft-edged, dark ripple sway across the blue gradient from upper
   left to lower right and fade completely before restarting. A diffuse
   ice-blue glow from the lower left rises and falls slowly. Mix sharp points
