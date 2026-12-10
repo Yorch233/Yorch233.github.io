@@ -191,6 +191,13 @@ html[data-theme=dark] .home-ref .about-page {
   border-radius: 50%;
   background: var(--about-matte);
 }
+html.js .home-ref :is(.about-portrait, .contact-portrait):has(img:not([data-image-state=loaded]))::after {
+  content: ''; position: absolute; inset: 20%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 34%, var(--portrait-placeholder, rgb(74 112 143 / .3)) 0 23%, transparent 24%),
+    radial-gradient(ellipse at 50% 100%, var(--portrait-placeholder, rgb(74 112 143 / .3)) 0 43%, transparent 44%);
+}
+html[data-theme=dark] .home-ref :is(.about-portrait, .contact-portrait) { --portrait-placeholder: rgb(222 241 255 / .5); }
+.home-ref :is(.about-portrait, .contact-portrait):has(img[data-image-state=loaded])::after { display: none; }
 .home-ref .about-portrait img {
   position: absolute;
   bottom: 0;

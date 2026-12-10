@@ -300,7 +300,7 @@ export function ContactCard() {
 		<div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
 			<div class="contact-specks" aria-hidden="true" ref={specks} />
 			<div class="contact-person">
-				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" /></div>
+				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" data-image-fallback /></div>
 				<div class="contact-identity">
 					<h3>{profile.name}</h3>
 					<p>{profile.heroRole}</p>
