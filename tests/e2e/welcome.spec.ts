@@ -26,21 +26,16 @@ test.describe('Homepage welcome & citations', () => {
 	});
 
 	for (const [name, width, height] of [['phone', 320, 568], ['short landscape', 667, 375]] as const) {
-		test(`first visit greeting fits ${name} and keeps navigation usable`, async ({ page }) => {
+		test(`first visit skips greeting on ${name} and keeps navigation usable`, async ({ page }) => {
 			await page.setViewportSize({ width, height });
 			await page.emulateMedia({ reducedMotion: 'reduce' });
 			await page.goto('/publications');
-			const welcome = page.locator('.yo-welcome');
-			await expect(welcome).toBeVisible();
-			const box = (await welcome.boundingBox())!;
-			expect(box.x).toBeGreaterThanOrEqual(0);
-			expect(Math.abs(box.y + box.height / 2 - height / 2)).toBeLessThan(1);
-			expect(box.x + box.width).toBeLessThanOrEqual(width);
-			expect(box.y + box.height).toBeLessThanOrEqual(height);
-			await expect(welcome).toHaveCSS('animation-name', 'none');
+			await expect(page.locator('html')).toHaveClass(/is-revealed/);
+			await expect(page.locator('.yo-welcome')).toHaveCount(0);
+			expect(await page.evaluate(() => localStorage.getItem('yo-welcome.v1'))).toBeNull();
 			await page.locator('.toplink[href="/awards"]').click();
 			await expect(page).toHaveURL(/\/awards\/?$/);
-			await expect(welcome).toHaveCount(0, { timeout: 6000 });
+			await expect(page.locator('.yo-welcome')).toHaveCount(0);
 		});
 	}
 

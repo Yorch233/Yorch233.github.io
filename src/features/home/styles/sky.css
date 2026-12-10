@@ -13,6 +13,10 @@ html[data-theme=dark] .home-ref .home-clouds {
   --sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
   background-color: #111b2b;
 }
+/* Ease the daytime highlights on the introduction while retaining the sky's color. */
+html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
+  --day-sky-wash: rgb(255 255 255 / .1);
+}
 /* Keep the upper cloud layer mounted so its drift continues between pages. */
 .home-ref .home-clouds-mist {
   position: absolute;
@@ -27,6 +31,9 @@ html[data-theme=dark] .home-ref .home-clouds {
   /* The joint is sized with the texture, which scales with the viewport height. */
   --mist-blend: 28vh;
   mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 66%, rgb(0 0 0 / .5) 84%, transparent 97%);
+}
+html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds-mist {
+  --foreground-grade: saturate(.68) brightness(.96);
 }
 /* Keep the complete texture above the biography with its original grade. The
    track is one texture wide, so every tile repeats the image end to end and the
@@ -87,6 +94,9 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) :is(.home-c
   mask-image: linear-gradient(transparent, #000 52%, #000);
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
+}
+html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds::after {
+  filter: brightness(.94);
 }
 html[data-theme=dark] .home-ref .home-clouds::after {
   height: 55%;

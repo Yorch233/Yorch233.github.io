@@ -16,6 +16,7 @@ export default function YoWelcome({ onComplete }) {
 		timer.current = setTimeout(() => { setVisible(false); onComplete(); }, WELCOME_DURATION);
 	}, [onComplete]);
 	useEffect(() => {
+		const compact = matchMedia('(max-width: 960px)');
 		let seen = false;
 		try { seen = localStorage.getItem(SEEN_KEY) === 'seen'; } catch { /* Storage may be unavailable. */ }
 		if (seen) onComplete();
@@ -23,16 +24,25 @@ export default function YoWelcome({ onComplete }) {
 		const show = () => {
 			if (seen || shown || document.hidden || !document.documentElement.classList.contains('is-revealed')) return;
 			shown = true;
+			if (compact.matches) { onComplete(); return; }
 			showWelcome();
 			try { localStorage.setItem(SEEN_KEY, 'seen'); } catch { /* Show once for this page load. */ }
 		};
+		const onCompactChange = () => {
+			if (!compact.matches || !shown) return;
+			clearTimeout(timer.current);
+			setVisible(false);
+			onComplete();
+		};
 		window.addEventListener('page:ready', show);
 		document.addEventListener('visibilitychange', show);
+		compact.addEventListener('change', onCompactChange);
 		show();
 		return () => {
 			clearTimeout(timer.current);
 			window.removeEventListener('page:ready', show);
 			document.removeEventListener('visibilitychange', show);
+			compact.removeEventListener('change', onCompactChange);
 		};
 	}, [showWelcome, onComplete]);
 	useLayoutEffect(() => {

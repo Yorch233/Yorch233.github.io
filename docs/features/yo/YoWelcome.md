@@ -5,8 +5,8 @@ Source: [`src/features/yo/components/YoWelcome.jsx`](../../../src/features/yo/co
 - After the page loader finishes, greet a first-time visitor with a compact,
   translucent glass notice at the center of the viewport. The manual popover
   keeps it in the browser's top layer, above navigation and open dialogs.
-  Show the same message and decorative Fluffy artwork on desktop and compact
-  screens, including direct reading links.
+  Show the message and decorative Fluffy artwork on desktop, including direct
+  reading links. Compact screens skip it without marking it as seen.
 - On entry, a soft reflection expands over the glass as the greeting appears.
   At the end of its four-second display, the text fades while the reflection
   lifts and dissolves. Fade the backdrop lens in place.
