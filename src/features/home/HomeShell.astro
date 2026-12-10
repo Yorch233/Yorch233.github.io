@@ -37,7 +37,7 @@ const navHints: Record<string, string> = {
 	<div class="layout">
 		<header class="topbar">
 			<div class="identity-nav floating-capsule">
-				<a class="brand" href="/" aria-label="Qing Yao, home" data-yo-say="Back to Qing's introduction. Nice to meet you!"><img class="brand-avatar" src={siteConfig.logo.nav} alt="" width="38" height="38" decoding="async" /><span>{profile.name}</span></a>
+				<a class="brand" href="/" aria-label="Qing Yao, home" data-yo-say="Back to Qing's introduction. Nice to meet you!"><img class="brand-avatar" src={siteConfig.logo.nav} alt="" width="38" height="38" decoding="async" data-image-fallback /><span>{profile.name}</span></a>
 				<nav class="actions-pill" aria-label="Primary" data-yo-say="Choose a section to explore Qing's work. I'll come along!">
 					<div class="home-nav-links" id="home-nav-links">
 						{homeNavigation.destinations.map(item => <a class="toplink" href={item.path} aria-current={activeSection === item.id ? 'location' : undefined} data-yo-say={navHints[item.id]}><HomeNavIcon id={item.icon} /><span class="nav-label">{item.label}</span></a>)}

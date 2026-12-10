@@ -5,6 +5,7 @@
 
 @import './tokens.css';
 @import './reset.css';
+@import './image-fallback.css';
 @import './base.css';
 @import './typography.css';
 @import './animations.css';
