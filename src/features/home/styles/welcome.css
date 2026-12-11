@@ -1,4 +1,6 @@
-/* The manual popover lifts the greeting above the page and its dialogs. */
+/* The manual popover lifts the greeting above the page and its dialogs.
+   Phases (entering -> resting -> exiting) separate arrival and dismissal
+   timings and guide the eye toward Yo's bottom-right perch on exit. */
 .home-ref .yo-welcome-overlay {
   --yo-welcome-gutter: 24px;
   position: fixed; z-index: 450;
@@ -10,37 +12,36 @@
 }
 .home-ref .yo-welcome-overlay[popover]:not(:popover-open) { display: none; }
 .home-ref .yo-welcome-overlay::backdrop { background: transparent; pointer-events: none; }
-.home-ref .yo-welcome-curtain { display: none; }
 .home-ref .yo-welcome-stage { position: relative; width: max-content; max-width: min(520px, 100%); }
 .home-ref .yo-welcome-stage::after {
-  content: ''; position: absolute; inset: -12px; z-index: -1;
-  border-radius: 38px; pointer-events: none;
-  background: rgb(44 51 62 / .2);
-  filter: blur(38px);
+  content: ''; position: absolute; inset: -10px; z-index: -1;
+  border-radius: 36px; pointer-events: none;
+  background: rgb(44 51 62 / .18);
+  filter: blur(32px);
 }
 html[data-theme=dark] .home-ref .yo-welcome-stage::after {
-  background: rgb(222 231 244 / .15);
+  background: rgb(222 231 244 / .14);
 }
 .home-ref .yo-welcome {
-  --yo-glass-fill: rgb(235 246 255 / .7);
-  --yo-glass-sheen: rgb(255 255 255 / .72);
-  --yo-glass-reflection: rgb(176 215 248 / .48);
-  --yo-glass-rim: rgb(255 255 255 / .86);
-  --yo-glass-shadow: rgb(30 60 110 / .18);
+  --yo-glass-fill: var(--surface-popover-fill);
+  --yo-glass-sheen: var(--surface-popover-sheen);
+  --yo-glass-reflection: var(--surface-popover-reflection);
+  --yo-glass-rim: var(--surface-popover-rim);
+  --yo-glass-shadow: var(--surface-popover-shadow);
   position: relative; isolation: isolate;
-  display: flex; align-items: center; gap: 12px;
-  padding: 16px 24px 16px 16px; border-radius: 26px;
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 14px 26px 14px 16px; border-radius: 28px;
   color: var(--ink);
 }
 .home-ref .yo-welcome::before, .home-ref .yo-welcome::after {
   content: ''; position: absolute; inset: 0; z-index: -1;
   border-radius: inherit; pointer-events: none;
 }
-/* Keep the lens in place while the reflections move over it. */
+/* Keep the glass pill rigid while content and local light choreograph cleanly. */
 .home-ref .yo-welcome::before {
   background: var(--yo-glass-fill);
-  box-shadow: 0 7px 22px -9px var(--yo-glass-shadow);
-  -webkit-backdrop-filter: blur(7px) saturate(1.23); backdrop-filter: blur(7px) saturate(1.23);
+  box-shadow: 0 10px 28px -10px var(--yo-glass-shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.22); backdrop-filter: blur(10px) saturate(1.22);
 }
 .home-ref .yo-welcome::after {
   background:
@@ -49,72 +50,76 @@ html[data-theme=dark] .home-ref .yo-welcome-stage::after {
   box-shadow: inset 0 1px 1px var(--yo-glass-rim), inset 0 -6px 10px -9px var(--yo-glass-rim);
   opacity: .84;
 }
-.home-ref .yo-welcome-cloud { flex: 0 0 68px; width: 68px; }
-.home-ref .yo-welcome p { margin: 0; font: 450 17px/1.45 var(--sans); text-wrap: pretty; }
-html[data-theme=dark] .home-ref .yo-welcome {
-  --yo-glass-fill: rgb(21 37 58 / .8);
-  --yo-glass-sheen: rgb(177 205 243 / .3);
-  --yo-glass-reflection: rgb(106 158 222 / .35);
-  --yo-glass-rim: rgb(212 230 255 / .4);
-  --yo-glass-shadow: rgb(0 0 0 / .4);
-  color: #f1f7ff;
-}
+.home-ref .yo-welcome-cloud { flex: 0 0 64px; width: 64px; }
+.home-ref .yo-welcome p { margin: 0; color: var(--muted); font: var(--font-ui) 16px/1.45 var(--sans); text-wrap: pretty; }
+.home-ref .yo-welcome-lead { color: var(--ink-strong); font-weight: var(--font-heading); }
+html[data-theme=dark] .home-ref .yo-welcome { color: var(--ink-strong); }
+html[data-theme=dark] .home-ref .yo-welcome p { color: var(--ink-sky-muted); }
+
 @media screen and (prefers-reduced-motion: no-preference) {
-  .home-ref .yo-welcome-curtain {
-    display: block; position: fixed; z-index: -1; pointer-events: none;
-    left: 50%; top: calc(max(24px, 12vh) + env(safe-area-inset-top, 0px) + 50px);
-    width: 300vmax; height: 300vmax; border-radius: 50%;
-    background: rgb(220 236 255 / .16);
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    animation: yo-welcome-curtain 1.9s ease-in-out both;
+  .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome {
+    animation: yo-welcome-enter 460ms var(--ease-enter) both;
   }
-  html[data-theme=dark] .home-ref .yo-welcome-curtain { background: rgb(11 23 42 / .22); }
-  .home-ref .yo-welcome::before { animation: yo-welcome-lens var(--welcome-duration) ease both; }
-  .home-ref .yo-welcome-stage::after { animation: yo-welcome-lens var(--welcome-duration) ease both; }
-  .home-ref .yo-welcome::after { animation: yo-welcome-reflection var(--welcome-duration) ease both; }
-  .home-ref .yo-welcome > * { animation: yo-welcome-content var(--welcome-duration) ease both; }
-  .home-ref .yo-welcome-stage::before {
-    content: ''; position: absolute; inset: -18px -10px; pointer-events: none;
-    background: radial-gradient(ellipse closest-side, rgb(234 247 255 / .73), rgb(188 223 255 / .29) 64%, transparent 100%);
-    animation: yo-welcome-ripple var(--welcome-duration) ease both;
+  .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome-stage::after {
+    animation: yo-welcome-shadow-in 460ms var(--ease-enter) both;
   }
-  html[data-theme=dark] .home-ref .yo-welcome-stage::before {
-    background: radial-gradient(ellipse closest-side, rgb(139 189 250 / .5), rgb(106 161 230 / .27) 64%, transparent 100%);
+  .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome-stage::before {
+    content: ''; position: absolute; inset: -16px -12px; z-index: -1; pointer-events: none;
+    border-radius: 40px;
+    background: radial-gradient(ellipse closest-side, rgb(234 247 255 / .66), rgb(188 223 255 / .24) 64%, transparent 100%);
+    animation: yo-welcome-bloom 520ms var(--ease-enter) both;
+  }
+  html[data-theme=dark] .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome-stage::before {
+    background: radial-gradient(ellipse closest-side, rgb(139 189 250 / .42), rgb(106 161 230 / .2) 64%, transparent 100%);
+  }
+  .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome-cloud {
+    animation: yo-welcome-cloud-in 420ms var(--ease-spring) 55ms both;
+  }
+  .home-ref .yo-welcome-overlay[data-phase="entering"] .yo-welcome p {
+    animation: yo-welcome-text-in 380ms var(--ease-enter) 90ms both;
+  }
+  .home-ref .yo-welcome-overlay[data-phase="exiting"] .yo-welcome {
+    animation: yo-welcome-exit 320ms var(--ease-exit) both;
+  }
+  .home-ref .yo-welcome-overlay[data-phase="exiting"] .yo-welcome-stage::after {
+    animation: yo-welcome-shadow-out 320ms var(--ease-exit) both;
   }
 }
-@keyframes yo-welcome-curtain {
-  0%, 30% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+
+@keyframes yo-welcome-enter {
+  from { opacity: 0; transform: translate3d(0, -14px, 0) scale(.94); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes yo-welcome-lens {
-  0% { opacity: 0; }
-  14%, 78% { opacity: 1; }
-  97%, 100% { opacity: 0; }
+@keyframes yo-welcome-shadow-in {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes yo-welcome-reflection {
-  0% { opacity: 0; transform: translateY(4px) scale(.95, .78); }
-  9% { opacity: .84; transform: scale(1.015, 1.03); }
-  17%, 75% { opacity: .84; transform: none; }
-  89% { opacity: .48; transform: translate(2px, -4px) scale(1.01, .87); }
-  100% { opacity: 0; transform: translate(4px, -11px) scale(1.03, .72); }
+@keyframes yo-welcome-bloom {
+  0% { opacity: 0; transform: scale(.88); }
+  38% { opacity: .62; }
+  100% { opacity: 0; transform: scale(1.06); }
 }
-@keyframes yo-welcome-content {
-  0%, 4% { opacity: 0; transform: translateY(4px); }
-  14%, 76% { opacity: 1; transform: none; }
-  94%, 100% { opacity: 0; transform: translateY(-5px); }
+@keyframes yo-welcome-cloud-in {
+  from { opacity: 0; transform: translate3d(0, 4px, 0) scale(.86); }
+  to { opacity: 1; transform: none; }
 }
-@keyframes yo-welcome-ripple {
-  0% { opacity: 0; transform: scale(.88, .72); }
-  8% { opacity: .68; }
-  19%, 77% { opacity: 0; transform: scale(1.01, 1); }
-  87% { opacity: .47; }
-  100% { opacity: 0; transform: translateY(-11px) scale(1.015, .86); }
+@keyframes yo-welcome-text-in {
+  from { opacity: 0; transform: translate3d(0, 5px, 0); }
+  to { opacity: 1; transform: none; }
 }
+@keyframes yo-welcome-exit {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(20px, 14px, 0) scale(.92); }
+}
+@keyframes yo-welcome-shadow-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translate3d(16px, 10px, 0) scale(.9); }
+}
+
 @media (max-width: 960px) {
   .home-ref .yo-welcome-overlay { --yo-welcome-gutter: 16px; }
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .home-ref .yo-welcome-curtain { display: none; }
   .home-ref .yo-welcome-stage::before, .home-ref .yo-welcome-stage::after, .home-ref .yo-welcome::after { display: none; }
   .home-ref .yo-welcome::before { background: var(--surface); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

@@ -4,14 +4,37 @@
 .home-ref .home-stage .yo-companion { position: fixed; z-index: 35; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 128px; min-height: 0; margin: 0; padding: 0 0 42px; border: 0; display: block; opacity: 1; pointer-events: none; }
 .home-ref .home-stage .yo-companion[data-greeting-complete=false] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .home-ref .home-stage .yo-companion[data-greeting-complete=true] { animation: yo-companion-arrive 650ms cubic-bezier(.22, 1, .36, 1) both; }
+  .home-ref .home-stage .yo-companion[data-greeting-complete=true] { animation: yo-companion-arrive 520ms var(--ease-spring) both; }
 }
 @keyframes yo-companion-arrive {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+  from { opacity: 0; transform: translate3d(44px, 10px, 0) scale(.92); }
+  to { opacity: 1; transform: none; }
 }
 .home-ref .home-stage .yo-companion-avatar { width: 128px; margin: 0; padding: 0; transform: none; opacity: 1; pointer-events: auto; }
-.home-ref .home-stage .yo-companion-bubble { position: absolute; bottom: calc(100% + 8px); right: 0; width: max-content; max-width: min(240px, calc(100vw - 40px)); margin: 0; padding: 10px 14px; border: 1px solid var(--line-soft); border-radius: 18px 18px 8px 18px; background: var(--surface); color: var(--muted); box-shadow: 0 8px 24px -12px var(--glass-shadow); font: 380 12px/1.6 var(--sans); text-align: left; animation: none; opacity: 0; visibility: hidden; transition: opacity 140ms ease, visibility 140ms ease; }
+.home-ref .home-stage .yo-companion-bubble {
+  position: absolute; isolation: isolate; bottom: calc(100% + 8px); right: 0;
+  width: max-content; max-width: min(240px, calc(100vw - 40px)); margin: 0; padding: 10px 14px;
+  border: 0; border-radius: 18px 18px 8px 18px;
+  --glass-rim-opacity: .72;
+  background: transparent; color: var(--ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), 0 10px 26px -12px var(--surface-popover-shadow);
+  font: 380 12px/1.6 var(--sans); text-align: left; animation: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--dur-micro) ease, visibility var(--dur-micro) ease;
+}
+.home-ref .home-stage .yo-companion-bubble::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(150deg, var(--surface-popover-sheen), transparent 58%), var(--surface-popover-fill);
+  -webkit-backdrop-filter: blur(10px) saturate(1.22); backdrop-filter: blur(10px) saturate(1.22);
+}
+html[data-theme=dark] .home-ref .home-stage .yo-companion-bubble {
+  box-shadow: inset 0 1px 0 rgb(220 238 255 / .24), 0 12px 28px -12px var(--surface-popover-shadow);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .home-ref .home-stage .yo-companion-bubble::before {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
 .home-ref .home-stage .yo-companion:is(:hover, :focus-within, [data-feedback=true]) .yo-companion-bubble { opacity: 1; visibility: visible; }
 .home-ref .home-stage:has(.home-main[data-view="section"]) { grid-template-rows: auto; }
 .home-ref .home-stage:has(.home-main[data-view="section"]) .home-main { grid-row: 1; }
@@ -20,9 +43,9 @@
 .home-ref .home-stage .yo-companion[data-peeking=true] .yo-companion-bubble { visibility: hidden; pointer-events: none; }
 .home-ref .home-stage .yo-companion-hi { right: calc(100% - 64px); bottom: calc(100% - 8px); }
 .home-ref .home-stage .yo-companion-bubble { pointer-events: auto; }
-.home-ref .home-stage .yo-companion > .yo-dialogue-close { position: absolute; z-index: 2; bottom: 6px; left: calc(50% + 2px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); pointer-events: auto; cursor: pointer; transition: width 180ms ease; }
-.home-ref .home-stage .yo-dialogue-close .yo-bye-icon { flex: none; width: 18px; height: 18px; transition: transform 180ms ease; }
-.home-ref .home-stage .yo-bye-label { flex: none; width: 0; overflow: hidden; opacity: 0; color: var(--muted); font: 450 13px/1 var(--sans); white-space: nowrap; transition: width 180ms ease, margin-left 180ms ease, opacity 140ms ease; }
+.home-ref .home-stage .yo-companion > .yo-dialogue-close { position: absolute; z-index: 2; bottom: 6px; left: calc(50% + 2px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); pointer-events: auto; cursor: pointer; transition: width var(--dur-ui) ease; }
+.home-ref .home-stage .yo-dialogue-close .yo-bye-icon { flex: none; width: 18px; height: 18px; transition: transform var(--dur-ui) ease; }
+.home-ref .home-stage .yo-bye-label { flex: none; width: 0; overflow: hidden; opacity: 0; color: var(--muted); font: var(--font-emphasis) var(--text-1)/1 var(--sans); white-space: nowrap; transition: width var(--dur-ui) ease, margin-left var(--dur-ui) ease, opacity var(--dur-micro) ease; }
 .home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) { width: 56px; }
 .home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) .yo-bye-label { width: 26px; margin-left: 4px; opacity: 1; }
 .home-ref .home-stage .yo-dialogue-close:hover .yo-bye-icon { transform: rotate(-12deg); }

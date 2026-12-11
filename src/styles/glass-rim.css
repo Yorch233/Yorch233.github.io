@@ -15,7 +15,7 @@ html[data-theme=dark] .home-ref {
 .demo-return > .floating-capsule::after,
 .demo-section-toggle.floating-capsule::after,
 .home-ref .home-nav-glass::after,
-.home-ref :is(.about-panel, .home-reading-card)::after {
+.home-ref :is(.about-panel, .home-reading-card, .yo-companion-bubble, .citation-card)::after {
 	content: '';
 	display: block;
 	position: absolute;
@@ -33,7 +33,7 @@ html[data-theme=dark] .home-ref {
 	.demo-return > .floating-capsule::after,
 	.demo-section-toggle.floating-capsule::after,
 	.home-ref .home-nav-glass::after,
-	.home-ref :is(.about-panel, .home-reading-card)::after {
+	.home-ref :is(.about-panel, .home-reading-card, .yo-companion-bubble, .citation-card)::after {
 		padding: 1px;
 		background: linear-gradient(150deg,
 			var(--glass-rim-light) 0%, var(--glass-rim-faint) 18%,
@@ -49,12 +49,12 @@ html[data-theme=dark] .home-ref {
 }
 /* The nav glass is inset in its own shell and has no reserved border ring. */
 .home-ref .home-nav-glass::after { inset: 0; }
-.home-ref :is(.about-panel, .home-reading-card)::after { inset: 0; }
+.home-ref :is(.about-panel, .home-reading-card, .yo-companion-bubble, .citation-card)::after { inset: 0; }
 @media (forced-colors: active) {
-	.home-ref :is(.about-panel, .home-reading-card)::after { display: none; }
+	.home-ref :is(.about-panel, .home-reading-card, .yo-companion-bubble, .citation-card)::after { display: none; }
 }
 @media print {
 	.home-ref :is(.floating-capsule, .home-nav-glass)::after,
-	.home-ref :is(.about-panel, .home-reading-card)::after,
+	.home-ref :is(.about-panel, .home-reading-card, .yo-companion-bubble, .citation-card)::after,
 	.demo-floating-header > .floating-capsule::after { display: none; }
 }

@@ -6,16 +6,34 @@
   pointer-events: none;
   overflow: clip;
   --sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
-  --day-sky-wash: rgb(255 255 255 / .24);
-  background: #a8c5dd var(--sky-image) center / cover no-repeat;
+  --day-sky-wash: rgb(255 255 255 / .16);
+  background: #9ec4e5 var(--sky-image) center / cover no-repeat;
 }
 html[data-theme=dark] .home-ref .home-clouds {
   --sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
   background-color: #111b2b;
 }
-/* Ease the daytime highlights on the introduction while retaining the sky's color. */
+/* Static 150° atmospheric scattering: subtle daylight sun-bloom & horizon lift
+   in light mode; deep zenith & moonlit scatter in dark mode (0 KB). */
+.home-ref .home-clouds::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 54% at 16% 8%, rgb(255 253 246 / .32), transparent 68%),
+    linear-gradient(to bottom, rgb(74 164 250 / .1), transparent 46%),
+    linear-gradient(to top, rgb(232 244 255 / .34), transparent 34%);
+}
+html[data-theme=dark] .home-ref .home-clouds::before {
+  background:
+    linear-gradient(to bottom, rgb(6 13 26 / .46), transparent 44%),
+    radial-gradient(ellipse 58% 46% at 84% 12%, rgb(138 184 242 / .2), transparent 66%);
+}
+/* Keep the introduction sky clean with natural color. */
 html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
-  --day-sky-wash: rgb(255 255 255 / .1);
+  --day-sky-wash: rgb(255 255 255 / .05);
 }
 /* Keep the upper cloud layer mounted so its drift continues between pages. */
 .home-ref .home-clouds-mist {
@@ -27,13 +45,10 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1), transform 2s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
   --foreground-cloud: url('/backgrounds/cloud-sky-soft-v1.webp');
-  --foreground-grade: saturate(.68) brightness(1.14);
+  --foreground-grade: none;
   /* The joint is sized with the texture, which scales with the viewport height. */
   --mist-blend: 28vh;
   mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 66%, rgb(0 0 0 / .5) 84%, transparent 97%);
-}
-html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds-mist {
-  --foreground-grade: saturate(.68) brightness(.96);
 }
 /* Keep the complete texture above the biography with its original grade. The
    track is one texture wide, so every tile repeats the image end to end and the
@@ -46,7 +61,7 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds-mist {
   left: 0;
   aspect-ratio: 1672 / 941;
   filter: var(--foreground-grade);
-  animation: foreground-cloud-drift 15s linear infinite;
+  animation: foreground-cloud-drift 48s linear infinite;
   will-change: transform;
 }
 .home-ref .home-clouds-mist-track span {
@@ -65,7 +80,9 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds-mist {
 .home-ref .home-clouds-mist-track span:nth-child(3) { left: calc(200% - 3 * var(--mist-blend)); }
 .home-ref .home-clouds-mist-track span:nth-child(4) { left: calc(300% - 4 * var(--mist-blend)); }
 @keyframes foreground-cloud-drift {
-  to { transform: translate3d(calc(-100% + var(--mist-blend)), 0, 0); }
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(calc((-100% + var(--mist-blend)) * .5), -1.2%, 0); }
+  100% { transform: translate3d(calc(-100% + var(--mist-blend)), 0, 0); }
 }
 html[data-theme=dark] .home-ref .home-clouds-mist {
   opacity: .9;
@@ -82,27 +99,33 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
 html[data-clouds-paused=true] .home-ref .home-clouds-mist-track { animation-play-state: paused; }
 /* A reading topic holds the backdrop still. The frosted cards blur whatever
    moves behind them, so the sky and the upper layer wait for About Me. */
-html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) :is(.home-clouds-track, .home-clouds-mist-track) { animation-play-state: paused; }
-/* A separate low cloud bank stays under the distant panorama at the page foot. */
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) :is(.home-clouds-track, .home-clouds-mist-track),
+html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after { animation-play-state: paused; }
+/* Near-ground anti-phase veil mist drifts opposite the mid-ground cloud sea. */
 .home-ref .home-clouds::after {
   content: '';
   position: absolute;
-  inset: auto -12% -8% -12%;
-  height: 68%;
+  z-index: 1;
+  inset: auto -14% -10% -14%;
+  height: 66%;
   background: url('/backgrounds/cloud-sky-soft-v1.webp') center 70% / cover no-repeat;
-  opacity: .62;
-  mask-image: linear-gradient(transparent, #000 52%, #000);
+  mix-blend-mode: screen;
+  opacity: .42;
+  mask-image: linear-gradient(transparent, #000 50%, #000);
+  animation: near-mist-drift 34s ease-in-out infinite alternate;
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1);
   will-change: transform;
 }
-html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds::after {
-  filter: brightness(.94);
+@keyframes near-mist-drift {
+  from { transform: translate3d(-4%, 0, 0) scaleX(-1); }
+  to { transform: translate3d(4%, -1.5%, 0) scaleX(-1); }
 }
 html[data-theme=dark] .home-ref .home-clouds::after {
-  height: 55%;
+  height: 54%;
   background-image: url('/backgrounds/cloud-dusk-v1.webp');
-  filter: brightness(.85) saturate(.78);
-  opacity: .3;
+  mix-blend-mode: soft-light;
+  filter: brightness(.92) saturate(.84);
+  opacity: .36;
 }
 html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after {
   opacity: 0;
@@ -113,7 +136,7 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
   inset: 0 auto 0 0;
   display: flex;
   width: 800vw;
-  animation: sky-drift 200s linear infinite;
+  animation: sky-drift 180s linear infinite;
   will-change: transform;
 }
 .home-ref .home-clouds-track span {
@@ -122,7 +145,7 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
   background: var(--sky-image) center / cover no-repeat;
 }
 /* Contact uses more of the panorama's blue around the reading card. */
-.home-ref:has(.card-contact) .home-clouds { --day-sky-wash: rgb(255 255 255 / .1); }
+.home-ref:has(.card-contact) .home-clouds { --day-sky-wash: rgb(255 255 255 / .05); }
 html:not([data-theme=dark]) .home-ref .home-clouds-track span {
   background-image: linear-gradient(var(--day-sky-wash), var(--day-sky-wash)), var(--sky-image);
 }

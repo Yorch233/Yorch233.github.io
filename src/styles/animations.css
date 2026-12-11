@@ -1,8 +1,6 @@
-/* Shared page-motion system, loaded by BaseLayout. */
-:root {
-  --loader-handoff: 520ms;
-  --motion-ease-out: cubic-bezier(.22, 1, .36, 1);
-}
+/* Shared page-motion system, loaded by BaseLayout.
+   Motion tokens live in tokens.css; homepage overrides --loader-handoff in
+   features/home/styles/tokens.css. */
 
 .page-loader {
   position: fixed;
@@ -13,23 +11,19 @@
   overflow: hidden;
   visibility: visible;
   opacity: 1;
-  transition: opacity var(--loader-handoff) cubic-bezier(.38, 0, .22, 1),
+  transition: opacity var(--loader-handoff) var(--ease-standard),
     visibility 0s linear var(--loader-handoff);
 }
 html.js .page-loader:not([hidden]) { display: grid; }
-.home-ref { --loader-handoff: 480ms; }
 .page-loader--home {
   background: rgb(32 50 78 / .16);
   -webkit-backdrop-filter: blur(8px) saturate(1.08);
   backdrop-filter: blur(8px) saturate(1.08);
-  animation: loader-frost-in 500ms ease-out both;
-}
-@keyframes loader-frost-in {
-  from { -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); }
-  to { -webkit-backdrop-filter: blur(8px) saturate(1.08); backdrop-filter: blur(8px) saturate(1.08); }
 }
 .page-loader--demo,
 .page-loader-boot { background: #fff; }
+:where(html[data-theme=dark]) .page-loader-boot { background: #111b2b; }
+:where(html[data-theme=dark]) .page-loader-boot .page-loader-spinner { border-color: #91baff; border-top-color: transparent; }
 .page-loader-boot {
   position: absolute;
   inset: 0;
@@ -38,7 +32,7 @@ html.js .page-loader:not([hidden]) { display: grid; }
   place-items: center;
   visibility: hidden;
   opacity: 0;
-  transition: opacity 180ms ease, visibility 0s linear 180ms;
+  transition: opacity var(--dur-ui) ease, visibility 0s linear var(--dur-ui);
 }
 .is-loader-boot .page-loader-boot { opacity: 1; visibility: visible; transition: none; }
 html:not(.is-loader-boot) .page-loader-boot .page-loader-spinner { animation-play-state: paused; }
@@ -81,10 +75,10 @@ html:not(.is-loader-boot) .page-loader-boot .page-loader-spinner { animation-pla
 }
 .page-loader-name {
   margin-top: 14px;
-  color: #18385d;
+  color: var(--ink-strong, #18385d);
   font: 520 18px/1.4 var(--sans);
 }
-:where(html[data-theme=dark]) .page-loader-name { color: #f4f8ff; }
+:where(html[data-theme=dark]) .page-loader-name { color: var(--ink-strong, #f4f8ff); }
 .page-loader-progress {
   position: relative;
   width: min(200px, 60vw);
@@ -132,7 +126,7 @@ html.is-loading :is(.home-ref .layout, .rsb-page, .cof-page, .not-found) { opaci
 html.is-loading :is(.demo-section-nav, .demo-floating-header, .demo-return) { visibility: hidden; }
 @media screen and (prefers-reduced-motion: no-preference) {
   html.is-revealing :is(.home-ref .layout, .rsb-page, .cof-page, .not-found, .demo-section-nav, .demo-floating-header, .demo-return) {
-    animation: page-surface-in var(--loader-handoff) cubic-bezier(.38, 0, .22, 1) both;
+    animation: page-surface-in var(--loader-handoff) var(--ease-standard) both;
   }
 }
 /* A barely visible first frame lets Chromium register contentful paint during the fade. */

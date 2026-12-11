@@ -43,7 +43,7 @@ test('upper clouds repeat with a soft joint and loop without a jump', async ({ p
   await page.goto('/about');
   const track = page.locator('.home-clouds-mist-track');
   await expect(track).toHaveCSS('animation-name', 'foreground-cloud-drift');
-  await expect(track).toHaveCSS('animation-duration', '15s');
+  await expect(track).toHaveCSS('animation-duration', '48s');
   const layout = await track.evaluate(element => [...element.children].map(tile => {
     const box = tile.getBoundingClientRect();
     const style = getComputedStyle(tile);
