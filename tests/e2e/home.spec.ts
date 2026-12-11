@@ -360,6 +360,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await seenWelcome(page);
 		await page.goto('/publications');
 		const link = page.locator('.pub-demo-link').first();
+		await expect(link.locator('.ui-icon__line [data-sparkle]')).toHaveCount(2);
 		const states = () => link.locator('[data-sparkle]').evaluateAll(stars => stars.flatMap(star => star.getAnimations().map(animation => animation.playState)));
 		const bounds = () => link.locator('.ui-icon__line [data-sparkle]').evaluateAll(stars => stars.map(star => {
 			const { x, y, width, height } = star.getBoundingClientRect();
