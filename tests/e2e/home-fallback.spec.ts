@@ -30,7 +30,7 @@ test.describe('Homepage without JavaScript', () => {
     await page.locator('.toplink[href="/awards"]').click();
     const awardGroups = fallback.locator('.award-group');
     await expect(fallback.getByRole('heading', { name: 'Awards', exact: true })).toBeVisible();
-    await expect(awardGroups.locator('h3')).toHaveText(['Scholarships', 'Competitions']);
+    await expect(awardGroups.locator('h3')).toHaveText(['Scholarships', 'Competitions', 'Honors']);
     const scholarships = awardGroups.nth(0).locator('li');
     await expect(scholarships).toHaveCount(4);
     await expect(scholarships.locator('.home-static-date')).toHaveText([
@@ -50,6 +50,15 @@ test.describe('Homepage without JavaScript', () => {
       await expect(competition.locator('.competition-prize')).toContainText(award.title);
       await expect(competition).not.toContainText(award.contribution);
       await expect(competition).not.toContainText(award.technologies);
+    }
+    const honorAwards = profile.awards.filter(award => award.kind === 'honor');
+    const honors = awardGroups.nth(2).locator('.honor-award');
+    await expect(honors).toHaveCount(honorAwards.length);
+    for (const [index, award] of honorAwards.entries()) {
+      const honor = honors.nth(index);
+      await expect(honor.locator('.home-static-date')).toHaveText(award.date);
+      await expect(honor.locator('.award-static-title')).toHaveText(award.title);
+      if (award.issuer) await expect(honor.locator('.honor-issuer')).toHaveText(award.issuer);
     }
     await page.locator('.toplink[href="/contact"]').click();
     await expect(page).toHaveURL(/\/contact\/?$/);

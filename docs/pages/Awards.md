@@ -4,8 +4,9 @@
 [static fallback](../features/home/HomeFallback.md). Award records and group
 labels live in [`profile.js`](../../src/data/profile.ts).
 
-- Label the page Awards. Group Scholarships above Competitions. Give each
-  group, certificate section, and competition entry enough vertical space to scan.
+- Label the page Awards. Group Scholarships above Competitions, followed by
+  Honors. Give each group, certificate section, competition entry, and honor
+  entry enough vertical space to scan.
 - Use a single two-tier scholarship card. The upper band highlights the
   national doctoral scholarship with its year, title, blue certificate
   texture, and [seal](../features/home/ScholarshipMark.md). The lower tier lists
@@ -18,6 +19,11 @@ labels live in [`profile.js`](../../src/data/profile.ts).
   At 720px and below, place the year and role together on the left of the first
   row and the gold prize on the right. Give the event title, track, and topic
   the full width below.
+- List university and school honors in open editorial rows below Competitions
+  with each award's years, title, issuer, and level tag. On desktop keep the
+  years aligned with the title, place the issuer below the title in the same
+  column, and align the level tag on the right; at 720px and below pair years
+  and level on the first row with the title and issuer below.
 - Keep the scholarship artwork and gold prize static. Keep the project topic
   visible without a disclosure. Chinese competition names use the shared
   [tooltip markup](../features/home/NewsDetails.md).

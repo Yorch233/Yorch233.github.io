@@ -24,17 +24,28 @@ export function AwardCompetition({ item, includeCategory = true }) {
   return <><span class="tip tip-wide" tabIndex={0} data-tip={item.competitionChinese}>{item.competition}</span>{includeCategory && item.category && <> ({item.category})</>}</>;
 }
 
-// Scholarships share one sentence, and the issuer and year at its end belong to
-// the last one, so an entry lists a stand-alone honour such as a national
-// scholarship first. Competitions get a sentence each.
+const isInstitutionAward = award => award.kind === 'scholarship' || award.kind === 'honor';
+const formatIssuer = issuer => (issuer.startsWith('School of ') ? `the ${issuer}` : issuer);
+
+// Scholarships and university honors share one sentence. Consecutive awards
+// from the same issuer share its "from ..." phrase, and the year at the end
+// belongs to the last award. Competitions get a sentence each.
 function AwardNews({ awards }) {
-  if (awards.some(award => award.kind !== awards[0].kind)) {
+  const institution = awards.every(isInstitutionAward);
+  if (!institution && awards.some(award => award.kind !== awards[0].kind)) {
     return awards.map(award => <AwardNews key={award.id} awards={[award]} />);
   }
-  if (awards[0].kind === 'scholarship') {
+  if (institution) {
     const last = awards.at(-1);
-    const titles = awards.map((award, index) => <>{index > 0 && (index === awards.length - 1 ? ' and the ' : ', ')}<a href="/awards" data-yo-say={award.yoHint}>{award.title}</a></>);
-    return <p>Received the {titles}{last.issuer && <> from {last.issuer} for {last.date}</>}.</p>;
+    const titles = awards.map((award, index) => {
+      const separator = index === 0 ? '' : index === awards.length - 1
+        ? (awards.length > 2 ? ', and the ' : ' and the ')
+        : ', the ';
+      const next = awards[index + 1];
+      const showIssuer = award.issuer && award.issuer !== next?.issuer;
+      return <>{separator}<a href="/awards" data-yo-say={award.yoHint}>{award.title}</a>{award.kind === 'honor' && ' honor'}{showIssuer && <> from {formatIssuer(award.issuer)}</>}</>;
+    });
+    return <p>Received the {titles}{last.issuer && <> for {last.date}</>}.</p>;
   }
   return awards.map(award => <p>Received a <span class="accent">{award.title}</span> in <AwardCompetition item={award} />, as {award.role.toLowerCase()} and {award.contribution.toLowerCase()}. <a href="/awards" aria-label={`More about the ${award.date} competition award`} data-yo-say="Want to see what the team built? Take a look at the award details.">More</a></p>);
 }

@@ -48,7 +48,7 @@ export const homeNavigation = {
 			label: 'Awards',
 			icon: 'trophy',
 			title: 'Awards | Qing Yao',
-			description: 'Scholarships and competition awards received by Qing Yao.'
+			description: 'Scholarships, competition awards and honors received by Qing Yao.'
 		},
 		{
 			id: 'contact',
