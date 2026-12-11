@@ -1,0 +1,7 @@
+.slidev-layout:has(.hello-slide) { padding: 0; background: #dceaf9; color: #253e60; }
+.hello-slide { display: flex; flex-direction: column; height: 100%; padding: 64px; }
+.hello-slide h1 { margin: 0; color: #253e60; font-size: 64px; font-weight: 600; letter-spacing: -.04em; }
+.hello-slide h1 span { color: #4e83cf; }
+.hello-slide p { margin-top: 18px; color: #5e6e84; font-size: 22px; }
+.slidev-layout .hello-slide h1 + p { margin-top: 32px; opacity: 1; }
+.hello-slide small { margin-top: auto; font-size: 16px; }

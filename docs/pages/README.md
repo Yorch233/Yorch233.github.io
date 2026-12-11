@@ -16,6 +16,7 @@ describe each route's layout and content. The views are documented in
 | `/contact` | [Contact](./Contact.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/RSB/` | [RSB Demo](./RSB.md) | [index](../../src/pages/RSB/index.astro) | [RSB](../../src/features/demo/RSB.astro) |
 | `/CoF/` | [CoF Demo](./CoF.md) | [index](../../src/pages/CoF/index.astro) | [CoF](../../src/features/demo/CoF.astro) |
+| `/slide/` | [Slides](./Slides.md) | [index](../../src/pages/slide/index.astro) | [SlideLibrary](../../src/features/slides/SlideLibrary.astro) |
 | Any unknown address | [Not found](./NotFound.md) | [404](../../src/pages/404.astro) | Self-contained |
 
 The first five routes share the navigation and reading frame described in
