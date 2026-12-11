@@ -86,8 +86,6 @@ html[data-theme=dark] .home-ref .topbar .floating-capsule {
 /* Reading content scrolls behind the capsules; the material turns solid enough
    to keep labels legible while the sheen and meniscus rim stay in place. */
 .home-ref .topbar[data-reading] .floating-capsule::before { background-color: var(--capsule-reading-fill); }
-.home-ref { --ui-icon-inactive: #8591a3; }
-html[data-theme=dark] .home-ref { --ui-icon-inactive: #9caec5; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .home-ref .topbar .floating-capsule::before { background: var(--surface); }
 }
@@ -119,7 +117,7 @@ html[data-theme=dark] .home-ref { --ui-icon-inactive: #9caec5; }
   padding: 0; border: 0;
   position: relative; border-radius: 50%;
   background-color: var(--utility-plate);
-  transition: background-color 160ms ease;
+  transition: background-color var(--dur-ui) ease;
 }
 .home-ref .home-utilities > .theme-toggle { width: var(--utility-button); height: var(--utility-button); }
 .home-ref .home-utilities > button:is(:hover, :focus-visible) { background-color: var(--utility-plate-active); }

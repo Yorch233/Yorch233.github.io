@@ -11,8 +11,8 @@
   padding: var(--panel-inset); border-bottom: 1px solid var(--line-soft); background: var(--card-head);
 }
 .home-reading-card-head h2 { margin: 0; font: var(--font-heading) var(--text-4)/1.25 var(--display); letter-spacing: -.025em; }
-.home-reading-card-head h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
-.home-reading-close { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 999px; color: var(--muted); background: var(--bg); font-size: var(--text-1); }
+.home-reading-card-head h2:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 4px; }
+.home-reading-close { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: var(--radius-pill); color: var(--muted); background: var(--bg); font-size: var(--text-1); }
 .home-reading-close:hover { color: var(--accent); background: var(--accent-soft); }
 .card-body {
   flex: none; padding: var(--panel-inset); overflow: visible;
@@ -28,8 +28,8 @@
 .news li + li { margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--line-soft); }
 .date { display: block; color: var(--muted); font-size: var(--text-1); font-variant-numeric: tabular-nums; line-height: 1.5; }
 .news p { max-width: 62ch; text-wrap: pretty; }
-.news em { font-style: normal; font-weight: 420; }
-.accent { color: var(--accent); font-weight: 450; }
+.news em { font-style: normal; font-weight: var(--font-ui); }
+.accent { color: var(--accent); font-weight: var(--font-emphasis); }
 .news-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: var(--text-1); }
 .award-title { margin: var(--space-2) 0; color: var(--accent-deep); font: var(--font-heading) var(--text-3)/1.35 var(--display); }
 .award-event { position: relative; color: var(--ink); }
@@ -53,9 +53,9 @@
 .pub-links { margin-top: var(--space-4); }
 .link-pill { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--nested-radius); background: var(--surface); color: var(--accent); font-size: var(--text-1); font-weight: 380; text-decoration: none; line-height: 1.4; }
 .link-pill:hover, .link-pill.is-copied { border-color: var(--accent-line); background: var(--accent-soft); }
-.link-pill--primary { background: var(--accent); border-color: var(--accent); color: white; border-radius: 999px; }
+.link-pill--primary { background: var(--accent); border-color: var(--accent); color: var(--ink-inverse, #fff); border-radius: var(--radius-pill); }
 .link-pill--primary { box-shadow: 0 3px 0 var(--accent-deep); }
-.link-pill { transition: background 160ms, transform 160ms, box-shadow 160ms; }
+.link-pill { transition: background var(--dur-ui), transform var(--dur-ui), box-shadow var(--dur-ui); }
 .link-pill:active { transform: translateY(2px); }
 .link-pill--primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
 .link-pill--primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
@@ -69,12 +69,15 @@
   animation: home-content-arrive 520ms var(--motion-ease-out) both;
   transform-origin: center top;
 }
-.home-ref .home-overview .home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full) {
-  animation: home-content-arrive 520ms var(--motion-ease-out) both;
+/* Start the hero stagger when the loader actually reveals the page so the
+   choreography is not spent behind the loading curtain. */
+html:is(.is-revealing, .is-revealed) .home-ref .home-overview .home-about :is(.about-portrait, .hero-name, .about-role, .about-links, .about-bio-full) {
+  --content-rise: 10px;
+  animation: home-content-arrive var(--dur-enter) var(--ease-enter) both;
 }
-.home-ref .home-overview .home-about .about-role { animation-delay: 45ms; }
-.home-ref .home-overview .home-about .about-links { animation-delay: 80ms; }
-.home-ref .home-overview .home-about .about-bio-full { animation-delay: 120ms; }
+html:is(.is-revealing, .is-revealed) .home-ref .home-overview .home-about .about-role { animation-delay: 50ms; }
+html:is(.is-revealing, .is-revealed) .home-ref .home-overview .home-about .about-links { animation-delay: 95ms; }
+html:is(.is-revealing, .is-revealed) .home-ref .home-overview .home-about .about-bio-full { animation-delay: 140ms; }
 @keyframes home-content-arrive {
   from { opacity: 0; transform: translateY(var(--content-rise, 16px)); }
   to { opacity: 1; transform: none; }
@@ -87,8 +90,6 @@
   .home-ref .layout { --home-layout-gutter: 28px; }
 }
 @media (max-width: 720px) {
-  /* Same compact phone scale as the Demo pages (see paper.css). */
-  body.home-ref { --text-1: 13px; --text-2: 15px; --text-3: 16px; --text-4: 20px; --text-5: 26px; --text-6: 30px; --panel-radius: 28px; --panel-inset: 16px; --radius-m: 18px; }
   .home-ref .layout { --home-layout-gutter: 18px; }
   .home-ref main { padding: 4px 0 16px; }
   .card-body > :not(:first-child) { margin-top: var(--space-5); }
