@@ -1,0 +1,173 @@
+/* Homepage semantic design tokens — single source of truth for light and dark
+   themes, typography, spacing, radii, elevation, and translucent materials.
+   Global warm-paper defaults remain in src/styles/tokens.css for demo pages. */
+
+body.home-ref {
+  color-scheme: light;
+
+  /* Ink hierarchy (unified blue-undertone slate-navy, no harsh pure black) */
+  --ink-strong: #13345b;
+  --ink: #1e334d;
+  --muted: #4b617a;
+  --ink-subtle: #667b94;
+  --ink-inverse: #ffffff;
+
+  /* Open-sky ink hierarchy (About Me & footer over daylight sky) */
+  --ink-sky-strong: #113157;
+  --ink-sky: #163352;
+  --ink-sky-muted: #1b3b5c;
+  --ink-sky-accent: #24549e;
+  --ink-footer: #132f4b;
+
+  /* Surfaces and borders */
+  --bg: #f7faff;
+  --surface: #ffffff;
+  --surface-subtle: #f3f7fd;
+  --card-head: #fafcff;
+  --line: #dce6f2;
+  --line-soft: #edf2f8;
+
+  /* Brand & semantic accents */
+  --primary: #2f68c4;
+  --primary-hover: #24549e;
+  --primary-rim: #24549e;
+  --accent: #2859a7;
+  --accent-deep: #1e4687;
+  --accent-soft: #edf4ff;
+  --accent-line: #b9cfee;
+  --accent-bright-soft: #f0f6ff;
+  --focus-ring: var(--accent);
+  --gold: #886200;
+  --amber: #e9a84b;
+  --amber-ink: #3a2a12;
+
+  /* Icon and control chrome */
+  --ui-icon-inactive: #7c8ca1;
+  --control-rim: #e3ebf6;
+  --control-shadow: 0 3px 0 var(--control-rim);
+
+  /* Elevation */
+  --shadow-sm: 0 2px 6px rgb(15 40 70 / .12);
+  --shadow-card: 0 16px 32px -24px rgb(31 62 104 / .24);
+  --shadow-float: 0 8px 24px -12px var(--glass-shadow, rgb(47 78 123 / .14));
+  --shadow-dialog: 0 30px 90px rgb(12 30 58 / .2), 0 4px 16px rgb(12 30 58 / .08);
+  --home-shadow: var(--shadow-card);
+
+  /* Reading card material */
+  --surface-reading-fill: rgb(228 240 254 / .95);
+  --surface-reading-sheen: var(--capsule-sheen);
+  --surface-reading-reflection: linear-gradient(0deg, rgb(143 183 224 / .18), transparent 110px);
+  --surface-reading-shadow: inset 0 1px 0 rgb(255 255 255 / .78),
+    inset 0 -5px 14px -9px rgb(255 255 255 / .64),
+    0 16px 38px -24px rgb(24 48 78 / .34), 0 2px 8px rgb(24 48 78 / .06);
+  --home-reading-fill: var(--surface-reading-fill);
+  --home-reading-sheen: var(--surface-reading-sheen);
+  --home-reading-reflection: var(--surface-reading-reflection);
+  --home-reading-shadow: var(--surface-reading-shadow);
+
+  /* Popover & greeting glass material */
+  --surface-popover-fill: rgb(235 246 255 / .72);
+  --surface-popover-sheen: rgb(255 255 255 / .72);
+  --surface-popover-reflection: rgb(176 215 248 / .48);
+  --surface-popover-rim: rgb(255 255 255 / .86);
+  --surface-popover-shadow: rgb(30 60 110 / .18);
+  --surface-backdrop: rgb(16 30 52 / .28);
+
+  /* Typography */
+  --display: var(--sans);
+  --text-1: 13px;
+  --text-2: 16px;
+  --text-3: 20px;
+  --text-4: 28px;
+  --text-5: 36px;
+  --text-6: 52px;
+  --font-body: 360;
+  --font-ui: 420;
+  --font-emphasis: 450;
+  --font-heading: 540;
+  --font-display: 550;
+
+  /* Radii & spacing */
+  --radius-xs: 6px;
+  --radius-s: 12px;
+  --radius-m: 20px;
+  --radius-l: 24px;
+  --radius-panel: 32px;
+  --radius-pill: 999px;
+  --panel-radius: var(--radius-panel);
+  --panel-inset: 20px;
+  --nested-radius: calc(var(--panel-radius) - var(--panel-inset));
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  /* Motion */
+  --loader-handoff: 480ms;
+}
+
+html[data-theme=dark] body.home-ref {
+  color-scheme: dark;
+
+  --ink-strong: #f4f8ff;
+  --ink: #edf3ff;
+  --muted: #b1bfd4;
+  --ink-subtle: #8fa3be;
+  --ink-sky-strong: #d5e8ff;
+  --ink-sky: #edf5ff;
+  --ink-sky-muted: #d8e8fa;
+  --ink-sky-accent: #91baff;
+  --ink-footer: #d7e5f5;
+
+  --bg: #111b2b;
+  --surface: #1b293d;
+  --surface-subtle: #203047;
+  --card-head: #203047;
+  --line: #35465f;
+  --line-soft: #2b3d56;
+
+  --accent: #91baff;
+  --accent-deep: #b1d0ff;
+  --accent-soft: #263c5b;
+  --accent-line: #4e6f9e;
+  --accent-bright-soft: #2a405e;
+  --gold: #efc451;
+
+  --ui-icon-inactive: #9caec5;
+  --control-rim: #0b1422;
+
+  --shadow-sm: 0 2px 6px rgb(0 0 0 / .28);
+  --shadow-card: 0 16px 32px -24px rgb(0 0 0 / .55);
+  --shadow-dialog: 0 30px 90px rgb(0 0 0 / .5), 0 4px 16px rgb(0 0 0 / .28);
+
+  --surface-reading-fill: rgb(24 40 61 / .97);
+  --surface-reading-reflection: linear-gradient(0deg, rgb(98 141 194 / .1), transparent 110px);
+  --surface-reading-shadow: inset 0 1px 0 rgb(218 236 255 / .23),
+    inset 0 -5px 14px -9px rgb(167 203 251 / .25),
+    0 16px 38px -24px rgb(4 13 26 / .55), 0 2px 8px rgb(4 13 26 / .12);
+
+  --surface-popover-fill: rgb(21 37 58 / .8);
+  --surface-popover-sheen: rgb(177 205 243 / .3);
+  --surface-popover-reflection: rgb(106 158 222 / .35);
+  --surface-popover-rim: rgb(212 230 255 / .4);
+  --surface-popover-shadow: rgb(0 0 0 / .4);
+  --surface-backdrop: rgb(4 11 22 / .48);
+}
+
+/* Compact phone type & surface scale (matches Demo pages in paper.css). */
+@media (max-width: 720px) {
+  body.home-ref {
+    --text-1: 13px;
+    --text-2: 15px;
+    --text-3: 16px;
+    --text-4: 20px;
+    --text-5: 26px;
+    --text-6: 30px;
+    --radius-m: 18px;
+    --radius-panel: 28px;
+    --panel-inset: 16px;
+  }
+}

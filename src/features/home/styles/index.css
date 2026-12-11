@@ -2,9 +2,10 @@
 
 /* Homepage stylesheet entry.
    Partials load in this exact order because later layers deliberately refine
-   earlier ones (base shell → reading cards → theme → glass → navigation →
-   companion → compact navigation). Keep new rules inside the partial that owns
-   the concern instead of re-overriding them here. */
+   earlier ones (tokens → base shell → reading cards → theme → glass →
+   navigation → companion → compact navigation). Keep new rules inside the
+   partial that owns the concern instead of re-overriding them here. */
+@import './tokens.css';
 @import './shell.css';
 @import './reading.css';
 @import './theme.css';

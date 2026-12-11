@@ -27,10 +27,26 @@
 	/* soft-minimal + toy layer: Yo's blue joins the palette as the playful
 	   accent, with radius/shadow scales for cards and pills */
 	--accent-bright-soft: #eaf2fd;
+	--focus-ring: var(--accent);
+	--radius-xs: 6px;
 	--radius-s: 10px;
 	--radius-m: 16px;
+	--radius-l: 24px;
+	--radius-pill: 999px;
 	--shadow-soft: 0 1px 2px rgba(32, 60, 110, .04), 0 12px 32px -14px rgba(32, 60, 110, .16);
 	--gold: #a5762a;          /* award highlights */
+	/* shared motion tokens */
+	--dur-micro: 140ms;
+	--dur-ui: 180ms;
+	--dur-medium: 280ms;
+	--dur-enter: 480ms;
+	--dur-exit: 300ms;
+	--ease-enter: cubic-bezier(.22, 1, .36, 1);
+	--ease-exit: cubic-bezier(.4, 0, .2, 1);
+	--ease-standard: cubic-bezier(.38, 0, .22, 1);
+	--ease-spring: cubic-bezier(.2, 1.12, .36, 1);
+	--motion-ease-out: var(--ease-enter);
+	--loader-handoff: 520ms;
 	--sans: "MiSans Latin", -apple-system, "system-ui", "SF Pro Text", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
 	/* MiSans Latin is shared by headings, body and controls; code stays monospace. */
 	--mono: "SFMono-Regular", ui-monospace, "JetBrains Mono", Menlo, monospace;

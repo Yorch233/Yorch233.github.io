@@ -13,9 +13,14 @@ describe available resources accurately.
 
 ## Palette and layout
 
-Use the ice-white and blue palette. The homepage tokens live in
-[`src/features/home/styles/shell.css`](../src/features/home/styles/shell.css). Its base surface is
-`#f7faff`, ink `#25364d`, muted ink `#5e6e84`, and blue accent `#2f68c4`.
+Use the ice-white and blue palette. Global motion, typography, radius, and
+demo warm-paper tokens live in [`src/styles/tokens.css`](../src/styles/tokens.css);
+homepage light and dark semantic tokens (ink hierarchy, open-sky inks,
+surfaces, elevation, reading/popover materials, type, radii, spacing, and
+motion handoff) live in
+[`src/features/home/styles/tokens.css`](../src/features/home/styles/tokens.css).
+Its base surface is `#f7faff`, reading ink `#1e334d`, muted ink `#4b617a`,
+primary fill `#2f68c4`, and text accent `#2859a7`.
 Use 4/8/12/16/20/24/32px spacing, reading-card corners of about 28–32px and
 nested surfaces with 12–20px corners. Preserve natural document scrolling
 and let each card end at its content. Scope homepage styling under `.home-ref`.
@@ -63,12 +68,20 @@ See [font provenance](fonts.md) for the bundled MiSans file and its license.
 
 ## Glass materials
 
-Use the homepage identity capsule as the reference material. Keep a 150°
-sheen, a single lens or explicitly frosted backdrop and one meniscus rim.
-Use a sharp upper highlight, a softer lower reflection and restrained colored
-spill. Place text and focus above the backdrop treatment. A dense blue-white
-fill on homepage reading cards (navy in dark mode) protects contrast over the
-moving sky. Use translucent gradients to soften broad surfaces and scrims.
+Use the homepage identity capsule as the reference material. Keep a unified
+150° sheen (matching the sky's daylight sun-bloom direction), a single lens or
+explicitly frosted backdrop, and one meniscus rim across three optical tiers:
+Tier 1 live floating lenses (header capsules, Yo welcome pill, Yo dialogue
+bubble, and action menu), Tier 2 rim-refracted frosted slabs (homepage reading
+cards with a single `::before` frosted/refractive surface and the citation
+dialog), and Tier 3 zero-blur specular controls (body primary buttons,
+certificate frames, and contact actions). Place text and focus above the
+backdrop treatment. Reading-card fills (`0.84` light / `0.90` dark) protect
+≥ 4.5:1 contrast while letting the 64 px chromatic rim refraction breathe.
+The sky pairs a 180 s distant panorama, a 48 s mid-ground cloud sea, a 34 s
+anti-phase near-ground mist veil, and a static 150° atmospheric scattering
+layer, all pausing behind reading topics, in hidden tabs, and under reduced
+motion.
 
 | Surface | Treatment |
 | --- | --- |
