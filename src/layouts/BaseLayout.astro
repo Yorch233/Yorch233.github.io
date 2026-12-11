@@ -62,7 +62,8 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				@media screen and (forced-colors: none) {
 					html.is-loading[data-theme=light] { background-color: #a8c5dd; }
 					html.is-loading[data-theme=dark] { background-color: #111b2b; }
-					html.is-loading.is-loader-boot { background-color: #fff; }
+					html.is-loading[data-theme=light].is-loader-boot { background-color: #fff; }
+					html.is-loading[data-theme=dark].is-loader-boot { background-color: #111b2b; }
 				}
 			</style>
 			<script is:inline>
