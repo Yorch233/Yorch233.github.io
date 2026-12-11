@@ -54,7 +54,7 @@ const navHints: Record<string, string> = {
 				</div>
 			</div>
 		</header>
-		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'awards'].includes(section) && <HomeFallback section={section} />}</main>
+		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'awards', 'contact'].includes(section) && <HomeFallback section={section} />}</main>
 		<SiteFooter class="home-footer" />
 	</div>
 	<script>

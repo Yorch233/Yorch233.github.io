@@ -1,8 +1,8 @@
 .home-ref .about-page {
-  --about-term-ink: #2859a7;
-  --about-ink: #173352;
-  --about-muted: #47617b;
-  --about-name: #164783;
+  --about-term-ink: var(--accent);
+  --about-ink: var(--ink-sky);
+  --about-muted: var(--ink-sky-muted);
+  --about-name: var(--ink-sky-strong);
   --about-matte: #dfedfc;
   --about-gutter: clamp(22px, 3vw, 36px);
   --about-portrait-width: clamp(108px, 12vw, 136px);
@@ -13,14 +13,11 @@
 }
 html[data-theme=dark] .home-ref .about-page {
   --about-term-ink: #c6deff;
-  --about-ink: #edf5ff;
   --about-hero-fill: rgb(24 40 61 / .38);
   --about-hero-center: rgb(19 33 51 / .28);
   --about-hero-sheen: linear-gradient(150deg, rgb(210 232 255 / .16), rgb(210 232 255 / .03) 48%, rgb(210 232 255 / .07) 78%, transparent);
   --about-hero-reflection: linear-gradient(to top, rgb(157 194 236 / .1), transparent 140px);
   --about-hero-highlight: rgb(219 236 255 / .32);
-  --about-muted: #d8e8fa;
-  --about-name: #d5e8ff;
   --about-matte: #314e6a;
   --about-reading-wash: linear-gradient(180deg, rgb(23 38 58 / .52), rgb(26 42 62 / .54) 47%, rgb(30 47 67 / .48));
 }
@@ -126,15 +123,7 @@ html[data-theme=dark] .home-ref .about-page {
       var(--about-hero-sheen), radial-gradient(ellipse 75% 100% at 50% 65%, var(--about-hero-center), transparent),
       var(--about-hero-reflection), var(--about-hero-fill);
     /* Reveal the sky first, then bring the glass in with the cloud layers. */
-    animation: home-hero-glass-arrive 2s cubic-bezier(.4, 0, .2, 1) both;
-  }
-  html:not([data-theme=dark]) .home-ref .home-hero {
-    --about-ink: #132f4b;
-    --about-muted: #173a61;
-    --about-name: #173a61;
-    --accent: #173a61;
-    --accent-deep: #173a61;
-    color: var(--about-ink);
+    animation: home-hero-glass-arrive 2s var(--ease-exit) both;
   }
 }
 @keyframes home-hero-glass-arrive {
@@ -189,7 +178,12 @@ html[data-theme=dark] .home-ref .about-page {
   left: 5%;
   bottom: 0;
   border-radius: 50%;
-  background: var(--about-matte);
+  background: radial-gradient(circle at 32% 24%, #f7fbff 0%, var(--about-matte) 68%, #cbe0f6 100%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / .82), 0 14px 28px -20px rgb(24 58 102 / .28);
+}
+html[data-theme=dark] .home-ref .about-portrait::before {
+  background: radial-gradient(circle at 32% 24%, #456585 0%, var(--about-matte) 72%, #233a54 100%);
+  box-shadow: inset 0 1px 1px rgb(220 238 255 / .22), 0 16px 30px -20px rgb(0 0 0 / .48);
 }
 html.js .home-ref :is(.about-portrait, .contact-portrait):has(img:not([data-image-state=loaded]))::after {
   content: ''; position: absolute; inset: 20%; border-radius: 50%; pointer-events: none;
@@ -227,7 +221,7 @@ html[data-theme=dark] .home-ref :is(.about-portrait, .contact-portrait) { --port
 .home-ref .about-role {
   margin: 4px 0 0;
   color: var(--about-muted);
-  font-size: 16px;
+  font-size: var(--text-2);
   line-height: 1.5;
 }
 /* Compact screens centre the identity; the contact links wrap beneath the
@@ -243,6 +237,8 @@ html[data-theme=dark] .home-ref :is(.about-portrait, .contact-portrait) { --port
 }
 /* Contact details are metadata beside the name: quieter than the biography. */
 .home-ref .about-links a {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -254,13 +250,25 @@ html[data-theme=dark] .home-ref :is(.about-portrait, .contact-portrait) { --port
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+.home-ref .about-links a::before {
+  content: '';
+  position: absolute;
+  inset: 5px -8px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink-sky-accent) 10%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-ui) ease;
+}
 .home-ref .about-links a:first-child {
   color: var(--about-name);
 }
 .home-ref .about-links img { flex: none; }
 html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: invert(1); }
-.home-ref .about-links a:is(:focus-visible, :active) { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
-.home-ref .about-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.home-ref .about-links a:is(:focus-visible, :active) { color: var(--ink-sky-accent); text-decoration: underline; text-underline-offset: .2em; }
+.home-ref .about-links a:is(:focus-visible, :active)::before { opacity: 1; }
+.home-ref .about-links a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 
 .home-ref .about-biography {
   display: grid;
@@ -286,7 +294,7 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
 
 /* Inline research glyphs share the term color in both themes. */
 .home-ref .about-biography .research-term { color: var(--about-term-ink); font-weight: var(--font-body); }
-html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
+.home-ref .research-term-connector { color: var(--about-ink); }
 /* A head stays on one line, so a method is never split across lines. The icon
    and the first word stay together even where a head may wrap. */
 .home-ref .research-term-head { font-weight: var(--font-heading); white-space: nowrap; }
@@ -339,7 +347,7 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
   .home-ref .about-identity { grid-area: identity; justify-items: start; max-width: none; text-align: left; }
   /* The name is the one display-size line on the page. */
   .home-ref .hero-name { font-size: var(--text-6); line-height: 1.1; }
-  .home-ref .about-role { margin-top: 6px; font-size: 16px; }
+  .home-ref .about-role { margin-top: 6px; font-size: var(--text-2); }
   .home-ref .about-links {
     justify-content: start;
     flex-flow: row wrap;
@@ -361,13 +369,13 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
   body.home-ref .home-overview .home-hero { gap: 8px; }
   .home-ref .about-portrait-slot { margin-bottom: 4px; }
   .home-ref .about-portrait { padding: 0; border-radius: 50%; }
-  .home-ref .about-role { font-size: 15px; }
+  .home-ref .about-role { font-size: var(--text-2); }
   .home-ref .about-links { gap: 0 16px; margin-top: 0; }
   .home-ref .about-links a { min-height: 44px; }
   .home-ref .home-hero .about-biography { margin-top: 4px; }
   .home-ref .about-biography { gap: 12px; }
-  .home-ref .about-biography p { font-size: 15px; }
-  .home-ref .about-bio-full > p:first-child { font-size: 16px; font-weight: var(--font-ui); line-height: 1.6; }
+  .home-ref .about-biography p { font-size: var(--text-2); }
+  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); font-weight: var(--font-ui); line-height: 1.6; }
 }
 @media (min-width: 721px) and (max-width: 960px) {
   /* The tablet is a centered, single-column introduction with the same
@@ -407,16 +415,20 @@ html:not([data-theme=dark]) .home-ref .research-term-connector { color: #000; }
   .home-ref .about-bio-full > p { font-size: 15px; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .home-ref .about-links a:hover { color: var(--accent-deep); text-decoration: underline; text-underline-offset: .2em; }
+  .home-ref .about-links a:hover { color: var(--ink-sky-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .home-ref .about-links a:hover::before { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
-    .home-ref .about-portrait img { transition: transform 220ms cubic-bezier(.2, .7, .25, 1); }
+    .home-ref .about-portrait img { transition: transform var(--dur-ui) var(--ease-enter); }
     .home-ref .about-portrait img { transform-origin: center bottom; }
     .home-ref .about-portrait:hover img { transform: scale(1.025); }
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home-ref .about-links a { transition: color 160ms ease, transform 140ms ease; }
+  .home-ref .about-links a { transition: color var(--dur-ui) ease, transform var(--dur-micro) ease; }
   .home-ref .about-links a:active { transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ref .about-links a::before { transition: none; }
 }
 @media (forced-colors: active) {
   .home-ref .about-page { --about-ink: CanvasText; --about-muted: CanvasText; --about-name: CanvasText; }

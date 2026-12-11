@@ -10,9 +10,10 @@ test('awards group scholarships and competition prizes with their correct years'
 
   const groups = page.locator('.home-reading-card .award-group');
   await expect(page.locator('.home-reading-card h2')).toHaveText('Awards');
-  await expect(groups.locator('h3')).toHaveText(['Scholarships', 'Competitions']);
+  await expect(groups.locator('h3')).toHaveText(['Scholarships', 'Competitions', 'Honors']);
   const scholarships = groups.nth(0).locator('.awards > li');
   const competitions = groups.nth(1).locator('.awards > li');
+  const honors = groups.nth(2).locator('.awards > li');
   await expect(scholarships.locator('.date')).toHaveText([
     '2026', '2025–2026', '2024–2025', '2023–2024'
   ]);
@@ -22,7 +23,15 @@ test('awards group scholarships and competition prizes with their correct years'
   ]);
   await expect(competitions.locator('.date')).toHaveText(['2025', '2023']);
   await expect(competitions.locator('.award-title')).toHaveText(['National First Prize', 'National First Prize']);
+  await expect(honors.locator('.date')).toHaveText(['2025–2026', '2023–2024']);
+  await expect(honors.locator('.award-title')).toHaveText(['Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre']);
+  await expect(honors.locator('.honor-issuer')).toHaveText([
+    'Jiangsu University',
+    'School of Computer Science and Communication Engineering, Jiangsu University'
+  ]);
+  await expect(honors.locator('.honor-level')).toHaveText(['University', 'School']);
   await expect(scholarships.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
+  await expect(honors.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
   await expect(competitions.locator('.award-topic')).toHaveCount(2);
   await expect(competitions.locator('.award-tags .award-role')).toHaveText(['Team leader', 'Team leader']);
 
@@ -61,6 +70,21 @@ test('awards group scholarships and competition prizes with their correct years'
           });
           expect(lineCount).toBe(1);
         }
+      }
+    }
+    for (const honor of await honors.all()) {
+      const [year, title, issuer, level] = await Promise.all(
+        ['.date', '.award-title', '.honor-issuer', '.honor-level'].map(selector => honor.locator(selector).boundingBox())
+      );
+      if (size.width > 720) {
+        expect(year!.x + year!.width).toBeLessThanOrEqual(title!.x);
+        expect(title!.x + title!.width).toBeLessThanOrEqual(level!.x);
+        expect(title!.y + title!.height).toBeLessThanOrEqual(issuer!.y + 1);
+        expect(issuer!.x).toBeCloseTo(title!.x, 0);
+      } else {
+        expect(year!.x + year!.width).toBeLessThanOrEqual(level!.x);
+        expect(year!.y + year!.height).toBeLessThanOrEqual(title!.y + 1);
+        expect(title!.y + title!.height).toBeLessThanOrEqual(issuer!.y + 1);
       }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -206,7 +230,7 @@ test('the footer ends the page without excessive space or bottom navigation over
 test('the homepage footer stays readable in both themes', async ({ page }) => {
   await seenWelcome(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [theme, color] of [['light', 'rgb(0, 0, 0)'], ['dark', 'rgb(215, 229, 245)']]) {
+  for (const [theme, color] of [['light', 'rgb(19, 47, 75)'], ['dark', 'rgb(215, 229, 245)']]) {
     await page.goto('/about');
     await page.evaluate(value => localStorage.setItem('home-theme.v1', value), theme);
     await page.reload();
@@ -351,14 +375,23 @@ test('contact offers the address, mail action and named research profiles', asyn
   const panel = page.locator('.contact-primary');
   await expect(panel.locator('.contact-location')).toHaveCount(0);
   const mail = panel.getByRole('link', { name: 'Email Qing' });
+  const copy = panel.locator('.contact-copy');
   await expect(mail).toHaveAttribute('href', 'mailto:' + profile.contact.email);
-  const mailBox = (await mail.boundingBox())!;
+  const [mailBox, copyBox] = await Promise.all([mail.boundingBox(), copy.boundingBox()]);
   const navBox = (await page.locator('.actions-pill').boundingBox())!;
-  expect(mailBox.y).toBeGreaterThanOrEqual(0);
-  expect(mailBox.y + mailBox.height).toBeLessThan(navBox.y);
+  expect(mailBox!.y).toBeGreaterThanOrEqual(0);
+  expect(mailBox!.y + mailBox!.height).toBeLessThan(navBox.y);
+  expect(Math.abs(mailBox!.y - copyBox!.y)).toBeLessThan(1);
+  expect(mailBox!.x + mailBox!.width).toBeLessThanOrEqual(copyBox!.x);
   await page.locator('.home-reading-close').focus();
   await page.keyboard.press('Tab');
   await expect(mail).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  await copy.click();
+  await expect(copy).toHaveAttribute('data-copied', 'true');
+  await expect(copy).toContainText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.contact.email);
   const rows = page.locator('.contact-profile');
   await expect(rows).toHaveCount(3);
   await expect(rows.locator('strong')).toHaveText(['GitHub', 'Hugging Face', 'ORCID']);
@@ -497,7 +530,7 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
     for (const [section, selectors] of Object.entries({
       news: ['.timeline-content p', '.timeline-date'],
       publications: ['.pub-tldr', '.pub-authors', '.pub-links .link-pill:not(.link-pill--primary)'],
-      awards: ['.award-title--honored', '.award-event'],
+      awards: ['.award-title--honored', '.award-event', '.honor-award .award-title', '.honor-issuer'],
       contact: ['.contact-profile-copy > span']
     })) {
       await page.locator(`.toplink[href="${homeHref(section)}"]`).click();

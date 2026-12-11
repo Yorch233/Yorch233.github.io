@@ -4,7 +4,7 @@
 // fades out again. Nearer motes are larger and faster; far ones hang back.
 // The table is seeded, so every visit and every build draw the same field.
 
-const COUNT = 288;
+const COUNT = 256;
 // An R2 sequence spreads the paths evenly, with no clumps or voids.
 const SPREAD = [0.7548776662466927, 0.5698402909980532];
 // The current runs diagonally across the card.

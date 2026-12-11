@@ -1,5 +1,5 @@
 export interface AwardGroup {
-  kind: "scholarship" | "competition";
+  kind: "scholarship" | "honor" | "competition";
   title: string;
   yoHint: string;
 }
@@ -18,9 +18,10 @@ export interface NewsItem {
 
 export interface Award {
   id: string;
-  kind: "scholarship" | "competition";
+  kind: "scholarship" | "honor" | "competition";
   featured?: boolean;
   issuer?: string;
+  level?: string;
   date: string;
   yoHint: string;
   title: string;
@@ -50,7 +51,8 @@ export interface Profile {
 
 export const awardGroups = [
   { kind: "scholarship", title: "Scholarships", yoHint: "Here are Qing's scholarships." },
-  { kind: "competition", title: "Competitions", yoHint: "Here are Qing's competition awards." }
+  { kind: "competition", title: "Competitions", yoHint: "Here are Qing's competition awards." },
+  { kind: "honor", title: "Honors", yoHint: "Here are Qing's university honors." }
 ] satisfies AwardGroup[];
 
 const avatarSmall = "/profile/about-reference-portrait-384.webp";
@@ -80,8 +82,8 @@ export default {
     {
       "date": "2026 · Dec",
       "dateTime": "2026-12",
-      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students and a first-class graduate scholarship for 2025–2026.",
-      "awardId": ["doctoral-national-scholarship-2026", "graduate-scholarship-2025-2026"]
+      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students, a first-class graduate scholarship, and the Outstanding Graduate Student Cadre honor for 2025–2026.",
+      "awardId": ["doctoral-national-scholarship-2026", "graduate-scholarship-2025-2026", "outstanding-graduate-cadre-2025-2026"]
     },
     {
       "date": "2026 · Sep",
@@ -117,7 +119,8 @@ export default {
     {
       "date": "2024 · Dec",
       "dateTime": "2024-12",
-      "awardId": "graduate-scholarship-2023-2024"
+      "yoHint": "Qing received a first-class graduate scholarship and the Outstanding Graduate Student Cadre honor for 2023–2024.",
+      "awardId": ["graduate-scholarship-2023-2024", "outstanding-graduate-cadre-2023-2024"]
     },
     {
       "date": "2023",
@@ -159,6 +162,15 @@ export default {
       "title": "First-Class Graduate Scholarship"
     },
     {
+      "id": "outstanding-graduate-cadre-2025-2026",
+      "kind": "honor",
+      "issuer": "Jiangsu University",
+      "level": "University",
+      "date": "2025–2026",
+      "yoHint": "Qing was named an Outstanding Graduate Student Cadre at Jiangsu University for 2025–2026.",
+      "title": "Outstanding Graduate Student Cadre"
+    },
+    {
       "id": "industrial-2025",
       "kind": "competition",
       "date": "2025",
@@ -187,6 +199,15 @@ export default {
       "date": "2023–2024",
       "yoHint": "Qing received a first-class graduate scholarship for 2023–2024.",
       "title": "First-Class Graduate Scholarship"
+    },
+    {
+      "id": "outstanding-graduate-cadre-2023-2024",
+      "kind": "honor",
+      "issuer": "School of Computer Science and Communication Engineering, Jiangsu University",
+      "level": "School",
+      "date": "2023–2024",
+      "yoHint": "Qing was named an Outstanding Graduate Student Cadre by the School of Computer Science and Communication Engineering at Jiangsu University for 2023–2024.",
+      "title": "Outstanding Graduate Student Cadre"
     },
     {
       "id": "software-2023",

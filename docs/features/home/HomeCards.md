@@ -6,7 +6,7 @@ Source: [`src/features/home/components/HomeCards.jsx`](../../../src/features/hom
 | --- | --- | --- |
 | NewsCard | [News](../../pages/News.md) | Resolve data for Timeline and disclose older entries |
 | PapersCard | [Publications](../../pages/Publications.md) | Render abstracts, resources, and per-paper citation actions |
-| AwardsCard | [Awards](../../pages/Awards.md) | Group scholarships and competitions with shared title markup |
+| AwardsCard | [Awards](../../pages/Awards.md) | Group scholarships, competitions, and honors with shared title markup |
 | ContactCard | [Contact](../../pages/Contact.md) | Display the email action and profile links |
 
 - Homepage history controls the News and abstract expansion flags. Use the

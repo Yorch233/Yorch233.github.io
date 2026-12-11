@@ -2,10 +2,11 @@
 import profile, { awardGroups } from '@/data/profile';
 import { publications } from '@/data/publications';
 import ScholarshipMark from './ScholarshipMark.jsx';
-import { AwardTitle, ScholarshipTitle } from './HomeCards.jsx';
+import { AwardTitle, ScholarshipTitle } from './AwardTitles.jsx';
 import { AwardCompetition, NewsEntry, newsAwards } from './NewsDetails.jsx';
 
 const { section } = Astro.props;
+const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
 ---
 
 <div class="home-static-fallback">
@@ -39,11 +40,16 @@ const { section } = Astro.props;
     <h2 id="static-awards-title">Awards</h2>
     {awardGroups.map(group => <section class="award-group" aria-labelledby={`static-award-group-${group.kind}`}>
       <h3 class="award-group-title" id={`static-award-group-${group.kind}`}>{group.title}</h3>
-      <ul class:list={['home-static-list', { 'scholarship-list': group.kind === 'scholarship', 'competition-list': group.kind === 'competition' }]}>
+      <ul class:list={['home-static-list', { 'scholarship-list': group.kind === 'scholarship', 'competition-list': group.kind === 'competition', 'honor-list': group.kind === 'honor' }]}>
         {profile.awards.filter(award => award.kind === group.kind).map(award => award.kind === 'scholarship' ? <li class:list={{ 'scholarship-featured': award.featured }}>
           {award.featured && <ScholarshipMark />}
           {award.issuer ? <span class="scholarship-meta"><span class="home-static-date">{award.date}</span><span class="scholarship-issuer">{award.issuer}</span></span> : <span class="home-static-date">{award.date}</span>}
           <h4 class="award-static-title"><ScholarshipTitle title={award.title} /></h4>
+        </li> : award.kind === 'honor' ? <li class="honor-award">
+          <span class="home-static-date">{award.date}</span>
+          <h4 class="award-static-title">{award.title}</h4>
+          {award.issuer && <p class="honor-issuer">{award.issuer}</p>}
+          {award.level && <span class="honor-level" data-level={award.level.toLowerCase()}>{award.level}</span>}
         </li> : <li class="competition-award">
           <div class="competition-info">
             <time class="home-static-date" datetime={award.date}>{award.date}</time>
@@ -58,5 +64,18 @@ const { section } = Astro.props;
         </li>)}
       </ul>
     </section>)}
+  </section>}
+  {section === 'contact' && <section class="home-static-section" aria-labelledby="static-contact-title">
+    <h2 id="static-contact-title">Get in touch</h2>
+    <p><a href="/">Home</a></p>
+    <p>{profile.name} · {profile.heroRole}</p>
+    <p>{profile.contact.email}</p>
+    <p><a href={`mailto:${profile.contact.email}`}>Email Qing</a></p>
+    <h3>Research profiles</h3>
+    <ul class="home-static-list">
+      <li><a href={profile.contact.github} target="_blank" rel="noopener">GitHub ({profileHandle(profile.contact.github)})</a></li>
+      <li><a href={profile.contact.huggingFace} target="_blank" rel="noopener">Hugging Face ({profileHandle(profile.contact.huggingFace)})</a></li>
+      <li><a href={`https://orcid.org/${profile.contact.orcid}`} target="_blank" rel="noopener">ORCID</a></li>
+    </ul>
   </section>}
 </div>

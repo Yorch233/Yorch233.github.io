@@ -2,12 +2,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hook
 import profile, { awardGroups } from '@/data/profile';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.jsx';
-import CitationDialog from './CitationDialog.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
 import Timeline from './Timeline.jsx';
 import { AwardCompetition, NewsEntry, NewsKind, newsAwardIds, newsAwards } from './NewsDetails.jsx';
 import DemoLink from './DemoLink.jsx';
 import ScholarshipMark from './ScholarshipMark.jsx';
+import { AwardTitle, ScholarshipTitle } from './AwardTitles.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '@/lib/collapse-motion.js';
 import { mountContactSpecks } from '@/features/home/contact-specks.js';
 
@@ -135,36 +135,6 @@ function resetAwardTip(event) {
 	event.currentTarget.style.removeProperty('--award-tip-y');
 }
 
-function AwardOliveBranch({ mirrored = false }) {
-	return <svg class={'award-olive' + (mirrored ? ' award-olive--right' : '')} viewBox="0 0 24 40" aria-hidden="true" focusable="false">
-		<path d="M21 37C7 30 5 16 13 4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
-		<g fill="currentColor">
-			<path d="M12 7C9 4 11 1 15 0C16 4 15 6 12 7Z" />
-			<path d="M9 13C4 12 3 8 4 5C8 7 10 10 9 13Z" />
-			<path d="M9 16C9 11 13 8 17 8C16 13 13 16 9 16Z" />
-			<path d="M8 22C3 20 1 16 2 12C7 15 9 18 8 22Z" />
-			<path d="M10 25C9 20 12 17 16 16C16 21 14 24 10 25Z" />
-			<path d="M13 30C7 30 3 27 2 23C8 23 12 26 13 30Z" />
-			<path d="M16 33C13 29 14 25 18 22C20 27 19 31 16 33Z" />
-			<path d="M21 37C15 39 10 37 8 33C14 32 18 34 21 37Z" />
-		</g>
-	</svg>;
-}
-
-export function AwardTitle({ title, laurels = false }) {
-	return <span class="award-title-artwork">
-		{laurels && <AwardOliveBranch />}
-		<span>{title}</span>
-		{laurels && <AwardOliveBranch mirrored />}
-	</span>;
-}
-
-export function ScholarshipTitle({ title }) {
-	const suffix = ' Graduate Scholarship';
-	if (!title.endsWith(suffix)) return <AwardTitle title={title} />;
-	return <><span class="scholarship-grade">{title.slice(0, -suffix.length)}</span>{suffix}</>;
-}
-
 function Scholarship({ item }) {
 	const date = <span class="date">{item.date}</span>;
 	return <li class={item.featured ? 'scholarship-featured' : undefined} data-yo-say={item.yoHint}>
@@ -195,12 +165,26 @@ function CompetitionAward({ item }) {
 	</li>;
 }
 
+function HonorAward({ item }) {
+	return <li class="honor-award" data-yo-say={item.yoHint}>
+		<span class="date">{item.date}</span>
+		<h4 class="award-title">{item.title}</h4>
+		{item.issuer && <p class="honor-issuer">{item.issuer}</p>}
+		{item.level && <span class="honor-level" data-level={item.level.toLowerCase()}>{item.level}</span>}
+	</li>;
+}
+
+const awardListClass = { scholarship: 'scholarship-list', competition: 'competition-list', honor: 'honor-list' };
+
 export function AwardsCard() {
 	return <>{awardGroups.map(group => <section class="award-group" aria-labelledby={`award-group-${group.kind}`} key={group.kind}>
 		<h3 class="award-group-title" id={`award-group-${group.kind}`} data-yo-say={group.yoHint}>{group.title}</h3>
-		<ul class={'awards ' + (group.kind === 'scholarship' ? 'scholarship-list' : 'competition-list')}>
+		<ul class={'awards ' + awardListClass[group.kind]}>
 			{profile.awards.filter(item => item.kind === group.kind).map(item => item.kind === 'scholarship'
-				? <Scholarship key={item.id} item={item} /> : <CompetitionAward key={item.id} item={item} />)}
+				? <Scholarship key={item.id} item={item} />
+				: item.kind === 'honor'
+					? <HonorAward key={item.id} item={item} />
+					: <CompetitionAward key={item.id} item={item} />)}
 		</ul>
 	</section>)}</>;
 }
@@ -232,8 +216,24 @@ function PublicationAbstract({ paper, expanded = false, onExpandedChange }) {
 	</>;
 }
 
+let citationDialogModule = null;
+let citationDialogPromise = null;
+const loadCitationDialog = () => {
+	if (citationDialogModule) return Promise.resolve(citationDialogModule);
+	return (citationDialogPromise ??= import('./CitationDialog.jsx').then(mod => {
+		citationDialogModule = mod.default;
+		return citationDialogModule;
+	}));
+};
+
 export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {}) {
 	const [citation, setCitation] = useState(null);
+	const [CitationDialog, setCitationDialog] = useState(() => citationDialogModule);
+	const prefetchCitation = () => { loadCitationDialog().then(mod => setCitationDialog(() => mod)); };
+	const openCitation = (paper, trigger) => {
+		setCitation({ paper, trigger });
+		if (!CitationDialog) prefetchCitation();
+	};
 	return <>
 		{publications.map((paper) => <article class="pub" key={paper.slug} data-paper={paper.slug} data-yo-say={'Let\'s explore ' + paper.slug + '. Hover a resource to see where it goes.'}>
 			<div class="pub-meta"><span class="pub-year" data-yo-say={'Here’s Qing’s ' + paper.year + ' paper, ' + paper.slug + '.'}>{paper.year}</span><span class="publication-tag" data-yo-say={paper.paper ? 'You can read the published article through the IEEE link below.' : 'This one is available as a preprint on arXiv.'}>{paper.badge}</span></div>
@@ -254,12 +254,13 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 				{paper.modelscope && <a class="link-pill compact-ghost" aria-label="Models on ModelScope" title="Models on ModelScope" href={paper.modelscope} target="_blank" rel="noopener" data-yo-say={'The ' + paper.slug + ' models are also on ModelScope.'}><Icon id="modelscope" /><span class="compact-action-label">ModelScope</span></a>}
 				<button type="button" class="link-pill link-pill-copy compact-ghost" title="Citations" aria-haspopup="dialog"
 					aria-label={'Citations for ' + paper.title} data-yo-say="Choose a BibTeX citation or another format, then copy it for your bibliography."
-					onClick={event => setCitation({ paper, trigger: event.currentTarget })}>
+					onPointerEnter={prefetchCitation} onFocus={prefetchCitation}
+					onClick={event => openCitation(paper, event.currentTarget)}>
 					<Icon id="quotes" /><span class="compact-action-label">Citations</span>
 				</button>
 			</div>
 		</article>)}
-		{citation && <CitationDialog {...citation} onClose={() => setCitation(null)} />}
+		{citation && CitationDialog && <CitationDialog {...citation} onClose={() => setCitation(null)} />}
 	</>;
 }
 
@@ -270,8 +271,34 @@ export function ContactCard() {
 	const pointerFrame = useRef(0);
 	const pointerPosition = useRef(null);
 	const specks = useRef(null);
-	useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+	const copyTimer = useRef(0);
+	const [copied, setCopied] = useState(false);
+	useEffect(() => () => {
+		cancelAnimationFrame(pointerFrame.current);
+		clearTimeout(copyTimer.current);
+	}, []);
 	useEffect(() => mountContactSpecks(specks.current), []);
+	const copyEmail = async () => {
+		const email = profile.contact.email;
+		let ok = false;
+		try {
+			await navigator.clipboard.writeText(email);
+			ok = true;
+		} catch {
+			const input = document.createElement('textarea');
+			input.value = email;
+			input.setAttribute('readonly', '');
+			input.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+			document.body.append(input);
+			input.select();
+			try { ok = document.execCommand('copy'); } catch { /* Clipboard unavailable. */ }
+			input.remove();
+		}
+		if (!ok) return;
+		setCopied(true);
+		clearTimeout(copyTimer.current);
+		copyTimer.current = setTimeout(() => setCopied(false), 2200);
+	};
 	const movePointer = event => {
 		if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const target = event.currentTarget;
@@ -308,9 +335,17 @@ export function ContactCard() {
 			</div>
 			<div class="contact-actions">
 				<p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>
-				<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
-					<Icon id="mail" tone="inverse" />Email Qing
-				</a>
+				<div class="contact-action-row">
+					<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
+						<Icon id="mail" tone="inverse" />Email Qing
+					</a>
+					<button type="button" class="contact-copy" data-copied={copied ? 'true' : undefined}
+						aria-label={copied ? 'Email address copied' : 'Copy email address'}
+						data-yo-say={copied ? 'Copied! Ready to paste into your email.' : "Copy Qing's email address to your clipboard."}
+						onClick={copyEmail}>
+						<Icon id={copied ? 'check' : 'copy'} tone="inverse" />{copied ? 'Copied' : 'Copy email'}
+					</button>
+				</div>
 			</div>
 		</div>
 		<section class="contact-social" aria-labelledby="contact-profiles-title">
