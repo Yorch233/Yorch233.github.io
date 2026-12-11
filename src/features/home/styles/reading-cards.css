@@ -60,8 +60,14 @@ html[data-theme=dark] .home-ref .home-reading-card {
   border-radius: inherit;
   pointer-events: none;
   background: var(--panel-glass-sheen), var(--home-reading-reflection), var(--panel-glass-fill);
-  -webkit-backdrop-filter: blur(14px) saturate(1.32);
-  backdrop-filter: var(--glass-refraction, saturate(1.32)) blur(14px) saturate(1.32);
+  -webkit-backdrop-filter: blur(12px) saturate(1.32);
+  backdrop-filter: var(--glass-refraction, saturate(1.32)) blur(12px) saturate(1.32);
+}
+/* Avoid stacking the card's 3-channel refraction blur underneath the fading
+   page-loader blur during the 480ms crossfade. */
+html:is(.is-loading, .is-revealing) .home-ref .home-reading-card::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 @media screen and (max-width: 720px) {
   .home-ref .home-reading-card::before {

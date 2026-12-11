@@ -127,9 +127,16 @@ html[data-theme=dark] .home-ref .home-clouds::after {
   filter: brightness(.92) saturate(.84);
   opacity: .36;
 }
-html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-clouds::after {
+/* Reading sections hide the near-ground screen-blended mist immediately on cold
+   load so the loader crossfade does not software-composite blend modes under
+   two stacked backdrop filters; transitions still play when switching from About. */
+.home-ref:has(.home-main[data-view='section']) .home-clouds::after {
   opacity: 0;
+  animation-play-state: paused;
   transition: opacity 1.4s ease;
+}
+html.is-loading .home-ref:has(.home-main[data-view='section']) .home-clouds::after {
+  transition: none;
 }
 .home-ref .home-clouds-track {
   position: absolute;
