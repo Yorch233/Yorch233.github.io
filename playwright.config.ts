@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const devServer = process.env.E2E_SERVER === 'dev';
+const skipBuild = process.env.E2E_SKIP_BUILD === '1';
 const port = Number(process.env.E2E_PORT || 4322);
 const baseURL = `http://127.0.0.1:${port}`;
 const envWorkers = Number(process.env.E2E_WORKERS);
@@ -42,7 +43,9 @@ export default defineConfig({
 				timeout: 120_000
 			}
 		: {
-				command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port}`,
+				command: skipBuild
+					? `npm run preview -- --host 127.0.0.1 --port ${port}`
+					: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port}`,
 				url: `${baseURL}/`,
 				reuseExistingServer: !process.env.CI,
 				timeout: 300_000

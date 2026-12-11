@@ -4,7 +4,7 @@
 .home-ref .home-stage .yo-companion { position: fixed; z-index: 35; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); width: 128px; min-height: 0; margin: 0; padding: 0 0 42px; border: 0; display: block; opacity: 1; pointer-events: none; }
 .home-ref .home-stage .yo-companion[data-greeting-complete=false] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .home-ref .home-stage .yo-companion[data-greeting-complete=true] { animation: yo-companion-arrive 520ms var(--ease-spring) both; }
+  .home-ref .home-stage .yo-companion[data-greeting-handoff=true] { animation: yo-companion-arrive 520ms var(--ease-spring) both; }
 }
 @keyframes yo-companion-arrive {
   from { opacity: 0; transform: translate3d(44px, 10px, 0) scale(.92); }

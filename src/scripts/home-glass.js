@@ -209,6 +209,7 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 			lens.filter.append(primitive('feBlend', { in: 'channel-r', in2: 'channel-g', mode: 'screen', result: 'rg' }));
 			lens.filter.append(primitive('feBlend', { in: 'rg', in2: 'channel-b', mode: 'screen' }));
 		}
+		if (!lens.svg.isConnected) document.body.append(lens.svg);
 		element.style.setProperty('--glass-refraction', `url(#${lens.filter.id})`);
 	};
 	const resize = new ResizeObserver(entries => {
@@ -252,7 +253,6 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 			const defs = primitive('defs', {});
 			defs.append(filter);
 			svg.append(defs);
-			document.body.append(svg);
 			const lens = { svg, filter, headerCapsule, key: null, energy: 0, velocity: 0, target: 0, abort: new AbortController() };
 			const options = { signal: lens.abort.signal, passive: true };
 			element.addEventListener('glass:depth', event => {
