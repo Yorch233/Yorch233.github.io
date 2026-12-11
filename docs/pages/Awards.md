@@ -20,10 +20,9 @@ labels live in [`profile.js`](../../src/data/profile.ts).
   row and the gold prize on the right. Give the event title, track, and topic
   the full width below.
 - List university and school honors in open editorial rows below Competitions
-  with each award's years, title, issuer, and level tag. On desktop keep the
-  years aligned with the title, place the issuer below the title in the same
-  column, and align the level tag on the right; at 720px and below pair years
-  and level on the first row with the title and issuer below.
+  with each award's years, title, and issuer. On desktop keep the years aligned
+  with the title and place the issuer below the title in the same column; at
+  720px and below stack years, title, and issuer vertically.
 - Keep the scholarship artwork and gold prize static. Keep the project topic
   visible without a disclosure. Chinese competition names use the shared
   [tooltip markup](../features/home/NewsDetails.md).

@@ -32,12 +32,12 @@
 .accent { color: var(--accent); font-weight: var(--font-emphasis); }
 .news-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: var(--text-1); }
 .award-title { margin: var(--space-2) 0; color: var(--accent-deep); font: var(--font-heading) var(--text-3)/1.35 var(--display); }
-.award-event { position: relative; color: var(--ink); }
+.award-event, .project-title, .project-meta { position: relative; color: var(--ink); }
 .tip { border-bottom: 1px dotted var(--muted); }
-.award-event .tip[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 5; top: var(--award-tip-y, 0px); left: var(--award-tip-x, 50%); transform: translate(-50%, calc(-100% - 10px)); width: max-content; max-width: min(100%, 28rem); box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 18px rgb(35 65 105 / 16%); font: 380 13px/1.6 var(--sans); text-align: left; white-space: normal; overflow-wrap: anywhere; pointer-events: none; visibility: hidden; opacity: 0; }
-.award-event .tip[data-tip]:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
-.card-body > .pub + .pub { margin-top: var(--space-7); padding-top: var(--space-7); border-top: 1px solid var(--line); }
-.pub-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: var(--text-1); }
+:is(.award-event, .project-title, .project-meta) .tip[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 5; top: var(--award-tip-y, 0px); left: var(--award-tip-x, 50%); transform: translate(-50%, calc(-100% - 10px)); width: max-content; max-width: min(100%, 28rem); box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 18px rgb(35 65 105 / 16%); font: 380 13px/1.6 var(--sans); text-align: left; white-space: normal; overflow-wrap: anywhere; pointer-events: none; visibility: hidden; opacity: 0; }
+:is(.award-event, .project-title, .project-meta) .tip[data-tip]:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
+.pub + .pub { margin-top: var(--space-7); padding-top: var(--space-7); border-top: 1px solid var(--line); }
+.pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: var(--text-1); }
 .pub-year { font-variant-numeric: tabular-nums; }
 /* Title and abstract share one measure: the title's 62ch in the display font,
    expressed against --text-3 so both stay equal at every text scale. */
@@ -109,7 +109,7 @@ html.home-hydrated .home-ref .home-static-fallback { display: none; }
 html:not(.home-hydrated) .home-ref .home-stage > astro-island:has(+ .home-static-fallback) > .home-main { display: none; }
 html:not(.home-hydrated) .home-ref .layout:has(.home-static-fallback) { display: flex; flex-direction: column; }
 html:not(.home-hydrated) .home-ref .home-stage { display: block; }
-html:not(.home-hydrated) .home-ref :is(.yo-companion, .header-tools) { display: none; }
+html:not(.home-hydrated) .home-ref :is(.yo-companion, .theme-toggle) { display: none; }
 .home-ref .home-static-section { scroll-margin-top: 100px; padding: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--home-shadow); line-height: 1.7; overflow-wrap: anywhere; }
 .home-ref .home-static-section h2 { margin: 0 0 20px; font: var(--font-heading) var(--text-4)/1.25 var(--display); }
 .home-ref .home-static-section h3 { margin: 0; font: var(--font-heading) var(--text-3)/1.3 var(--display); }

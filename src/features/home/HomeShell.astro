@@ -21,6 +21,7 @@ const navHints: Record<string, string> = {
 	about: "Meet Qing and discover his research interests.",
 	news: "The latest from Qing's research.",
 	publications: "Qing's papers, code and Demos.",
+	experience: "Qing's research projects and teaching experience.",
 	awards: "A few highlights from Qing's journey.",
 	contact: "Here's how to reach Qing."
 };
@@ -46,7 +47,10 @@ const navHints: Record<string, string> = {
 				</nav>
 			</div>
 			<div class="header-tools">
-				<div class="home-utilities floating-capsule" role="group" aria-label="Appearance">
+				<div class="home-utilities floating-capsule" role="group" aria-label="Quick actions">
+					<a class="contact-trigger" href="/contact" aria-label="Contact Qing" aria-haspopup="dialog" data-yo-say="Here's how to reach Qing.">
+						<UiIcon id="mail" />
+					</a>
 					<button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" data-yo-say="Light or dark? Pick the view that feels comfy.">
 						<UiIcon id="moon" class="theme-moon" />
 						<UiIcon id="sun" class="theme-sun" />
@@ -54,7 +58,7 @@ const navHints: Record<string, string> = {
 				</div>
 			</div>
 		</header>
-		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'awards', 'contact'].includes(section) && <HomeFallback section={section} />}</main>
+		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'experience', 'awards', 'contact'].includes(section) && <HomeFallback section={section} />}</main>
 		<SiteFooter class="home-footer" />
 	</div>
 	<script>

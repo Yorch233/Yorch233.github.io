@@ -3,7 +3,8 @@ import { homeNavigation } from '@/config/navigation';
 // History entries contain only lightweight reading state. Copy the nested
 // flags so later interactions cannot mutate an earlier entry's snapshot.
 const key = 'qing-home.v2';
-export const homeSections = homeNavigation.destinations.map(destination => destination.id);
+const routeDestinations = [...homeNavigation.destinations, homeNavigation.contact];
+export const homeSections = routeDestinations.map(destination => destination.id);
 // Reading views open inside the homepage shell. About Me is the introduction.
 const readingSections = homeSections.filter(id => id !== 'about');
 
@@ -13,7 +14,7 @@ export function homeHref(topic) {
 
 const meta = new Map([
 	[homeNavigation.path, [homeNavigation.title, homeNavigation.description]],
-	...homeNavigation.destinations.map(({ path, title, description }) => [path, [title, description]])
+	...routeDestinations.map(({ path, title, description }) => [path, [title, description]])
 ]);
 
 export function homePageMeta(section) {

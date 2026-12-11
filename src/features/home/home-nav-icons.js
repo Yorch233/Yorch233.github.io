@@ -16,6 +16,10 @@ export const homeNavIcons = {
     "line": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v5a6 6 0 0 1-12 0ZM6 5H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4M12 14v4M8 21v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1Z\"/></g>",
     "filled": "<path fill=\"none\" stroke=\"var(--ui-icon-secondary)\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" data-icon-tone=\"secondary\" d=\"M6 5H3v2a4 4 0 0 0 4 4m11-6h3v2a4 4 0 0 1-4 4\"/><path fill=\"currentColor\" d=\"M6 2.8h12V8a6 6 0 0 1-12 0Z\"/><rect x=\"10.7\" y=\"13\" width=\"2.6\" height=\"5\" rx=\"0.7\" fill=\"currentColor\"/><path fill=\"currentColor\" d=\"M8 18h8l1 3H7Z\"/>"
   },
+  "cap": {
+    "line": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 8 10-5 10 5-10 5ZM6 10v6a10 10 0 0 0 12 0v-6M21 9v8m0 0-1 3h2Z\"/></g>",
+    "filled": "<path fill=\"var(--ui-icon-secondary)\" data-icon-tone=\"secondary\" d=\"M6 9h12v7a10 10 0 0 1-12 0Z\"/><path fill=\"currentColor\" d=\"m2 7.5 9.4-4.7a1.3 1.3 0 0 1 1.2 0L22 7.5 12 12.8Z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21 8v9\"/><circle cx=\"21\" cy=\"18\" r=\"1.3\" fill=\"currentColor\"/>"
+  },
   "mail": {
     "line": "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3.8 6.5 7 5.6a2 2 0 0 0 2.4 0l7-5.6\"/></g>",
     "filled": "<rect x=\"2.5\" y=\"4.5\" width=\"19\" height=\"15\" rx=\"2.4\" fill=\"currentColor\"/><path fill=\"var(--ui-icon-secondary)\" data-icon-tone=\"secondary\" d=\"M4.9 4.5h14.2a2.4 2.4 0 0 1 2.3 1.7l-8.2 6.5a2 2 0 0 1-2.4 0L2.6 6.2a2.4 2.4 0 0 1 2.3-1.7Z\"/>"

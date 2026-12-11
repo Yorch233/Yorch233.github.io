@@ -56,3 +56,82 @@ html[data-theme=dark] .home-ref .citation-card {
 
 /* Reading-card sibling spacing must not offset a top-layer modal. */
 .home-ref .card-body > .citation-dialog { margin: 0; }
+
+/* Contact modal renders a standalone deep-blue business-card layout with
+   CitationDialog's 3D flight, backdrop, and subtle corner-tilt physics. */
+.home-ref .contact-dialog-flight { width: min(600px, 100%); }
+.home-ref .contact-dialog-card {
+  position: relative;
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform var(--dur-ui) ease-out; transform-style: preserve-3d;
+}
+.home-ref .contact-dialog .contact-primary {
+  gap: 24px;
+  padding: 36px 38px 30px;
+  border-radius: 28px;
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgb(230 248 255 / .36), var(--shadow-dialog);
+}
+.home-ref .contact-dialog .contact-person {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 22px 26px;
+}
+.home-ref .contact-dialog .contact-portrait {
+  width: clamp(84px, 10vw, 104px);
+}
+.home-ref .contact-dialog .contact-identity {
+  justify-items: start;
+  gap: 5px;
+}
+.home-ref .contact-dialog .contact-identity h3 {
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.12;
+}
+.home-ref .contact-dialog .contact-identity p {
+  font-size: clamp(14px, 1.45vw, 16px);
+}
+.home-ref .contact-dialog .contact-identity .contact-email {
+  margin-top: 8px;
+  font-size: clamp(13px, 1.3vw, 15px);
+  color: #cfe6f7;
+}
+.home-ref .contact-dialog .contact-actions {
+  gap: 20px;
+}
+.home-ref .contact-dialog .contact-actions::before {
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgb(232 250 255 / .36) 14%, rgb(232 250 255 / .36) 86%, transparent);
+}
+.home-ref .contact-dialog .contact-address {
+  min-width: min(100%, 210px);
+  min-height: 48px;
+  padding: 11px 28px;
+  font-size: 16px;
+}
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close {
+  position: absolute; top: -8px; right: -8px; z-index: 3;
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 1.5px solid rgb(255 255 255 / .28); border-radius: 50%;
+  background: #11161f; color: #fff; cursor: pointer;
+  box-shadow: 0 6px 16px rgb(3 10 20 / .48);
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-micro) var(--ease-enter);
+}
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:hover {
+  background: #1d2430; border-color: rgb(255 255 255 / .44); transform: scale(1.05);
+}
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:active {
+  background: #0a0d12; transform: scale(.96);
+}
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:focus-visible { outline: 2px solid #f0faff; outline-offset: 2px; }
+@media (max-width: 720px) {
+  .home-ref .contact-dialog .contact-primary { gap: 18px; padding: 28px 22px 24px; border-radius: 24px; }
+  .home-ref .contact-dialog .contact-person { gap: 16px; }
+  .home-ref .contact-dialog .contact-portrait { width: 72px; }
+  .home-ref .contact-dialog .contact-address { min-height: 46px; font-size: 15px; }
+  body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close { top: -6px; right: -6px; width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ref .contact-dialog-card, .home-ref .contact-dialog-close { transition: none; transform: none; }
+}

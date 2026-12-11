@@ -30,7 +30,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		const icons = page.locator('.topbar .toplink .ui-icon');
 		await expect(icons).toHaveCount(5);
 		expect(await icons.evaluateAll(nodes => nodes.map(icon => icon.getAttribute('data-icon'))))
-			.toEqual(['user', 'news', 'file', 'trophy', 'mail']);
+			.toEqual(['user', 'news', 'file', 'cap', 'trophy']);
 		await expect(page.locator('.topbar .ui-icon clipPath, .topbar .ui-icon mask')).toHaveCount(0);
   const about = page.locator('.toplink[href="/about"]');
   const news = page.locator('.toplink[href="/news"]');
@@ -72,14 +72,14 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 				document.documentElement.dataset.sectionMotionCount = String(count + 1);
 			});
 		});
-		const sections = ['news', 'publications', 'awards', 'contact', 'about'];
+		const sections = ['news', 'publications', 'experience', 'awards', 'about'];
 		for (const [index, section] of sections.entries()) {
 			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
 			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(section)}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '${homeHref(section)}' && !!document.querySelector('${section === 'about' ? '.home-about' : '.home-reading-card'}')`, `The ${section} section did not become available immediately.`);
 			await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount)), { message: `The ${section} card did not animate once.` }).toBe(index + 1);
 		}
 		await page.goBack();
-		await waitForExpr(page, "location.pathname + location.hash === '/contact' && document.querySelector('#section-heading')?.textContent === 'Get in touch'", 'Back did not restore Contact.');
+		await waitForExpr(page, "location.pathname + location.hash === '/awards' && document.querySelector('#section-heading')?.textContent === 'Awards'", 'Back did not restore Awards.');
 		await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.sectionMotionCount))).toBe(6);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.evaluate(() => document.querySelector<HTMLAnchorElement>('.toplink[href="/news"]')!.click());
@@ -121,7 +121,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			}
 		};
 
-		for (const section of ['news', 'publications', 'awards', 'contact']) {
+		for (const section of ['news', 'publications', 'experience', 'awards']) {
 			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
 			await inspectEntrance('.home-reading-card', 1);
 		}
@@ -153,7 +153,7 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			return [rect.left, rect.width];
 		}));
 		const floating = await chrome();
-		for (const section of ['publications', 'awards', 'contact']) {
+		for (const section of ['publications', 'experience', 'awards']) {
 			await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
 			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(section)}' && document.querySelector('.toplink[aria-current]')?.getAttribute('href') === '${homeHref(section)}' && !!document.querySelector('.home-reading-card')`, `The ${section} section never opened.`);
 			const drift = Math.max(...(await chrome()).map((value, index) => Math.abs(value - floating[index])));
@@ -272,17 +272,18 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			expect(layout.bodyHeight, `Homepage reading area is too small at ${width}x${height}.`).toBeGreaterThanOrEqual(80);
 			expect(layout.bodyScrollWidth <= layout.bodyWidth, `Homepage text overflows its reading pane at ${width}x${height}.`).toBe(true);
 			expect(layout.pageWidth <= layout.width, `Homepage overflows horizontally at ${width}x${height}.`).toBe(true);
-			/* The appearance capsule contains one round theme control. */
+			/* The quick-actions capsule holds two round controls: contact trigger and theme toggle. */
 			const utilityButton = width > 960 ? 52 : 44;
 			const utilityInset = width > 960 ? 6 : 4;
 			const utilityCapsule = (await page.locator('.home-utilities').boundingBox())!;
-			expect(await page.locator('.home-utilities > button').evaluateAll(buttons => buttons.map(button => {
-				const { width, height } = button.getBoundingClientRect();
-				return { width, height, radius: getComputedStyle(button).borderRadius };
-			})), `The appearance control should remain round at ${width}x${height}.`).toEqual([
+			expect(await page.locator('.home-utilities > :is(a, button)').evaluateAll(controls => controls.map(control => {
+				const { width, height } = control.getBoundingClientRect();
+				return { width, height, radius: getComputedStyle(control).borderRadius };
+			})), `The utility controls should remain round at ${width}x${height}.`).toEqual([
+				{ width: utilityButton, height: utilityButton, radius: '50%' },
 				{ width: utilityButton, height: utilityButton, radius: '50%' }
 			]);
-			expect(utilityCapsule.width, `The appearance capsule should wrap its button at ${width}x${height}.`).toBe(utilityButton + 2 * utilityInset);
+			expect(utilityCapsule.width, `The quick-actions capsule should wrap its buttons at ${width}x${height}.`).toBe(2 * utilityButton + 4 + 2 * utilityInset);
 			expect(utilityCapsule.height).toBe(2 * utilityInset + utilityButton);
 			await check(page, "(() => { const frame = document.querySelector('.home-stage:has(.home-main[data-view=section])').getBoundingClientRect(); const card = document.querySelector('.home-reading-card').getBoundingClientRect(); return Math.abs(frame.width - card.width) < 1; })()", `Homepage reading card leaves an unused column at ${width}x${height}.`);
 			await check(page, `(() => {
@@ -609,8 +610,17 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.evaluate('window.scrollTo(0, document.documentElement.scrollHeight); true');
 		expect(Math.abs(floatingBefore - await page.evaluate<number>("document.querySelector('.yo-companion-avatar').getBoundingClientRect().bottom")), 'Yo moves with the document instead of staying in the viewport.').toBeLessThan(1);
 		await page.evaluate('window.scrollTo(0, 0); true');
-        await page.locator('.toplink[href="/contact"]').click();
-        await waitForExpr(page, "location.pathname + location.hash === '/contact' && document.activeElement?.tagName === 'H2'", 'Contact navigation did not reach its heading.');
+		await page.locator('.contact-trigger').click();
+		await waitForExpr(page, "!!document.querySelector('dialog.contact-dialog[open]')", 'The Contact modal never opened from the quick-actions button.');
+		await expect(page.locator('.contact-dialog .contact-dialog-close')).toBeVisible();
+		await expect(page.locator('.contact-dialog .contact-copy')).toHaveCount(0);
+		await expect(page.locator('.contact-dialog .contact-address')).toHaveText(/Email Qing/);
+		await page.locator('.contact-dialog .contact-dialog-close').click();
+		await waitForExpr(page, "!document.querySelector('dialog.contact-dialog')", 'The Contact modal never closed.');
+		await expect(page.locator('.contact-trigger')).toBeFocused();
+
+		await page.goto('/contact');
+		await waitForExpr(page, "document.documentElement.classList.contains('is-revealed') && location.pathname + location.hash === '/contact' && document.querySelector('#section-heading')?.textContent === 'Get in touch'", 'Standalone Contact permalink did not load.');
 		for (const [width, height] of [[1280, 800], [390, 844], [320, 568], [667, 375], [640, 400]]) {
 			await page.setViewportSize({ width, height });
 			const contact = await page.evaluate<Record<string, unknown>>(`(() => {
@@ -636,7 +646,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 			expect((contact.icons as string[]).join(','), 'Contact profile rows lost their brand icons.').toBe('github,huggingface,orcid');
 		}
 		await page.setViewportSize({ width: 667, height: 375 });
-		await page.locator('.home-reading-close').press('Tab');
+		await page.locator('.home-reading-close').focus();
+		await page.keyboard.press('Tab');
 		await expect(page.locator('.contact-address')).toBeFocused();
 		await expect.poll(() => page.evaluate(() => {
 			const action = document.querySelector('.contact-address')!.getBoundingClientRect();

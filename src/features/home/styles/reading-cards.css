@@ -279,7 +279,7 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
 /* University honors follow the same open editorial row cadence as competitions. */
 .home-ref .honor-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
 .home-ref .honor-award {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: baseline;
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
   column-gap: var(--space-4);
 }
 .home-ref .honor-award + .honor-award {
@@ -299,16 +299,6 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
 .home-ref .honor-award .honor-issuer {
   grid-column: 2; grid-row: 2; margin: 4px 0 0;
   color: var(--muted); font-size: var(--text-1); line-height: 1.5;
-}
-.home-ref .honor-level {
-  grid-column: 3; grid-row: 1; justify-self: end;
-  padding: 3px 10px; border-radius: var(--radius-pill);
-  background: var(--accent-soft); color: var(--accent-deep);
-  font-size: var(--text-1); font-weight: var(--font-ui); line-height: 1.45; white-space: nowrap;
-}
-.home-ref .honor-level[data-level="school"] {
-  background: color-mix(in srgb, var(--muted) 10%, transparent);
-  color: var(--muted);
 }
 
 /* Gold olive branches frame the two national first-prize titles. */
@@ -373,20 +363,17 @@ html[data-theme=dark] .home-ref .award-role {
   .home-ref .competition-prize .award-title-artwork { gap: 4px; text-align: end; }
   .home-ref .competition-prize .award-olive { width: 14px; height: 24px; }
   .home-ref .honor-award {
-    grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px;
+    grid-template-columns: minmax(0, 1fr); gap: 4px;
   }
   .home-ref .honor-award > :is(.date, .home-static-date) {
     grid-column: 1; grid-row: 1; margin-bottom: 0;
     padding-inline-end: 0; border-inline-end: 0; font-size: var(--text-1);
   }
-  .home-ref .honor-level {
-    grid-column: 2; grid-row: 1; justify-self: start; padding: 1px 8px;
-  }
   .home-ref .honor-award > :is(.award-title, .award-static-title) {
-    grid-column: 1 / -1; grid-row: 2;
+    grid-column: 1; grid-row: 2;
   }
   .home-ref .honor-award .honor-issuer {
-    grid-column: 1 / -1; grid-row: 3; margin-top: 0;
+    grid-column: 1; grid-row: 3; margin-top: 0;
   }
 }
 @media (max-width: 420px) {
@@ -410,6 +397,101 @@ body.home-ref .home-stage .contact-social .contact-profile::after { box-shadow: 
   display: inline-block; padding: 2px 8px; border-radius: var(--radius-xs);
   background: var(--accent-soft); color: var(--accent);
   font-size: var(--text-1); font-weight: var(--font-ui); line-height: 1.5;
+}
+
+/* Experience subsections share the Awards group-heading hairline cadence. */
+.home-ref .pub-group + .pub-group { margin-top: clamp(40px, 4.5vw, 56px); }
+.home-ref .pub-group-title {
+  display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-6);
+  color: var(--ink); font: var(--font-heading) var(--text-4)/1.25 var(--display);
+}
+.home-ref .pub-group-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.home-ref .project-list { display: grid; gap: clamp(20px, 2.2vw, 28px); list-style: none; padding: 0; margin: 0; }
+.home-ref .project-item {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
+  column-gap: var(--space-4);
+}
+.home-ref .project-index {
+  grid-column: 1; grid-row: 1; min-width: 2ch;
+  color: var(--accent);
+  font: var(--font-ui) var(--text-2)/1.5 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.home-ref .project-title {
+  grid-column: 2; grid-row: 2;
+  max-width: calc(var(--text-3) * 41.29); margin: 8px 0 0;
+  color: var(--ink); font: var(--font-heading) var(--text-3)/1.38 var(--display);
+  letter-spacing: -.015em; text-wrap: pretty; overflow-wrap: anywhere;
+}
+.home-ref :is(.project-title, .project-meta) .tip {
+  border: 0; cursor: help;
+  text-decoration: underline dotted color-mix(in srgb, var(--muted) 42%, transparent);
+  text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+.home-ref :is(.project-title, .project-meta) .tip:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+.home-ref .project-role {
+  display: inline-block; padding: 2px 9px; border-radius: var(--radius-xs);
+  font-size: var(--text-1); line-height: 1.5; white-space: nowrap;
+}
+.home-ref .project-role[data-tone="lead"] {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-deep); font-weight: 500;
+}
+html[data-theme=dark] .home-ref .project-role[data-tone="lead"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: color-mix(in srgb, var(--accent-deep) 80%, #fff);
+}
+.home-ref .project-role:not([data-tone="lead"]) {
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted); font-weight: var(--font-ui);
+}
+.home-ref .project-meta {
+  grid-column: 2; grid-row: 1;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  font-size: var(--text-1); line-height: 1.5;
+}
+.home-ref .project-program { color: var(--muted); }
+@media (max-width: 720px) {
+  .home-ref .project-item { column-gap: var(--space-3); }
+}
+
+/* Experience: Teaching rows follow the same open editorial cadence as Honors. */
+.home-ref .teaching-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
+.home-ref .teaching-item {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: baseline;
+  column-gap: var(--space-4);
+}
+.home-ref .teaching-item + .teaching-item {
+  margin-top: clamp(18px, 2vw, 24px); padding-top: clamp(18px, 2vw, 24px); border-top: 1px solid var(--line);
+}
+.home-ref .teaching-item > :is(.date, .home-static-date) {
+  grid-column: 1; grid-row: 1;
+  padding-inline-end: var(--space-4); border-inline-end: 1px solid var(--line);
+  color: var(--accent);
+  font: var(--font-ui) var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
+}
+.home-ref .teaching-course {
+  grid-column: 2; grid-row: 1; margin: 0; color: var(--ink);
+  font: var(--font-heading) var(--text-3)/1.35 var(--display); letter-spacing: -.015em;
+}
+.home-ref .teaching-meta {
+  grid-column: 2; grid-row: 2; margin: 4px 0 0;
+  color: var(--muted); font-size: var(--text-1); line-height: 1.5;
+}
+.home-ref .teaching-role {
+  grid-column: 3; grid-row: 1; justify-self: end;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted); font-size: var(--text-1); font-weight: var(--font-ui); line-height: 1.45; white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .home-ref .teaching-item { grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; }
+  .home-ref .teaching-item > :is(.date, .home-static-date) {
+    grid-column: 1; grid-row: 1; padding-inline-end: 0; border-inline-end: 0; font-size: var(--text-1);
+  }
+  .home-ref .teaching-role { grid-column: 2; grid-row: 1; justify-self: start; padding: 1px 8px; }
+  .home-ref .teaching-course { grid-column: 1 / -1; grid-row: 2; }
+  .home-ref .teaching-meta { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
 }
 
 .home-ref .pub-demo-link .ui-icon { overflow: visible; }

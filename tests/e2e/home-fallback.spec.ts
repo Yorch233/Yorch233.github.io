@@ -27,6 +27,13 @@ test.describe('Homepage without JavaScript', () => {
     await expect(fallback.getByRole('heading', { name: 'News' })).toBeVisible();
     await expect(fallback.getByRole('link', { name: 'More about RSB in Publications' })).toHaveAttribute('href', '/publications');
 
+    await page.locator('.toplink[href="/experience"]').click();
+    await expect(fallback.getByRole('heading', { name: 'Experience', exact: true })).toBeVisible();
+    await expect(fallback.locator('.pub-group-title')).toHaveText(['Research Projects', 'Teaching']);
+    await expect(fallback.locator('.project-item')).toHaveCount(profile.projects.length);
+    await expect(fallback.locator('.project-index')).toHaveText(['01', '02', '03']);
+    await expect(fallback.locator('.teaching-item')).toHaveCount(profile.teaching.length);
+
     await page.locator('.toplink[href="/awards"]').click();
     const awardGroups = fallback.locator('.award-group');
     await expect(fallback.getByRole('heading', { name: 'Awards', exact: true })).toBeVisible();
@@ -60,9 +67,9 @@ test.describe('Homepage without JavaScript', () => {
       await expect(honor.locator('.award-static-title')).toHaveText(award.title);
       if (award.issuer) await expect(honor.locator('.honor-issuer')).toHaveText(award.issuer);
     }
-    await page.locator('.toplink[href="/contact"]').click();
+    await page.locator('.contact-trigger[href="/contact"]').click();
     await expect(page).toHaveURL(/\/contact\/?$/);
-    await expect(page.locator('.toplink[aria-current]')).toHaveAttribute('href', '/contact');
+    await expect(page.locator('.toplink[aria-current]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Email Qing' })).toBeVisible();
     await page.getByRole('link', { name: 'Home', exact: true }).click();
     await expect(page.locator('.hero-name')).toBeVisible();

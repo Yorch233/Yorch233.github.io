@@ -36,6 +36,30 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
       <p><a href={paper.demo}>{paper.demoLabel}</a>{paper.paper && <> · <a href={paper.paper}>IEEE</a></>} · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
     </article>)}
   </section>}
+  {section === 'experience' && <section class="home-static-section" aria-labelledby="static-experience-title">
+    <h2 id="static-experience-title">Experience</h2>
+    <section class="pub-group" aria-labelledby="static-exp-group-projects">
+      <h3 class="pub-group-title" id="static-exp-group-projects">Research Projects</h3>
+      <ol class="home-static-list project-list">
+        {profile.projects.map((project, index) => <li class="project-item">
+          <span class="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <div class="project-meta"><span class="project-role" data-tone={project.roleTone}>{project.role}</span><span class="project-program"><span class="tip" tabindex="0" data-tip={project.programChinese}>{project.program}</span></span></div>
+          <h4 class="project-title"><span class="tip" tabindex="0" data-tip={project.titleChinese}>{project.title}</span></h4>
+        </li>)}
+      </ol>
+    </section>
+    <section class="pub-group" aria-labelledby="static-exp-group-teaching">
+      <h3 class="pub-group-title" id="static-exp-group-teaching">Teaching</h3>
+      <ul class="home-static-list teaching-list">
+        {profile.teaching.map(item => <li class="teaching-item">
+          <span class="home-static-date">{item.year}</span>
+          <h4 class="teaching-course">{item.course}</h4>
+          <p class="teaching-meta">{item.institution}</p>
+          <span class="teaching-role">{item.role}</span>
+        </li>)}
+      </ul>
+    </section>
+  </section>}
   {section === 'awards' && <section class="home-static-section" aria-labelledby="static-awards-title">
     <h2 id="static-awards-title">Awards</h2>
     {awardGroups.map(group => <section class="award-group" aria-labelledby={`static-award-group-${group.kind}`}>
@@ -49,7 +73,6 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
           <span class="home-static-date">{award.date}</span>
           <h4 class="award-static-title">{award.title}</h4>
           {award.issuer && <p class="honor-issuer">{award.issuer}</p>}
-          {award.level && <span class="honor-level" data-level={award.level.toLowerCase()}>{award.level}</span>}
         </li> : <li class="competition-award">
           <div class="competition-info">
             <time class="home-static-date" datetime={award.date}>{award.date}</time>

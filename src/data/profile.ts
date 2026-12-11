@@ -21,7 +21,6 @@ export interface Award {
   kind: "scholarship" | "honor" | "competition";
   featured?: boolean;
   issuer?: string;
-  level?: string;
   date: string;
   yoHint: string;
   title: string;
@@ -32,6 +31,26 @@ export interface Award {
   contribution?: string;
   topic?: string;
   technologies?: string;
+}
+
+export interface ResearchProject {
+  id: string;
+  title: string;
+  titleChinese: string;
+  program: string;
+  programChinese: string;
+  role: string;
+  roleTone: "lead" | "contributor" | "participant";
+  yoHint: string;
+}
+
+export interface TeachingItem {
+  id: string;
+  year: string;
+  course: string;
+  role: string;
+  institution: string;
+  yoHint: string;
 }
 
 export interface Profile {
@@ -46,6 +65,8 @@ export interface Profile {
   bio: string[];
   contact: { email: string; github: string; orcid: string; huggingFace: string };
   news: NewsItem[];
+  projects: ResearchProject[];
+  teaching: TeachingItem[];
   awards: Award[];
 }
 
@@ -65,7 +86,7 @@ export default {
   "avatarSrcset": `${avatarSmall} 384w, ${avatarLarge} 768w`,
   "avatarSizes": "(min-width: 1320px) 363px, (min-width: 961px) 27.5vw, 150px",
   "name": "Qing Yao",
-  "heroRole": "Jiangsu University",
+  "heroRole": "Ph.D. Candidate · Jiangsu University",
   "role": "PhD Student in Speech & Audio Processing",
   "bio": [
     "I'm a Ph.D. student at Jiangsu University. My research focuses on **generative speech enhancement**, aiming to achieve high-fidelity speech reconstruction through efficient generative modeling.",
@@ -103,7 +124,8 @@ export default {
     {
       "date": "2025 · Dec",
       "dateTime": "2025-12",
-      "awardId": "graduate-scholarship-2024-2025"
+      "yoHint": "Qing received a second-class graduate scholarship and the Outstanding Graduate Student Cadre honor for 2024–2025.",
+      "awardId": ["graduate-scholarship-2024-2025", "outstanding-graduate-cadre-2024-2025"]
     },
     {
       "date": "2025 · Nov",
@@ -140,8 +162,58 @@ export default {
     {
       "date": "2017–2021",
       "kind": "education",
-      "yoHint": "Qing studied computer science at Jiangsu University as an undergraduate.",
-      "html": "Studied at Jiangsu University as an undergraduate (Major: <span class=\"accent\">Computer Science and Technology</span>)."
+      "yoHint": "Qing studied computer science at Jiangsu University as an undergraduate and graduated in 2021 as an Outstanding Graduate of the school.",
+      "html": "Studied at Jiangsu University as an undergraduate (Major: <span class=\"accent\">Computer Science and Technology</span>), and graduated in 2021 as an <span class=\"accent\">Outstanding Graduate</span> of the School of Computer Science and Communication Engineering."
+    }
+  ],
+  "projects": [
+    {
+      "id": "jiangsu-grad-innovation-sb-se",
+      "title": "Generative Speech Enhancement Method Based on Schrödinger Bridge",
+      "titleChinese": "基于薛定谔桥的生成式语音增强方法",
+      "program": "Jiangsu Provincial Postgraduate Research & Practice Innovation Program",
+      "programChinese": "江苏省研究生科研创新计划",
+      "role": "Principal Investigator",
+      "roleTone": "lead",
+      "yoHint": "Qing leads this provincial graduate research grant on Schrödinger Bridge speech enhancement."
+    },
+    {
+      "id": "jiangsu-key-rd-speech-interaction",
+      "title": "Key Technologies for Intelligent Speech Interaction with Dialects and Emotions in Complex Environments",
+      "titleChinese": "支持方言和情感的复杂环境智能语音交互关键技术研发",
+      "program": "Jiangsu Provincial Key R&D Program (Industrial Foresight & Key Core Technologies)",
+      "programChinese": "江苏省重点研发计划（产业前瞻与关键核心技术）",
+      "role": "Key Contributor",
+      "roleTone": "contributor",
+      "yoHint": "Qing contributed to core R&D and final acceptance for this Jiangsu Provincial Key R&D project."
+    },
+    {
+      "id": "nsfc-joint-fund-complex-speech",
+      "title": "Speaker Recognition and Keyword-Associated Retrieval for Speech Data in Complex Environments",
+      "titleChinese": "复杂环境下语音数据的说话人识别及关键词关联检索",
+      "program": "NSFC Joint Fund Key Project",
+      "programChinese": "国家自然科学基金通用联合基金重点项目",
+      "role": "Participant",
+      "roleTone": "participant",
+      "yoHint": "Qing participated in project acceptance for this NSFC Joint Fund Key Project on complex speech data."
+    }
+  ],
+  "teaching": [
+    {
+      "id": "ta-ai-2023",
+      "year": "2023",
+      "course": "Artificial Intelligence",
+      "role": "Teaching Assistant",
+      "institution": "Jiangsu University",
+      "yoHint": "Qing served as a Teaching Assistant for the Artificial Intelligence course at Jiangsu University in 2023."
+    },
+    {
+      "id": "ta-os-2022",
+      "year": "2022",
+      "course": "Operating Systems",
+      "role": "Teaching Assistant",
+      "institution": "Jiangsu University",
+      "yoHint": "Qing served as a Teaching Assistant for the Operating Systems course at Jiangsu University in 2022."
     }
   ],
   "awards": [
@@ -165,7 +237,6 @@ export default {
       "id": "outstanding-graduate-cadre-2025-2026",
       "kind": "honor",
       "issuer": "Jiangsu University",
-      "level": "University",
       "date": "2025–2026",
       "yoHint": "Qing was named an Outstanding Graduate Student Cadre at Jiangsu University for 2025–2026.",
       "title": "Outstanding Graduate Student Cadre"
@@ -193,6 +264,14 @@ export default {
       "title": "Second-Class Graduate Scholarship"
     },
     {
+      "id": "outstanding-graduate-cadre-2024-2025",
+      "kind": "honor",
+      "issuer": "School of Computer Science and Communication Engineering, Jiangsu University",
+      "date": "2024–2025",
+      "yoHint": "Qing was named an Outstanding Graduate Student Cadre by the School of Computer Science and Communication Engineering at Jiangsu University for 2024–2025.",
+      "title": "Outstanding Graduate Student Cadre"
+    },
+    {
       "id": "graduate-scholarship-2023-2024",
       "kind": "scholarship",
       "issuer": "Jiangsu University",
@@ -204,7 +283,6 @@ export default {
       "id": "outstanding-graduate-cadre-2023-2024",
       "kind": "honor",
       "issuer": "School of Computer Science and Communication Engineering, Jiangsu University",
-      "level": "School",
       "date": "2023–2024",
       "yoHint": "Qing was named an Outstanding Graduate Student Cadre by the School of Computer Science and Communication Engineering at Jiangsu University for 2023–2024.",
       "title": "Outstanding Graduate Student Cadre"

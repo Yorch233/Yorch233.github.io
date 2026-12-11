@@ -6,8 +6,10 @@ Source: [`src/features/home/components/HomeCards.jsx`](../../../src/features/hom
 | --- | --- | --- |
 | NewsCard | [News](../../pages/News.md) | Resolve data for Timeline and disclose older entries |
 | PapersCard | [Publications](../../pages/Publications.md) | Render abstracts, resources, and per-paper citation actions |
+| ExperienceCard | [Experience](../../pages/Experience.md) | Render numbered funded research projects and university teaching roles |
 | AwardsCard | [Awards](../../pages/Awards.md) | Group scholarships, competitions, and honors with shared title markup |
-| ContactCard | [Contact](../../pages/Contact.md) | Display the email action and profile links |
+| ContactEmailCard | [Contact](../../pages/Contact.md) | Render the deep-blue contact card shared by [`ContactDialog`](./CitationDialog.md) and `/contact` |
+| ContactCard | [Contact](../../pages/Contact.md) | Display `ContactEmailCard` alongside research profile links on `/contact` |
 
 - Homepage history controls the News and abstract expansion flags. Use the
   shared [disclosure motion](../../components/ui/Collapse.md). Keep the abstract toggle focused
