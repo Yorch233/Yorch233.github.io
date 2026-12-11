@@ -19,13 +19,13 @@ test('Back and Forward restore a topic within the budget', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.locator('html')).toHaveClass(/is-revealed/);
 	await switchTo(page, 'publications');
-	await switchTo(page, 'contact');
+	await switchTo(page, 'experience');
 	const back = await restore(page, 'back');
 	expect(back, `Back took ${back} ms`).toBeLessThanOrEqual(runtime.historyRestoreMs.gate);
 	await expect(page).toHaveURL(/\/publications/);
 	const forward = await restore(page, 'forward');
 	expect(forward, `Forward took ${forward} ms`).toBeLessThanOrEqual(runtime.historyRestoreMs.gate);
-	await expect(page).toHaveURL(/\/contact/);
+	await expect(page).toHaveURL(/\/experience/);
 });
 
 test('a cold visit shows the homepage within the budget', async ({ page }) => {

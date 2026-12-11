@@ -154,9 +154,9 @@ test.describe('Yo mascot life, narration & actions', () => {
 		const hoverCases: Array<[string, Array<[string, string]>]> = [
 			['about', [['.about-portrait', "That's Qing"], ['.hero-name', 'PhD student'], ['.about-links a[href^="mailto:"]', 'email address'], ['.about-biography p:first-of-type', 'noisy recordings'], ['.about-links a[href*=github]', 'open-source work'], ['.about-links a[href*=huggingface]', 'Hugging Face'], ['.about-links a[href*=orcid]', 'ORCID'], ['.theme-toggle', 'comfy']]],
 			['publications', [['.pub-title a', 'Select the title'], ['.pub-authors b', 'helped write'], ['.pub-summary', publications[0]!.slug === 'RSB' ? 'RSB aims' : 'gives diffusion'], ['.pub-links .link-pill--primary', publications[0]!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub:last-of-type .link-pill--primary', publications.at(-1)!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub-links a[href*=arxiv]', 'preprint'], ['.link-pill-copy', 'BibTeX citation']]],
+			['experience', [['.project-item:first-child', 'Schrödinger Bridge'], ['.teaching-item:first-child', 'Artificial Intelligence']]],
 			['news', [['.timeline .is-latest .date', 'first-class graduate scholarship'], ['.timeline a[href*=arxiv]', 'research preprint'], ['.timeline a[href="/CoF/"]', 'CoF Demo'], ['.news-toggle', 'earlier updates']]],
-			['awards', [['.award-title--honored', 'National First Prize'], ['.tip', 'competition is called'], ['.award-topic', 'National First Prize'], ['.honor-award', 'Outstanding Graduate Student Cadre']]],
-			['contact', [['.contact-address', 'mail app'], ['.contact-social a[href*=github]', 'open-source work'], ['.contact-social a[href*=huggingface]', 'Hugging Face'], ['.contact-social a[href*=orcid]', 'research record']]]
+			['awards', [['.award-title--honored', 'National First Prize'], ['.tip', 'competition is called'], ['.award-topic', 'National First Prize'], ['.honor-award', 'Outstanding Graduate Student Cadre']]]
 		];
 		for (const [section, cases] of hoverCases) {
 			await page.evaluate(`document.querySelector('.toplink[href="${homeHref(section)}"]').click(); true`);
@@ -214,7 +214,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await waitForExpr(page, "document.querySelector('.yo-companion').dataset.peeking === 'false'", 'Yo never came fully into view.');
 		await page.setViewportSize({ width: 320, height: 568 });
 		let sharedCardFrame: string | undefined;
-		for (const topic of ['news', 'awards', 'contact', 'publications']) {
+		for (const topic of ['news', 'experience', 'awards', 'publications']) {
 			await page.evaluate(`document.querySelector('.home-nav-links a[href="${homeHref(topic)}"]').click(); true`);
 			await waitForExpr(page, `location.pathname + location.hash === '${homeHref(topic)}' && document.activeElement?.tagName === 'H2'`, `The ${topic} destination never opened on the phone.`);
 			await check(page, "[...document.querySelectorAll('.toplink')].every(link => link.getBoundingClientRect().height >= 44 && getComputedStyle(link).display !== 'none')", 'Mobile destinations are hidden or have small touch targets.');
@@ -259,7 +259,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 		// The narrow-screen navigation stays at the bottom with all five destinations.
 		await page.setViewportSize({ width: 375, height: 667 });
 		await page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))');
-		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.getAttribute('href')).join(',') === '/about,/news,/publications,/awards,/contact'", 'Homepage utility capsules or content navigation are inconsistent.');
+		await check(page, "document.querySelectorAll('.topbar .floating-capsule').length === 2 && document.querySelector('.identity-nav').contains(document.querySelector('.brand')) && document.querySelector('.identity-nav').contains(document.querySelector('.actions-pill')) && document.querySelector('.home-utilities').contains(document.querySelector('.contact-trigger')) && document.querySelector('.home-utilities').contains(document.querySelector('.theme-toggle')) && !document.querySelector('.actions-pill .theme-toggle') && [...document.querySelectorAll('.home-nav-links .toplink')].map(a => a.getAttribute('href')).join(',') === '/about,/news,/publications,/experience,/awards'", 'Homepage utility capsules or content navigation are inconsistent.');
 		await check(page, `(() => {
 			const nav = document.querySelector('.actions-pill'), box = nav.getBoundingClientRect();
 			const pill = document.querySelector('.home-nav-indicator'), pillBox = pill.getBoundingClientRect();

@@ -170,7 +170,6 @@ function HonorAward({ item }) {
 		<span class="date">{item.date}</span>
 		<h4 class="award-title">{item.title}</h4>
 		{item.issuer && <p class="honor-issuer">{item.issuer}</p>}
-		{item.level && <span class="honor-level" data-level={item.level.toLowerCase()}>{item.level}</span>}
 	</li>;
 }
 
@@ -264,41 +263,48 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 	</>;
 }
 
+export function ExperienceCard() {
+	return <>
+		<section class="pub-group" aria-labelledby="exp-group-projects">
+			<h3 class="pub-group-title" id="exp-group-projects" data-yo-say="Here are the funded research projects Qing has led or contributed to.">Research Projects</h3>
+			<ol class="project-list">
+				{profile.projects.map((project, index) => <li class="project-item" key={project.id} data-yo-say={project.yoHint}>
+					<span class="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+					<div class="project-meta" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
+						onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}>
+						<span class="project-role" data-tone={project.roleTone}>{project.role}</span>
+						<span class="project-program"><span class="tip" tabIndex={0} data-tip={project.programChinese}>{project.program}</span></span>
+					</div>
+					<h4 class="project-title" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
+						onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}>
+						<span class="tip" tabIndex={0} data-tip={project.titleChinese}>{project.title}</span>
+					</h4>
+				</li>)}
+			</ol>
+		</section>
+		<section class="pub-group" aria-labelledby="exp-group-teaching">
+			<h3 class="pub-group-title" id="exp-group-teaching" data-yo-say="Here are the university courses where Qing served as a teaching assistant.">Teaching</h3>
+			<ul class="teaching-list">
+				{profile.teaching.map(item => <li class="teaching-item" key={item.id} data-yo-say={item.yoHint}>
+					<span class="date">{item.year}</span>
+					<h4 class="teaching-course">{item.course}</h4>
+					<p class="teaching-meta">{item.institution}</p>
+					<span class="teaching-role">{item.role}</span>
+				</li>)}
+			</ul>
+		</section>
+	</>;
+}
+
 // GitHub and Hugging Face show their handles beside the platform name.
 const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
 
-export function ContactCard() {
+export function ContactEmailCard({ headingId, isCard = false } = {}) {
 	const pointerFrame = useRef(0);
 	const pointerPosition = useRef(null);
 	const specks = useRef(null);
-	const copyTimer = useRef(0);
-	const [copied, setCopied] = useState(false);
-	useEffect(() => () => {
-		cancelAnimationFrame(pointerFrame.current);
-		clearTimeout(copyTimer.current);
-	}, []);
+	useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
 	useEffect(() => mountContactSpecks(specks.current), []);
-	const copyEmail = async () => {
-		const email = profile.contact.email;
-		let ok = false;
-		try {
-			await navigator.clipboard.writeText(email);
-			ok = true;
-		} catch {
-			const input = document.createElement('textarea');
-			input.value = email;
-			input.setAttribute('readonly', '');
-			input.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-			document.body.append(input);
-			input.select();
-			try { ok = document.execCommand('copy'); } catch { /* Clipboard unavailable. */ }
-			input.remove();
-		}
-		if (!ok) return;
-		setCopied(true);
-		clearTimeout(copyTimer.current);
-		copyTimer.current = setTimeout(() => setCopied(false), 2200);
-	};
 	const movePointer = event => {
 		if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const target = event.currentTarget;
@@ -323,31 +329,29 @@ export function ContactCard() {
 		pointerPosition.current = null;
 		delete event.currentTarget.dataset.pointerActive;
 	};
-	return <div class="card-contact">
-		<div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
-			<div class="contact-specks" aria-hidden="true" ref={specks} />
-			<div class="contact-person">
-				<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" data-image-fallback /></div>
-				<div class="contact-identity">
-					<h3>{profile.name}</h3>
-					<p>{profile.heroRole}</p>
-				</div>
-			</div>
-			<div class="contact-actions">
-				<p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>
-				<div class="contact-action-row">
-					<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
-						<Icon id="mail" tone="inverse" />Email Qing
-					</a>
-					<button type="button" class="contact-copy" data-copied={copied ? 'true' : undefined}
-						aria-label={copied ? 'Email address copied' : 'Copy email address'}
-						data-yo-say={copied ? 'Copied! Ready to paste into your email.' : "Copy Qing's email address to your clipboard."}
-						onClick={copyEmail}>
-						<Icon id={copied ? 'check' : 'copy'} tone="inverse" />{copied ? 'Copied' : 'Copy email'}
-					</button>
-				</div>
+	const emailLine = <p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>;
+	return <div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
+		<div class="contact-specks" aria-hidden="true" ref={specks} />
+		<div class="contact-person">
+			<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" data-image-fallback /></div>
+			<div class="contact-identity">
+				<h3 id={headingId}>{profile.name}</h3>
+				<p>{profile.heroRole}</p>
+				{isCard && emailLine}
 			</div>
 		</div>
+		<div class="contact-actions">
+			{!isCard && emailLine}
+			<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
+				<Icon id="mail" tone="inverse" />Email Qing
+			</a>
+		</div>
+	</div>;
+}
+
+export function ContactCard() {
+	return <div class="card-contact">
+		<ContactEmailCard />
 		<section class="contact-social" aria-labelledby="contact-profiles-title">
 			<h3 id="contact-profiles-title">Research profiles</h3>
 			<div class="contact-profile-list">

@@ -160,14 +160,10 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
   content: ''; width: min(220px, 100%); height: 1px;
   background: linear-gradient(90deg, transparent, rgb(232 250 255 / .45), transparent);
 }
-.home-ref .contact-action-row {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
-  width: min(100%, 336px);
-}
 .home-ref .contact-address {
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; min-height: 46px; padding: 10px 16px; box-sizing: border-box;
+  min-width: min(100%, 190px); min-height: 46px; padding: 10px 24px; box-sizing: border-box;
   border: 1px solid rgb(232 247 255 / .64); border-radius: var(--radius-pill);
   background-color: rgb(220 241 255 / .9); color: #123962;
   font: var(--font-emphasis) 15px/1.5 var(--sans); text-decoration: none; white-space: nowrap; scroll-margin-block: 90px;
@@ -179,30 +175,13 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
   background: linear-gradient(150deg, rgb(255 255 255 / .56), transparent 62%);
   transition: opacity var(--dur-ui) ease;
 }
-.home-ref .contact-copy {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; min-height: 46px; padding: 10px 16px; box-sizing: border-box;
-  border: 1px solid rgb(222 242 255 / .46); border-radius: var(--radius-pill);
-  background: linear-gradient(150deg, rgb(255 255 255 / .22), rgb(255 255 255 / .08) 60%); color: #f0f9ff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .34);
-  font: var(--font-emphasis) 15px/1.5 var(--sans); white-space: nowrap; scroll-margin-block: 90px;
-  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-micro) var(--ease-enter);
-}
-.home-ref .contact-copy[data-copied=true] {
-  border-color: rgb(134 239 172 / .7);
-  background: rgb(49 215 63 / .24);
-  color: #f4fff6;
-}
 @media (hover: hover) {
   .home-ref .contact-address:hover { background-color: rgb(236 248 255 / .96); transform: translateY(-1px); }
   .home-ref .contact-address:hover::before { opacity: 1; }
-  .home-ref .contact-copy:hover { background: rgb(255 255 255 / .2); border-color: rgb(232 248 255 / .72); transform: translateY(-1px); }
-  .home-ref .contact-copy[data-copied=true]:hover { background: rgb(49 215 63 / .3); border-color: rgb(134 239 172 / .85); }
 }
 .home-ref .contact-address:active { background-color: rgb(202 230 250 / .94); transform: translateY(0); }
-.home-ref .contact-copy:active { background: rgb(255 255 255 / .16); transform: translateY(0); }
-.home-ref :is(.contact-address, .contact-copy):focus-visible { outline: 2px solid #f0faff; outline-offset: 3px; }
-.home-ref :is(.contact-address, .contact-copy) .icon { width: 18px; height: 18px; }
+.home-ref .contact-address:focus-visible { outline: 2px solid #f0faff; outline-offset: 3px; }
+.home-ref .contact-address .icon { width: 18px; height: 18px; }
 
 .home-ref .contact-social { display: block; min-width: 0; margin: 0; }
 .home-ref .contact-social h3 { margin: 0; color: var(--ink); font: 520 var(--text-3)/1.3 var(--display); }
@@ -250,16 +229,13 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
 @media (max-width: 720px) {
   .home-ref .card-contact { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .home-ref .contact-primary { padding: 17px 14px; border-radius: 20px; }
-  .home-ref .contact-action-row { gap: 8px; }
-  .home-ref .contact-address,
-  .home-ref .contact-copy { padding-inline: 12px; font-size: 14px; gap: 6px; }
+  .home-ref .contact-address { padding-inline: 18px; font-size: 14px; gap: 6px; }
   .home-ref .contact-social h3 { font-size: 16px; }
   .home-ref .contact-profile-list { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
 }
 @media (max-width: 380px) {
-  .home-ref .contact-address,
-  .home-ref .contact-copy { padding-inline: 8px; font-size: var(--text-1); gap: 5px; }
-  .home-ref :is(.contact-address, .contact-copy) .icon { width: 16px; height: 16px; }
+  .home-ref .contact-address { padding-inline: 14px; font-size: var(--text-1); gap: 5px; }
+  .home-ref .contact-address .icon { width: 16px; height: 16px; }
 }
 
 @media screen and (min-width: 480px) and (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
@@ -275,19 +251,17 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
   .home-ref .contact-portrait { width: 34px; }
   .home-ref .contact-identity { gap: 2px; }
   .home-ref .contact-identity h3 { font-size: 22px; }
-  .home-ref .contact-address,
-  .home-ref .contact-copy { min-height: 44px; padding: 8px 14px; }
+  .home-ref .contact-address { min-height: 44px; padding: 8px 18px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-ref .contact-address,
   .home-ref .contact-address::before,
-  .home-ref .contact-copy,
   .home-ref .contact-profile > .icon:last-child { transition: none; transform: none; }
 }
 @media (forced-colors: active) {
   .home-ref .contact-primary { border-color: CanvasText; }
-  .home-ref :is(.contact-address, .contact-copy) { border-color: LinkText; }
-  .home-ref :is(.contact-address, .contact-copy):focus-visible { outline-color: Highlight; }
+  .home-ref .contact-address { border-color: LinkText; }
+  .home-ref .contact-address:focus-visible { outline-color: Highlight; }
   .home-ref .contact-address::before { display: none; }
 }

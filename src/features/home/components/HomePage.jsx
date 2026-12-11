@@ -6,6 +6,7 @@ const TOPICS = [
 	{ id: 'publications', title: 'Publications', line: "Let’s look at Qing's papers, code and demos.", card: 'PapersCard' },
 	{ id: 'about', line: "Come meet Qing and see what he's working on." },
 	{ id: 'news', title: 'News', line: "Want to see what Qing's been up to?", card: 'NewsCard' },
+	{ id: 'experience', title: 'Experience', line: "Here's Qing's research projects and teaching experience.", card: 'ExperienceCard' },
 	{ id: 'awards', title: 'Awards', line: "A few highlights from Qing's journey.", card: 'AwardsCard' },
 	{ id: 'contact', title: 'Get in touch', line: "Here's how to reach Qing.", card: 'ContactCard' }
 ];
@@ -45,6 +46,16 @@ const loadYo = () => {
 	}));
 };
 
+let contactDialogModule = null;
+let contactDialogPromise = null;
+const loadContactDialog = () => {
+	if (contactDialogModule) return Promise.resolve(contactDialogModule);
+	return (contactDialogPromise ??= import('./ContactDialog.jsx').then(mod => {
+		contactDialogModule = mod.default;
+		return contactDialogModule;
+	}));
+};
+
 function ArrowLeftIcon() {
 	return <svg class="ui-icon icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="arrow-left" data-state="auto">
 		<g class="ui-icon__line"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></g></g>
@@ -57,6 +68,8 @@ export default function HomePage({ initialSection = '' }) {
 	const [section, setSection] = useState(initialSection);
 	const [cards, setCards] = useState(() => cardsModule);
 	const [YoStage, setYoStage] = useState(() => yoModule);
+	const [ContactDialog, setContactDialog] = useState(() => contactDialogModule);
+	const [contactTrigger, setContactTrigger] = useState(null);
 	const [readingState, setReadingState] = useState(() => copyReadingState());
 	const readingRef = useRef(readingState);
 	const entries = useRef(new Map());
@@ -101,26 +114,34 @@ export default function HomePage({ initialSection = '' }) {
 		return () => { active = false; };
 	}, [topic, cards]);
 
+	const openContact = useCallback(trigger => {
+		setContactTrigger(trigger);
+		if (!contactDialogModule) loadContactDialog().then(mod => setContactDialog(() => mod));
+	}, []);
+
 	// Prefetch reading cards on navigation intent or browser idle so switching
 	// from About Me answers within the same frame.
 	useEffect(() => {
-		if (cards) return;
 		let active = true;
 		let idle = 0;
-		const prefetch = () => { loadCards().then(mod => { if (active) setCards(mod); }); };
+		const prefetchCards = () => { if (!cardsModule) loadCards().then(mod => { if (active) setCards(mod); }); };
+		const prefetchContact = () => { if (!contactDialogModule) loadContactDialog().then(mod => { if (active) setContactDialog(() => mod); }); };
 		const onIntent = event => {
-			if (event.target?.closest?.('.toplink[href]')) prefetch();
+			if (event.target?.closest?.('.contact-trigger')) prefetchContact();
+			else if (event.target?.closest?.('.toplink[href]')) prefetchCards();
 		};
 		const scheduleIdle = () => {
 			if (cardsModule) return;
-			if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(prefetch, { timeout: 1200 });
-			else idle = setTimeout(prefetch, 400);
+			if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(prefetchCards, { timeout: 1200 });
+			else idle = setTimeout(prefetchCards, 400);
 		};
 		const topbar = document.querySelector('.topbar');
 		topbar?.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
 		topbar?.addEventListener('focusin', onIntent);
-		if (document.documentElement.classList.contains('is-revealed')) scheduleIdle();
-		else window.addEventListener('page:ready', scheduleIdle, { once: true });
+		if (!cards) {
+			if (document.documentElement.classList.contains('is-revealed')) scheduleIdle();
+			else window.addEventListener('page:ready', scheduleIdle, { once: true });
+		}
 		return () => {
 			active = false;
 			if (idle) (typeof cancelIdleCallback === 'function' ? cancelIdleCallback : clearTimeout)(idle);
@@ -279,6 +300,11 @@ export default function HomePage({ initialSection = '' }) {
 			if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 			const link = event.target.closest?.('a');
 			if (!link || link.target || link.hasAttribute('download')) return;
+			if (link.matches('.contact-trigger')) {
+				event.preventDefault();
+				openContact(link);
+				return;
+			}
 			if (link.origin !== location.origin || link.hash) return;
 			const id = topicAt(link.pathname);
 			const homeLink = link.matches('.brand, .home-reading-close');
@@ -320,7 +346,7 @@ export default function HomePage({ initialSection = '' }) {
 			cancelRestore();
 			cancelAnimationFrame(focusFrame.current);
 		};
-	}, [cancelRestore, open, restoreEntry, saveCurrent]);
+	}, [cancelRestore, open, openContact, restoreEntry, saveCurrent]);
 
 	// Keep the static fallback visible on direct reading routes until the
 	// dynamic card chunk resolves, then switch over cleanly without a blank frame.
@@ -343,6 +369,11 @@ export default function HomePage({ initialSection = '' }) {
 			focusNext.current = false;
 		}
 	}, [topic, cards]);
+
+	useEffect(() => {
+		const trigger = document.querySelector('.contact-trigger');
+		if (trigger) trigger.setAttribute('aria-expanded', contactTrigger ? 'true' : 'false');
+	}, [contactTrigger]);
 
 	useEffect(() => {
 		const meta = homePageMeta(section);
@@ -374,5 +405,6 @@ export default function HomePage({ initialSection = '' }) {
 			</div>}
 		</div>
 		{YoStage && <YoStage topic={topic} topicLine={selected?.line} compactScreen={compactScreen} clearSignal={clearSignal} />}
+		{contactTrigger && ContactDialog && <ContactDialog trigger={contactTrigger} onClose={() => setContactTrigger(null)} />}
 	</>;
 }

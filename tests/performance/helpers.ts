@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-export const topics = ['news', 'publications', 'awards', 'contact', 'about'];
+export const topics = ['news', 'publications', 'experience', 'awards', 'about'];
 
 /** Open a topic from the header and resolve with the milliseconds from the click to the committed card. */
 export function switchTo(page: Page, id: string): Promise<number> {

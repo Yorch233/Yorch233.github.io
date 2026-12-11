@@ -23,13 +23,16 @@ test('awards group scholarships and competition prizes with their correct years'
   ]);
   await expect(competitions.locator('.date')).toHaveText(['2025', '2023']);
   await expect(competitions.locator('.award-title')).toHaveText(['National First Prize', 'National First Prize']);
-  await expect(honors.locator('.date')).toHaveText(['2025–2026', '2023–2024']);
-  await expect(honors.locator('.award-title')).toHaveText(['Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre']);
+  await expect(honors.locator('.date')).toHaveText(['2025–2026', '2024–2025', '2023–2024']);
+  await expect(honors.locator('.award-title')).toHaveText([
+    'Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre'
+  ]);
   await expect(honors.locator('.honor-issuer')).toHaveText([
     'Jiangsu University',
+    'School of Computer Science and Communication Engineering, Jiangsu University',
     'School of Computer Science and Communication Engineering, Jiangsu University'
   ]);
-  await expect(honors.locator('.honor-level')).toHaveText(['University', 'School']);
+  await expect(honors.locator('.honor-level')).toHaveCount(0);
   await expect(scholarships.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
   await expect(honors.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
   await expect(competitions.locator('.award-topic')).toHaveCount(2);
@@ -73,16 +76,14 @@ test('awards group scholarships and competition prizes with their correct years'
       }
     }
     for (const honor of await honors.all()) {
-      const [year, title, issuer, level] = await Promise.all(
-        ['.date', '.award-title', '.honor-issuer', '.honor-level'].map(selector => honor.locator(selector).boundingBox())
+      const [year, title, issuer] = await Promise.all(
+        ['.date', '.award-title', '.honor-issuer'].map(selector => honor.locator(selector).boundingBox())
       );
       if (size.width > 720) {
         expect(year!.x + year!.width).toBeLessThanOrEqual(title!.x);
-        expect(title!.x + title!.width).toBeLessThanOrEqual(level!.x);
         expect(title!.y + title!.height).toBeLessThanOrEqual(issuer!.y + 1);
         expect(issuer!.x).toBeCloseTo(title!.x, 0);
       } else {
-        expect(year!.x + year!.width).toBeLessThanOrEqual(level!.x);
         expect(year!.y + year!.height).toBeLessThanOrEqual(title!.y + 1);
         expect(title!.y + title!.height).toBeLessThanOrEqual(issuer!.y + 1);
       }
@@ -101,7 +102,7 @@ test.describe('touch navigation', () => {
     await expect(page.locator('html')).toHaveClass(/is-revealed/);
     const heading = page.locator('.hero-name, #section-heading');
 
-    for (const section of ['news', 'publications', 'awards', 'contact', 'about']) {
+    for (const section of ['news', 'publications', 'experience', 'awards', 'about']) {
       const destination = page.locator(`.toplink[href="/${section}"]`);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await destination.tap();
@@ -112,7 +113,7 @@ test.describe('touch navigation', () => {
     }
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/contact$/);
+    await expect(page).toHaveURL(/\/awards$/);
     await page.goForward();
     await expect(page).toHaveURL(/\/about$/);
     await expect(heading).not.toBeFocused();
@@ -271,8 +272,8 @@ test('the top controls stay sticky with reduced motion and restore on Back', asy
   await expect(header).toHaveCSS('position', 'sticky');
   await expect(brand).toBeVisible();
   await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().top)).toBe(12);
-  await header.getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/\/contact$/);
+  await header.getByRole('link', { name: 'Experience' }).click();
+  await expect(page).toHaveURL(/\/experience$/);
   await expect(header).toHaveCSS('position', 'sticky');
   await expect(brand).toBeVisible();
   await page.goBack();
@@ -294,7 +295,7 @@ test('the desktop header holds one place while the first screen scrolls', async 
   await expect(brand).toBeVisible();
   await expect(about).toBeVisible();
   await expect(about).toHaveAttribute('aria-current', 'location');
-  await expect(nav.locator('.toplink:visible')).toHaveText(['About Me', 'News', 'Publications', 'Awards', 'Contact']);
+  await expect(nav.locator('.toplink:visible')).toHaveText(['About Me', 'News', 'Publications', 'Experience', 'Awards']);
   await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(1);
   const start = (await nav.boundingBox())!;
   const inPlace = async () => {
@@ -313,10 +314,10 @@ test('the desktop header holds one place while the first screen scrolls', async 
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollTarget);
   await expect(page.locator('.home-hero')).not.toHaveAttribute('data-hero-morphing');
   await inPlace();
-  await header.getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/\/contact$/);
+  await header.getByRole('link', { name: 'Experience' }).click();
+  await expect(page).toHaveURL(/\/experience$/);
   await expect(about).not.toHaveAttribute('aria-current');
-  await expect(header.locator('.toplink[aria-current]')).toHaveAttribute('href', '/contact');
+  await expect(header.locator('.toplink[aria-current]')).toHaveAttribute('href', '/experience');
   await inPlace();
   await page.goBack();
   await expect(page).toHaveURL(/about$/);
@@ -375,23 +376,15 @@ test('contact offers the address, mail action and named research profiles', asyn
   const panel = page.locator('.contact-primary');
   await expect(panel.locator('.contact-location')).toHaveCount(0);
   const mail = panel.getByRole('link', { name: 'Email Qing' });
-  const copy = panel.locator('.contact-copy');
+  await expect(panel.locator('.contact-copy')).toHaveCount(0);
   await expect(mail).toHaveAttribute('href', 'mailto:' + profile.contact.email);
-  const [mailBox, copyBox] = await Promise.all([mail.boundingBox(), copy.boundingBox()]);
+  const mailBox = (await mail.boundingBox())!;
   const navBox = (await page.locator('.actions-pill').boundingBox())!;
-  expect(mailBox!.y).toBeGreaterThanOrEqual(0);
-  expect(mailBox!.y + mailBox!.height).toBeLessThan(navBox.y);
-  expect(Math.abs(mailBox!.y - copyBox!.y)).toBeLessThan(1);
-  expect(mailBox!.x + mailBox!.width).toBeLessThanOrEqual(copyBox!.x);
+  expect(mailBox.y).toBeGreaterThanOrEqual(0);
+  expect(mailBox.y + mailBox.height).toBeLessThan(navBox.y);
   await page.locator('.home-reading-close').focus();
   await page.keyboard.press('Tab');
   await expect(mail).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(copy).toBeFocused();
-  await copy.click();
-  await expect(copy).toHaveAttribute('data-copied', 'true');
-  await expect(copy).toContainText('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.contact.email);
   const rows = page.locator('.contact-profile');
   await expect(rows).toHaveCount(3);
   await expect(rows.locator('strong')).toHaveText(['GitHub', 'Hugging Face', 'ORCID']);
@@ -473,7 +466,7 @@ test('all homepage destinations share the same reading width', async ({ page }) 
     const biography = await page.locator('.about-biography').boundingBox();
     expect(biography!.width).toBeLessThanOrEqual(stage.width);
     let readingWidth = 0;
-    for (const section of ['news', 'publications', 'awards', 'contact']) {
+    for (const section of ['news', 'publications', 'experience', 'awards']) {
       await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
       await expect(page).toHaveURL(new RegExp(`${homeHref(section)}$`));
       const card = page.locator('.home-main[data-view="section"] .home-reading-card');
@@ -530,12 +523,15 @@ test('reading cards keep text legible over light and dark skies', async ({ page 
     for (const [section, selectors] of Object.entries({
       news: ['.timeline-content p', '.timeline-date'],
       publications: ['.pub-tldr', '.pub-authors', '.pub-links .link-pill:not(.link-pill--primary)'],
-      awards: ['.award-title--honored', '.award-event', '.honor-award .award-title', '.honor-issuer'],
-      contact: ['.contact-profile-copy > span']
+      experience: ['.project-index', '.project-title', '.project-program', '.teaching-course', '.teaching-meta'],
+      awards: ['.award-title--honored', '.award-event', '.honor-award .award-title', '.honor-issuer']
     })) {
       await page.locator(`.toplink[href="${homeHref(section)}"]`).click();
       await expect(page).toHaveURL(new RegExp(`${homeHref(section)}$`));
       await checkCard('.home-main[data-view="section"] .home-reading-card', selectors);
     }
+    await page.goto('/contact');
+    await expect(page.locator('html')).toHaveClass(/is-revealed/);
+    await checkCard('.home-main[data-view="section"] .home-reading-card', ['.contact-profile-copy > span']);
   }
 });

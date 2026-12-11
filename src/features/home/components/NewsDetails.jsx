@@ -12,6 +12,7 @@ const kinds = {
   publication: { icon: 'publication', label: 'Published paper' },
   award: { icon: 'trophy', label: 'Award' },
   education: { icon: 'cap', label: 'Education' },
+  teaching: { icon: 'people', label: 'Teaching' },
   research: { icon: 'sparkle', label: 'Research milestone' }
 };
 

@@ -12,6 +12,7 @@ describe each route's layout and content. The views are documented in
 | `/`, `/about` | [About Me](./AboutMe.md) | [index](../../src/pages/index.astro), [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/news` | [News](./News.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/publications` | [Publications](./Publications.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
+| `/experience` | [Experience](./Experience.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/awards` | [Awards](./Awards.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/contact` | [Contact](./Contact.md) | [[section]](../../src/pages/[section].astro) | [HomeShell](../features/home/HomeShell.md) |
 | `/RSB/` | [RSB Demo](./RSB.md) | [index](../../src/pages/RSB/index.astro) | [RSB](../../src/features/demo/RSB.astro) |
