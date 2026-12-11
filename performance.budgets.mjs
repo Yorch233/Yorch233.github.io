@@ -57,11 +57,12 @@ export const bundle = {
 	groups: {
 		home: {
 			files: ['index.html', 'about/index.html', 'news/index.html', 'publications/index.html', 'awards/index.html', 'contact/index.html'],
-			// Baseline JS 67 KiB: one island carries every topic. CSS 23.4 KiB,
-			// HTML 18.8-26.7 KiB.
-			js: { target: 30, gate: 75 },
+			// Split YoStage, HomeCards, and CitationDialog into on-demand chunks
+			// with hover/idle prefetch, bringing first-screen JS below the 30 KiB
+			// target and halving prerendered HTML.
+			js: { target: 30, gate: 30 },
 			css: { target: 30, gate: 30 },
-			html: { target: 30, gate: 32 }
+			html: { target: 30, gate: 20 }
 		},
 		demo: {
 			files: ['RSB/index.html', 'CoF/index.html'],
@@ -86,7 +87,7 @@ export const bundle = {
 	animation: {
 		compositor: ['transform', 'opacity', 'translate', 'rotate', 'scale'],
 		infiniteNonCompositor: { target: 0, gate: 1 },
-		finiteNonCompositor: { target: 0, gate: 3 }
+		finiteNonCompositor: { target: 0, gate: 2 }
 	}
 };
 

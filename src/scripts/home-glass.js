@@ -14,12 +14,29 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 	const compact = matchMedia('(max-width: 960px)');
 	const useLens = element => (!compact.matches || element.matches('.home-ref .topbar .floating-capsule')) && !element.matches('.home-nav-glass') && Math.min(element.offsetWidth, element.offsetHeight) >= 32;
-	const bend = t => (1 - Math.min(1, Math.max(0, t))) ** 2.6;
-	const compactBend = t => {
-		const u = 1 - Math.min(1, Math.max(0, t));
-		const slope = u ** 3 / Math.max(1e-9, 1 - u ** 4) ** .75;
-		const angle = Math.atan(slope);
-		return Math.tan(angle - Math.asin(Math.sin(angle) / 1.5));
+	const lutSteps = 256;
+	let desktopLut;
+	let compactLut;
+	const getBendLut = isCompact => {
+		if (isCompact) {
+			if (!compactLut) {
+				compactLut = new Float32Array(lutSteps + 1);
+				const evalCompact = t => {
+					const u = 1 - t;
+					const slope = u ** 3 / Math.max(1e-9, 1 - u ** 4) ** .75;
+					const angle = Math.atan(slope);
+					return Math.tan(angle - Math.asin(Math.sin(angle) / 1.5));
+				};
+				const norm = evalCompact(0);
+				for (let i = 0; i <= lutSteps; i++) compactLut[i] = evalCompact(i / lutSteps) / norm;
+			}
+			return compactLut;
+		}
+		if (!desktopLut) {
+			desktopLut = new Float32Array(lutSteps + 1);
+			for (let i = 0; i <= lutSteps; i++) desktopLut[i] = (1 - i / lutSteps) ** 2.6;
+		}
+		return desktopLut;
 	};
 	const strength = lens => lens.baseScale * (1 + lens.energy * .2);
 	const tick = time => {
@@ -66,6 +83,15 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 		Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
 		return node;
 	};
+	const neutralPixel = new Uint32Array(new Uint8Array([128, 128, 128, 255]).buffer)[0];
+	const encodeCanvas = canvas => new Promise(resolve => {
+		if (typeof canvas.toBlob === 'function') {
+			canvas.toBlob(blob => resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL()), 'image/png');
+		} else {
+			resolve(canvas.toDataURL());
+		}
+	});
+	const releaseUrl = url => { if (typeof url === 'string' && url.startsWith('blob:')) URL.revokeObjectURL(url); };
 	const paint = async (element, lens) => {
 		if (!useLens(element)) return;
 		const width = Math.round(element.offsetWidth);
@@ -82,34 +108,78 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 		lens.key = key;
 		let map = cache.get(key);
 		if (!map) {
-			// Generate at capped resolution once per size, never on animation frames.
-			const ratio = Math.min(1, Math.sqrt(160000 / (width * height)));
+			// Generate at capped resolution once per size using 4-way quadrant
+			// symmetry, interior skipping, and a 256-step bend LUT.
+			const ratio = Math.min(1, Math.sqrt(12000 / (width * height)));
 			const canvas = document.createElement('canvas');
-			canvas.width = Math.max(1, Math.round(width * ratio));
-			canvas.height = Math.max(1, Math.round(height * ratio));
+			const cw = canvas.width = Math.max(1, Math.round(width * ratio));
+			const ch = canvas.height = Math.max(1, Math.round(height * ratio));
 			const context = canvas.getContext('2d');
 			if (!context) return;
-			const image = context.createImageData(canvas.width, canvas.height);
-			for (let y = 0; y < canvas.height; y++) {
-				for (let x = 0; x < canvas.width; x++) {
-					const px = (x + .5) / ratio - width / 2;
-					const py = (y + .5) / ratio - height / 2;
-					const dx = px - Math.max(-width / 2 + radius, Math.min(width / 2 - radius, px));
-					const dy = py - Math.max(-height / 2 + radius, Math.min(height / 2 - radius, py));
-					const length = Math.hypot(dx, dy);
+			const image = context.createImageData(cw, ch);
+			const data = image.data;
+			new Uint32Array(data.buffer).fill(neutralPixel);
+			const halfW = width / 2;
+			const halfH = height / 2;
+			const innerX = halfW - radius;
+			const innerY = halfH - radius;
+			const flatR = Math.max(0, radius - rim);
+			const flatR2 = flatR * flatR;
+			const lut = getBendLut(compact.matches);
+			const invRim = lutSteps / rim;
+			const halfRows = (ch + 1) >> 1;
+			const halfCols = (cw + 1) >> 1;
+			for (let y = 0; y < halfRows; y++) {
+				const py = (y + .5) / ratio - halfH;
+				const dy = py < -innerY ? py + innerY : 0;
+				const dy2 = dy * dy;
+				const my = ch - 1 - y;
+				const rowTop = y * cw;
+				const rowBot = my * cw;
+				for (let x = 0; x < halfCols; x++) {
+					const px = (x + .5) / ratio - halfW;
+					const dx = px < -innerX ? px + innerX : 0;
+					const len2 = dx * dx + dy2;
+					if (len2 <= flatR2) continue;
+					const length = Math.sqrt(len2);
 					const distance = radius - length;
-					// Monotonic bending: strongest at the rim, smoothly flat inside.
-					const amount = distance < rim ? (compact.matches ? compactBend(distance / rim) / compactBend(0) : bend(distance / rim)) : 0;
-					const index = (y * canvas.width + x) * 4;
-					image.data[index] = 128 - 127 * amount * dx / Math.max(length, 1);
-					image.data[index + 1] = 128 - 127 * amount * dy / Math.max(length, 1);
-					image.data[index + 2] = 128;
-					image.data[index + 3] = 255;
+					const idx = distance <= 0 ? 0 : distance >= rim ? lutSteps : (distance * invRim + .5) | 0;
+					const amount = lut[idx];
+					const inv = 127 * amount / (length > 1 ? length : 1);
+					const rx = Math.round(dx * inv);
+					const ry = Math.round(dy * inv);
+					const mx = cw - 1 - x;
+					const rL = 128 - rx;
+					const rR = 128 + rx;
+					const gT = 128 - ry;
+					const gB = 128 + ry;
+					const iTL = (rowTop + x) * 4;
+					data[iTL] = rL;
+					data[iTL + 1] = gT;
+					if (mx !== x) {
+						const iTR = (rowTop + mx) * 4;
+						data[iTR] = rR;
+						data[iTR + 1] = gT;
+					}
+					if (my !== y) {
+						const iBL = (rowBot + x) * 4;
+						data[iBL] = rL;
+						data[iBL + 1] = gB;
+						if (mx !== x) {
+							const iBR = (rowBot + mx) * 4;
+							data[iBR] = rR;
+							data[iBR + 1] = gB;
+						}
+					}
 				}
 			}
 			context.putImageData(image, 0, 0);
-			map = canvas.toDataURL();
-			if (cache.size >= 24) cache.delete(cache.keys().next().value);
+			map = await encodeCanvas(canvas);
+			if (cache.size >= 24) {
+				const oldestKey = cache.keys().next().value;
+				releaseUrl(cache.get(oldestKey));
+				cache.delete(oldestKey);
+			}
 			cache.set(key, map);
 		}
 		const decoded = new Image();
@@ -245,6 +315,7 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 			for (const name of ['--glass-refraction', '--glass-flow', '--glass-x', '--glass-y']) element.style.removeProperty(name);
 		});
 		lenses.clear();
+		cache.forEach(releaseUrl);
 		cache.clear();
 	});
 }
