@@ -95,11 +95,16 @@ work on optional indexing or delegate merely to locate files.
 
 ## Versioning
 
-Current project version: `1.0.32`.
+Current project version: `1.0.33`.
 
 Before creating each commit, increment the patch number by one. Update the
 current version above, `package.json`, and both project version entries in
 `package-lock.json` in the same commit.
+
+Before each commit, keep the footer's repository and version information
+consistent with the project. Its last-commit date is read from Git at build
+time in AOE (UTC−12), so build the committed revision to publish the correct
+date rather than entering a date by hand.
 
 For a small feature release, recommend incrementing the minor number and
 resetting the patch number to zero. For a major change, recommend incrementing

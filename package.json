@@ -1,14 +1,15 @@
 {
 	"name": "yorch233-github-io",
 	"private": true,
-	"version": "1.0.32",
+	"version": "1.0.33",
 	"type": "module",
 	"engines": {
 		"node": "24.x"
 	},
 	"scripts": {
 		"dev": "astro dev",
-		"prebuild": "npm run logo:build && npm run icons:build && npm run profile:build",
+		"predev": "npm run slides:build",
+		"prebuild": "npm run logo:build && npm run icons:build && npm run profile:build && npm run slides:build",
 		"build": "astro check && astro build",
 		"preview": "astro preview",
 		"check": "astro check",
@@ -24,7 +25,8 @@
 		"audio:build": "./scripts/encode-audio.sh",
 		"logo:build": "node scripts/build-yo-logo.mjs",
 		"icons:build": "node scripts/build-ui-icons.mjs",
-		"profile:build": "node scripts/build-profile-images.mjs"
+		"profile:build": "node scripts/build-profile-images.mjs",
+		"slides:build": "node scripts/build-slides.mjs"
 	},
 	"dependencies": {
 		"@astrojs/preact": "^6.0.1",
@@ -36,6 +38,8 @@
 		"@eslint/js": "^9.39.5",
 		"@lhci/cli": "^0.16.1",
 		"@playwright/test": "^1.64.0",
+		"@slidev/cli": "^53.2.1",
+		"@slidev/theme-default": "^0.25.0",
 		"@types/node": "^24.19.2",
 		"eslint": "^9.39.4",
 		"eslint-plugin-astro": "^1.7.0",
@@ -44,6 +48,7 @@
 		"sharp": "0.35.3",
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.71.1",
+		"vite": "^8.4.2",
 		"vitest": "^3.2.7"
 	}
 }

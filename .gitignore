@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/public/slide/hello/
 .astro/
 .DS_Store
 npm-debug.log*

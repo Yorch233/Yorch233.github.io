@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteFooter from '@/components/navigation/SiteFooter.astro';
+
+const slides = [{ title: 'Hello', description: 'A first presentation.', href: '/slide/hello/index.html' }];
+---
+
+<BaseLayout title="Slides | Qing Yao" description="Presentations and slides by Qing Yao." canonicalPath="/slide/" bodyClass="slides-body">
+	<div class="slides-page" inert>
+		<header class="slides-header">
+			<a class="slides-home" href="/" aria-label="Back to Qing Yao's homepage">Qing Yao <span aria-hidden="true">↗</span></a>
+		</header>
+		<main class="slides-main">
+			<div class="slides-heading">
+				<h1>Slides</h1>
+				<p>Presentations and ideas, shared here.</p>
+			</div>
+			<div class="slides-grid" aria-label="Presentations">
+				{slides.map(slide => <article class="slide-card">
+					<a class="slide-link" href={slide.href}>
+						<div class="slide-preview" aria-hidden="true"><span>Hello<span class="slide-period">.</span></span><span class="slide-preview-note">Qing Yao</span></div>
+						<div class="slide-details"><div><h2>{slide.title}</h2><p>{slide.description}</p></div><span class="slide-arrow" aria-hidden="true">↗</span></div>
+					</a>
+				</article>)}
+			</div>
+		</main>
+		<SiteFooter />
+	</div>
+	<div class="slides-building" role="status">
+		<div class="slides-building-message">
+			<h1>Building</h1>
+			<p>This page is under construction.</p>
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	:global(html:has(.slides-body)) { background: #f7faff; }
+	.slides-building { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: flex-start; padding: max(24px, 20dvh) 24px 24px; background: rgb(247 250 255 / .68); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: #25364d; font-family: var(--sans); }
+	.slides-building-message { max-width: 100%; text-align: center; }
+	.slides-building h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); font-weight: 560; letter-spacing: -.035em; line-height: 1.15; }
+	.slides-building p { margin: 14px 0 0; color: #5e6e84; font-size: 16px; line-height: 1.6; }
+	.slides-page { min-height: 100dvh; display: flex; flex-direction: column; padding: 0 max(24px, env(safe-area-inset-right, 0px)) 0 max(24px, env(safe-area-inset-left, 0px)); color: #25364d; color-scheme: light; background: radial-gradient(ellipse 55% 480px at 50% 0%, rgb(110 165 248 / .18), transparent 76%); font-family: var(--sans); }
+	.slides-header { width: min(1100px, 100%); margin: 0 auto; padding-top: 32px; }
+	.slides-home { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #25364d; font-size: 15px; font-weight: 520; text-decoration: none; }
+	.slides-home span { color: #2f68c4; font-size: 17px; }
+	.slides-main { flex: 1; width: min(1100px, 100%); margin: 0 auto; padding: clamp(64px, 10vw, 128px) 0 96px; }
+	.slides-heading { margin-bottom: 48px; }
+	.slides-heading h1 { margin: 0; color: #1f3552; font-size: clamp(44px, 6vw, 72px); font-weight: 560; letter-spacing: -.045em; line-height: 1.05; }
+	.slides-heading p { margin: 18px 0 0; color: #5e6e84; font-size: 16px; line-height: 1.7; }
+	.slides-grid { columns: 3 270px; column-gap: 24px; }
+	.slide-card { display: inline-block; width: 100%; margin: 0 0 24px; break-inside: avoid; }
+	.slide-link { display: block; border-radius: 20px; color: inherit; text-decoration: none; }
+	.slide-preview { position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 16 / 10; padding: 28px; overflow: hidden; border-radius: 18px; background: #dceaf9; color: #253e60; font-size: clamp(36px, 4vw, 50px); font-weight: 560; letter-spacing: -.045em; line-height: 1; transition: background 180ms ease; }
+	.slide-period { color: #4e83cf; }
+	.slide-preview-note { font-size: 13px; font-weight: 450; letter-spacing: 0; }
+	.slide-details { display: flex; align-items: start; justify-content: space-between; gap: 16px; padding: 18px 4px 0; }
+	.slide-details h2 { margin: 0; font-size: 20px; font-weight: 550; line-height: 1.3; }
+	.slide-details p { margin: 6px 0 0; color: #5e6e84; font-size: 14px; line-height: 1.5; }
+	.slide-arrow { color: #2f68c4; font-size: 21px; line-height: 1.3; }
+	.slide-link:hover .slide-preview { background: #cadff5; }
+	.slide-link:focus-visible, .slides-home:focus-visible { outline: 2px solid #2f68c4; outline-offset: 5px; }
+	@media (max-width: 600px) { .slides-page { padding-inline: 20px; } .slides-header { padding-top: 16px; } .slides-main { padding: 64px 0; } .slides-heading { margin-bottom: 32px; } .slides-grid { columns: 1; } }
+	@media (prefers-reduced-motion: reduce) { .slide-preview { transition: none; } }
+	@media (prefers-reduced-transparency: reduce), (forced-colors: active) { .slides-building { background: Canvas; color: CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; } .slides-building p { color: inherit; } }
+</style>

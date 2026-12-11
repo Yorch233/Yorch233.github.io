@@ -50,7 +50,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		<meta name="theme-color" content={isHome ? '#f7faff' : '#ffffff'} />
 		<script is:inline>document.documentElement.classList.add("js","is-loading");</script>
 		<script is:inline>
-			// Capture resource events before images are parsed, including island images.
 			for (const type of ['load', 'error']) document.addEventListener(type, (event) => {
 				const image = event.target;
 				if (image instanceof HTMLImageElement && image.hasAttribute('data-image-fallback')) {
@@ -147,7 +146,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var avatarReady = avatar && avatar.decode ? avatar.decode().then(function () {
 					avatar.parentElement.style.removeProperty('--loader-avatar-placeholder');
 				}, function () {}) : Promise.resolve();
-				// The build minifies 520ms to .52s, so read the unit before the number.
 				var milliseconds = function (value) { return (parseFloat(value) || 0) * (/ms\s*$/.test(value) ? 1 : 1000); };
 				var delay = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
 				var wait = function (promise, ms) { return Promise.race([promise, delay(ms)]); };
@@ -174,9 +172,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 						fallback = setTimeout(finish, duration + 80);
 					}
 				};
-				// The loader follows the first screen loading: its fonts and images
-				// each count once, and each has a deadline so one stalled file never
-				// holds the page. On the homepage every settled file advances the bar.
 				var total = 1, done = 0;
 				var advance = function () { done += 1; loader.style.setProperty('--loader-progress', String(Math.min(.92, done / total))); };
 				var settle = function (promise) { return wait(promise.catch(function () {}), 2500).then(advance); };
@@ -188,7 +183,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 						total += 1;
 						pending.push(settle(image.decode ? image.decode() : Promise.resolve()));
 					});
-					// The sky and cloud textures are stylesheet backgrounds that the head preloads.
 					Array.prototype.slice.call(document.querySelectorAll('link[rel="preload"][as="image"]:not([imagesrcset])')).forEach(function (link) {
 						var image = new Image();
 						total += 1;
@@ -196,8 +190,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 						skyReady.push(settle(image.decode ? image.decode() : Promise.resolve()));
 					});
 				}
-				// Share the original minimum across both stages, with a short branded
-				// hold if the white overlay was still up near the end of loading.
 				var painted = new Promise(function (resolve) {
 					requestAnimationFrame(function () { requestAnimationFrame(resolve); });
 				});

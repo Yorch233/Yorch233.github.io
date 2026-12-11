@@ -110,7 +110,8 @@ export const assets = {
 	],
 	// Families a page requests only after a user action, so no build reference
 	// points at them and no size budget applies.
-	onDemand: /^audio\//,
+	// Slidev builds are separate applications fetched only when opening a deck.
+	onDemand: /^(?:audio|slide\/hello)\//,
 	// Elements a page fills at runtime, so the build cannot give them a size.
 	unsizedImages: ['data-figure-modal-image'],
 	// Markup rules over every built page.
