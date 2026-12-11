@@ -30,8 +30,25 @@ export default function YoStage({ topic, topicLine, compactScreen, clearSignal }
 	const [companionFocused, setCompanionFocused] = useState(false);
 	const [awake, setAwake] = useState(false);
 	const [greetingComplete, setGreetingComplete] = useState(false);
-	const startGreeting = useCallback(() => setGreetingComplete(false), []);
-	const completeGreeting = useCallback(() => setGreetingComplete(true), []);
+	const [greetingHandoff, setGreetingHandoff] = useState(false);
+	const greetingRan = useRef(false);
+	const startGreeting = useCallback(() => {
+		greetingRan.current = true;
+		setGreetingComplete(false);
+		setGreetingHandoff(false);
+	}, []);
+	const completeGreeting = useCallback(() => {
+		setGreetingComplete(true);
+		if (greetingRan.current) {
+			greetingRan.current = false;
+			setGreetingHandoff(true);
+		}
+	}, []);
+	useEffect(() => {
+		if (!greetingHandoff) return;
+		const timer = setTimeout(() => setGreetingHandoff(false), 600);
+		return () => clearTimeout(timer);
+	}, [greetingHandoff]);
 	const awakeRef = useRef(false);
 	awakeRef.current = awake;
 	const peeking = !awake;
@@ -204,7 +221,8 @@ export default function YoStage({ topic, topicLine, compactScreen, clearSignal }
 	}, [line, dialogueActive, topic, note, react, stopSpeech]);
 
 	return <>
-		<div ref={companion} class="yo-companion" inert={compactScreen || !greetingComplete} aria-hidden={compactScreen || !greetingComplete ? 'true' : undefined} data-greeting-complete={greetingComplete} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
+		<div ref={companion} class="yo-companion" inert={compactScreen || !greetingComplete} aria-hidden={compactScreen || !greetingComplete ? 'true' : undefined} data-greeting-complete={greetingComplete} data-greeting-handoff={greetingHandoff ? 'true' : undefined} data-peeking={peeking ? 'true' : 'false'} data-feedback={note || hover ? 'true' : undefined}
+			onAnimationEnd={event => { if (event.animationName === 'yo-companion-arrive') setGreetingHandoff(false); }}
 			onPointerEnter={() => setCompanionHovered(true)} onPointerLeave={() => setCompanionHovered(false)}
 			onFocusIn={() => setCompanionFocused(true)} onFocusOut={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCompanionFocused(false); }}>
 			<div class="yo-companion-bubble" id="home-yo-dialogue" aria-live="off" aria-hidden={!dialogueActive}><YoDialogue text={line} active={dialogueActive} /></div>

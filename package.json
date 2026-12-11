@@ -1,7 +1,7 @@
 {
 	"name": "yorch233-github-io",
 	"private": true,
-	"version": "1.0.38",
+	"version": "1.0.39",
 	"type": "module",
 	"engines": {
 		"node": "24.x"
@@ -15,8 +15,8 @@
 		"check": "astro check",
 		"lint": "eslint .",
 		"test:unit": "vitest run",
-		"test:e2e": "playwright test",
-		"test:e2e:dev": "E2E_SERVER=dev playwright test",
+		"test:e2e": "npm run build && E2E_SKIP_BUILD=1 playwright test --project=functional && E2E_SKIP_BUILD=1 playwright test --project=timing --workers=1",
+		"test:e2e:dev": "E2E_SERVER=dev playwright test --project=functional && E2E_SERVER=dev playwright test --project=timing --workers=1",
 		"test": "npm run check && npm run lint && npm run test:unit && npm run test:e2e",
 		"check:bundle": "node scripts/check-bundle.mjs",
 		"check:assets": "node scripts/check-assets.mjs",
