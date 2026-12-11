@@ -9,6 +9,9 @@ const port = Number(process.env.E2E_PORT || 4322);
 export default defineConfig({
 	...base,
 	testDir: './tests/performance',
+	// Keep runtime and main-thread budget measurements serial on a quiet machine.
+	workers: 1,
+	projects: undefined,
 	webServer: {
 		command: `npm run preview -- --host 127.0.0.1 --port ${port}`,
 		url: `http://127.0.0.1:${port}/`,

@@ -3,6 +3,9 @@ import { defineConfig } from '@playwright/test';
 const devServer = process.env.E2E_SERVER === 'dev';
 const port = Number(process.env.E2E_PORT || 4322);
 const baseURL = `http://127.0.0.1:${port}`;
+const envWorkers = Number(process.env.E2E_WORKERS);
+const workers = Number.isInteger(envWorkers) && envWorkers > 0 ? envWorkers : process.env.CI ? 2 : 4;
+const timingSpecs = ['**/loader.spec.ts', '**/home.spec.ts', '**/mascot.spec.ts', '**/welcome.spec.ts'];
 
 export default defineConfig({
 	testDir: './tests/e2e',
@@ -10,9 +13,21 @@ export default defineConfig({
 	expect: { timeout: 10_000 },
 	forbidOnly: !!process.env.CI,
 	reporter: 'list',
-	// Timing-sensitive assertions (loader splash, animation polling) assume a
-	// quiet machine; run serially like the previous runtime harness did.
-	workers: 1,
+	workers,
+	projects: [
+		{
+			name: 'functional',
+			testIgnore: timingSpecs,
+			fullyParallel: true
+		},
+		{
+			name: 'timing',
+			testMatch: timingSpecs,
+			// Keep timing-sensitive specs serial within each file while allowing
+			// independent specs to run concurrently across workers.
+			fullyParallel: false
+		}
+	],
 	use: {
 		baseURL,
 		trace: 'retain-on-failure',

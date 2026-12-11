@@ -95,7 +95,7 @@ work on optional indexing or delegate merely to locate files.
 
 ## Versioning
 
-Current project version: `1.0.37`.
+Current project version: `1.0.38`.
 
 Before creating each commit, increment the patch number by one. Update the
 current version above, `package.json`, and both project version entries in
