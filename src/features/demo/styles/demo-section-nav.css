@@ -2,10 +2,10 @@
 .demo-section-list { position: relative; display: flex; flex-direction: column; width: 44px; margin: 0; padding: 0; list-style: none; }
 .demo-section-list li { position: relative; }
 .demo-section-list a { position: relative; display: flex; align-items: center; width: 44px; height: 44px; color: #171717; text-decoration: none; }
-.demo-section-tick { display: block; flex-shrink: 0; width: 13px; height: 2px; margin-left: 14px; background: #d0d0d0; transition: width 180ms ease, background-color 180ms ease; }
-.demo-section-list a[aria-current=location] .demo-section-tick { width: 23px; background: #171717; }
-.demo-section-list a:is(:hover, :focus-visible) .demo-section-tick { width: 32px; background: #171717; }
-.demo-section-label { position: absolute; left: 54px; padding: 7px 11px; border-radius: 9px; background: #ffffffed; box-shadow: 0 3px 14px #00000009; white-space: nowrap; opacity: 0; visibility: hidden; transform: translateX(-4px); transition: opacity 140ms ease, transform 180ms ease, visibility 140ms; pointer-events: none; }
+.demo-section-tick { display: block; flex-shrink: 0; width: 13px; height: 2px; margin-left: 14px; border-radius: 999px; background: #bcc5d3; transition: width 180ms ease, background-color 180ms ease; }
+.demo-section-list a[aria-current=location] .demo-section-tick { width: 23px; background: var(--accent, #2f68c4); }
+.demo-section-list a:is(:hover, :focus-visible) .demo-section-tick { width: 32px; background: var(--accent, #2f68c4); }
+.demo-section-label { position: absolute; left: 54px; padding: 7px 11px; border: 1px solid var(--line, #e2e5ea); border-radius: 9px; background: #fffffff2; color: var(--ink, #1e334d); box-shadow: 0 6px 18px rgb(24 44 72 / .10); white-space: nowrap; opacity: 0; visibility: hidden; transform: translateX(-4px); transition: opacity 140ms ease, transform 180ms ease, visibility 140ms; pointer-events: none; }
 .demo-section-list a:is(:hover, :focus-visible) .demo-section-label { opacity: 1; visibility: visible; transform: none; }
 .demo-section-list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-radius: 8px; }
 .demo-section-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; border-radius: 50%; color: #171717; background: #fffffff2; box-shadow: 0 4px 18px #25364d18; cursor: pointer; }
