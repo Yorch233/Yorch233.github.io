@@ -30,8 +30,9 @@ the self-contained favicon, touch icon, and static Yo exports.
 
 The light cloud texture `cloud-sky-soft-v1.webp` is a derivative of
 `cloud-sky-v1.webp` with a Gaussian sigma of 2 image pixels. Keep this
-softening in the asset so drifting clouds can animate without a live
-backdrop blur across the homepage.
+softening in the asset (alongside `cloud-dusk-v1.webp` and the sky-blue graded
+panoramas `sky-day-panorama-v1.webp` and `sky-night-panorama-v1.webp`) so
+drifting clouds can animate without a live backdrop blur across the homepage.
 
 Keep production assets in `public/`, source artwork in the shared source modules,
 and asset documentation in `docs/`. The paired `/icons/` SVGs and manifest are
