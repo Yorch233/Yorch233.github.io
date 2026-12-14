@@ -23,15 +23,9 @@ test('awards group scholarships and competition prizes with their correct years'
   ]);
   await expect(competitions.locator('.date')).toHaveText(['2025', '2023']);
   await expect(competitions.locator('.award-title')).toHaveText(['National First Prize', 'National First Prize']);
-  await expect(honors.locator('.date')).toHaveText(['2025–2026', '2024–2025', '2023–2024']);
-  await expect(honors.locator('.award-title')).toHaveText([
-    'Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre', 'Outstanding Graduate Student Cadre'
-  ]);
-  await expect(honors.locator('.honor-issuer')).toHaveText([
-    'Jiangsu University',
-    'School of Computer Science and Communication Engineering, Jiangsu University',
-    'School of Computer Science and Communication Engineering, Jiangsu University'
-  ]);
+  await expect(honors.locator('.date')).toHaveText(['2023–2026']);
+  await expect(honors.locator('.award-title')).toHaveText(['Outstanding Graduate Student Cadre']);
+  await expect(honors.locator('.honor-issuer')).toHaveText(['Awarded multiple times · Jiangsu University']);
   await expect(honors.locator('.honor-level')).toHaveCount(0);
   await expect(scholarships.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
   await expect(honors.locator('.award-role, .award-event, .award-tags')).toHaveCount(0);
