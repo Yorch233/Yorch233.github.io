@@ -44,7 +44,7 @@ body.home-ref .home-reading-card {
 /* Reading cards frost the moving sky behind the text. Labels and controls
    remain outside the filtered pseudo-element. */
 .home-ref .home-reading-card {
-  --panel-glass-fill: rgb(244 250 255 / .84);
+  --panel-glass-fill: rgb(250 250 250 / .86);
   --panel-glass-sheen: linear-gradient(150deg, rgb(255 255 255 / .34), rgb(255 255 255 / .06) 52%, transparent);
   isolation: isolate;
 }
@@ -71,19 +71,19 @@ html:is(.is-loading, .is-revealing) .home-ref .home-reading-card::before {
 }
 @media screen and (max-width: 720px) {
   .home-ref .home-reading-card::before {
-    background: var(--capsule-sheen), rgb(247 250 252 / .8);
+    background: var(--capsule-sheen), rgb(250 250 250 / .84);
     -webkit-backdrop-filter: blur(12px) saturate(1.12);
     backdrop-filter: blur(12px) saturate(1.12);
   }
   html[data-theme=dark] .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(29 43 61 / .95); }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(228 240 254 / .85); }
+  .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(250 250 250 / .92); }
   html[data-theme=dark] .home-ref .home-reading-card::before { background: var(--capsule-sheen), rgb(24 40 61 / .95); }
 }
 @media (prefers-reduced-transparency: reduce) {
   .home-ref .home-reading-card::before {
-    background: var(--capsule-sheen), rgb(228 240 254 / .85);
+    background: var(--capsule-sheen), rgb(250 250 250 / .92);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -127,12 +127,22 @@ html:is(.is-loading, .is-revealing) .home-ref .home-reading-card::before {
   .home-ref .home-reading-card .card-body { padding-inline: 16px; }
 }
 
-/* Phones show icons for secondary actions while keeping the Demo label. */
+/* Phones show icons for secondary actions in one balanced row beneath Demo. */
 @media (max-width: 720px) {
   .home-ref .home-reading-card-head h2 { font-size: 22px; line-height: 1.25; }
-  .home-ref .pub-links { gap: 4px; align-items: center; }
+  .home-ref .pub-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 44px);
+    align-items: center;
+    gap: 8px 4px;
+  }
   .home-ref .pub-links .link-pill { min-width: 44px; padding-inline: 0; }
-  .home-ref .pub-links .pub-demo-link { padding-inline: 12px; white-space: nowrap; }
+  .home-ref .pub-links .pub-demo-link {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-inline: 16px;
+    white-space: nowrap;
+  }
   .home-ref .pub-links .link-pill .icon { width: 20px; height: 20px; }
   .home-ref .pub-links .compact-action-label { display: none; }
 }
@@ -242,7 +252,7 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
   gap: clamp(16px, 2.5vw, 36px);
 }
 .home-ref .competition-award + .competition-award {
-  margin-top: clamp(26px, 2.8vw, 38px); padding-top: clamp(26px, 2.8vw, 38px); border-top: 1px solid var(--line);
+  margin-top: clamp(28px, 3vw, 40px);
 }
 .home-ref .competition-info { min-width: 0; }
 .home-ref .competition-info > time {
@@ -256,10 +266,12 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
 }
 .home-ref .award-event .tip {
   border: 0; cursor: help;
-  text-decoration: underline dotted color-mix(in srgb, var(--muted) 42%, transparent);
+  text-decoration: none;
+}
+.home-ref .award-event .tip:is(:hover, :focus-visible) {
+  text-decoration: underline dotted color-mix(in srgb, var(--accent) 55%, transparent);
   text-underline-offset: 4px; text-decoration-thickness: 1px;
 }
-.home-ref .award-event .tip:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
 .home-ref .competition-info .award-category { margin: 4px 0 0; color: var(--muted); font-size: var(--text-2); line-height: 1.5; }
 .home-ref .competition-prize { display: flex; justify-content: flex-end; min-width: 0; }
 .home-ref .competition-prize .award-title { margin: 0; }
@@ -283,7 +295,7 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
   column-gap: var(--space-4);
 }
 .home-ref .honor-award + .honor-award {
-  margin-top: clamp(20px, 2.2vw, 28px); padding-top: clamp(20px, 2.2vw, 28px); border-top: 1px solid var(--line);
+  margin-top: clamp(22px, 2.5vw, 30px);
 }
 .home-ref .honor-award > :is(.date, .home-static-date) {
   grid-column: 1; grid-row: 1;
@@ -406,92 +418,128 @@ body.home-ref .home-stage .contact-social .contact-profile::after { box-shadow: 
   color: var(--ink); font: var(--font-heading) var(--text-4)/1.25 var(--display);
 }
 .home-ref .pub-group-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.home-ref .project-list { display: grid; gap: clamp(20px, 2.2vw, 28px); list-style: none; padding: 0; margin: 0; }
+
+/* Research Projects: parallel open editorial rows matching Teaching and Awards'
+   open list cadence, with Principal Investigator highlighted by an accent badge
+   and sparkle icon. */
+.home-ref .project-list {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 0; list-style: none; padding: 0; margin: 0;
+}
 .home-ref .project-item {
+  position: relative; min-width: 0;
   display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
   column-gap: var(--space-4);
 }
+.home-ref .project-item + .project-item {
+  margin-top: clamp(24px, 2.6vw, 32px);
+}
+.home-ref .project-body {
+  display: flex; flex-direction: column; min-width: 0;
+}
 .home-ref .project-index {
-  grid-column: 1; grid-row: 1; min-width: 2ch;
-  color: var(--accent);
+  min-width: 2ch;
+  padding-inline-end: var(--space-4);
+  border-inline-end: 1px solid var(--line);
+  color: #3d5d8c;
   font: var(--font-ui) var(--text-2)/1.5 var(--display);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
 }
-.home-ref .project-title {
-  grid-column: 2; grid-row: 2;
-  max-width: calc(var(--text-3) * 41.29); margin: 8px 0 0;
-  color: var(--ink); font: var(--font-heading) var(--text-3)/1.38 var(--display);
-  letter-spacing: -.015em; text-wrap: pretty; overflow-wrap: anywhere;
-}
-.home-ref :is(.project-title, .project-meta) .tip {
-  border: 0; cursor: help;
-  text-decoration: underline dotted color-mix(in srgb, var(--muted) 42%, transparent);
-  text-underline-offset: 4px; text-decoration-thickness: 1px;
-}
-.home-ref :is(.project-title, .project-meta) .tip:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+html[data-theme=dark] .home-ref .project-index { color: #a4bde5; }
 .home-ref .project-role {
-  display: inline-block; padding: 2px 9px; border-radius: var(--radius-xs);
-  font-size: var(--text-1); line-height: 1.5; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px;
+  border: 1px solid transparent; border-radius: var(--radius-pill);
+  font-size: 12px; line-height: 1.4; white-space: nowrap; letter-spacing: .01em;
+}
+.home-ref .project-role-icon {
+  width: 14px; height: 14px; flex-shrink: 0;
+  --ui-icon-secondary: color-mix(in srgb, currentColor 65%, transparent);
 }
 .home-ref .project-role[data-tone="lead"] {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  color: var(--accent-deep); font-weight: 500;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--accent-deep); font-weight: 520;
 }
 html[data-theme=dark] .home-ref .project-role[data-tone="lead"] {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: color-mix(in srgb, var(--accent-deep) 80%, #fff);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+  color: color-mix(in srgb, var(--accent-deep) 85%, #fff);
 }
 .home-ref .project-role:not([data-tone="lead"]) {
-  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  border-color: var(--line);
   color: var(--muted); font-weight: var(--font-ui);
 }
+.home-ref .project-title {
+  max-width: calc(var(--text-3) * 41.29); margin: 10px 0 0;
+  color: var(--ink); font: var(--font-heading) var(--text-3)/1.36 var(--display);
+  letter-spacing: -.015em; text-wrap: pretty; overflow-wrap: anywhere;
+}
 .home-ref .project-meta {
-  grid-column: 2; grid-row: 1;
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  margin: 0;
   font-size: var(--text-1); line-height: 1.5;
 }
 .home-ref .project-program { color: var(--muted); }
-@media (max-width: 720px) {
-  .home-ref .project-item { column-gap: var(--space-3); }
-}
 
-/* Experience: Teaching rows follow the same open editorial cadence as Honors. */
-.home-ref .teaching-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
+/* Teaching: open editorial rows mirroring collaborative projects, leading with
+   the Course | Teaching Assistant badge so the TA role reads before the course title. */
+.home-ref .teaching-list {
+  display: grid; gap: 0; list-style: none; padding: 0; margin: 0;
+}
 .home-ref .teaching-item {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: baseline;
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
   column-gap: var(--space-4);
 }
 .home-ref .teaching-item + .teaching-item {
-  margin-top: clamp(18px, 2vw, 24px); padding-top: clamp(18px, 2vw, 24px); border-top: 1px solid var(--line);
+  margin-top: clamp(22px, 2.5vw, 30px);
 }
 .home-ref .teaching-item > :is(.date, .home-static-date) {
-  grid-column: 1; grid-row: 1;
   padding-inline-end: var(--space-4); border-inline-end: 1px solid var(--line);
-  color: var(--accent);
-  font: var(--font-ui) var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
+  color: #3d5d8c;
+  font: var(--font-ui) var(--text-2)/1.5 var(--display); font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
 }
-.home-ref .teaching-course {
-  grid-column: 2; grid-row: 1; margin: 0; color: var(--ink);
-  font: var(--font-heading) var(--text-3)/1.35 var(--display); letter-spacing: -.015em;
-}
+html[data-theme=dark] .home-ref .teaching-item > :is(.date, .home-static-date) { color: #a4bde5; }
+.home-ref .teaching-body { display: flex; flex-direction: column; min-width: 0; }
 .home-ref .teaching-meta {
-  grid-column: 2; grid-row: 2; margin: 4px 0 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  margin: 0;
   color: var(--muted); font-size: var(--text-1); line-height: 1.5;
 }
 .home-ref .teaching-role {
-  grid-column: 3; grid-row: 1; justify-self: end;
-  padding: 3px 10px; border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--muted) 10%, transparent);
-  color: var(--muted); font-size: var(--text-1); font-weight: var(--font-ui); line-height: 1.45; white-space: nowrap;
+  display: inline-flex; align-items: center; padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent-deep); font-size: 12px; font-weight: 500; line-height: 1.4;
+  white-space: nowrap; letter-spacing: .01em;
+}
+html[data-theme=dark] .home-ref .teaching-role {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: color-mix(in srgb, var(--accent-deep) 85%, #fff);
+}
+.home-ref .teaching-role-prefix {
+  margin-inline-end: 7px; padding-inline-end: 7px;
+  border-inline-end: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  font-weight: var(--font-ui); opacity: .78;
+}
+.home-ref .teaching-institution { color: var(--muted); }
+.home-ref .teaching-course {
+  margin: 10px 0 0; color: var(--ink);
+  font: var(--font-heading) var(--text-3)/1.36 var(--display); letter-spacing: -.015em;
 }
 @media (max-width: 720px) {
-  .home-ref .teaching-item { grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; }
-  .home-ref .teaching-item > :is(.date, .home-static-date) {
-    grid-column: 1; grid-row: 1; padding-inline-end: 0; border-inline-end: 0; font-size: var(--text-1);
+  .home-ref .project-item { column-gap: var(--space-3); }
+  .home-ref .project-item > .project-index {
+    padding-inline-end: var(--space-3); font-size: var(--text-1);
   }
-  .home-ref .teaching-role { grid-column: 2; grid-row: 1; justify-self: start; padding: 1px 8px; }
-  .home-ref .teaching-course { grid-column: 1 / -1; grid-row: 2; }
-  .home-ref .teaching-meta { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+  .home-ref .teaching-item { column-gap: var(--space-3); }
+  .home-ref .teaching-item > :is(.date, .home-static-date) {
+    padding-inline-end: var(--space-3); font-size: var(--text-1);
+  }
 }
 
 .home-ref .pub-demo-link .ui-icon { overflow: visible; }
@@ -500,7 +548,7 @@ html[data-theme=dark] .home-ref .project-role[data-tone="lead"] {
 
 @media (prefers-reduced-transparency: reduce) {
   .home-ref {
-    --home-reading-fill: #e4f0fe;
+    --home-reading-fill: #fafafa;
     --home-reading-sheen: none;
     --home-reading-reflection: none;
   }

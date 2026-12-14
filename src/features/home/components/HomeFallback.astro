@@ -1,6 +1,7 @@
 ---
 import profile, { awardGroups } from '@/data/profile';
 import { publications } from '@/data/publications';
+import UiIcon from '@/components/ui/UiIcon.astro';
 import ScholarshipMark from './ScholarshipMark.jsx';
 import { AwardTitle, ScholarshipTitle } from './AwardTitles.jsx';
 import { AwardCompetition, NewsEntry, newsAwards } from './NewsDetails.jsx';
@@ -43,8 +44,13 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
       <ol class="home-static-list project-list">
         {profile.projects.map((project, index) => <li class="project-item">
           <span class="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-          <div class="project-meta"><span class="project-role" data-tone={project.roleTone}>{project.role}</span><span class="project-program"><span class="tip" tabindex="0" data-tip={project.programChinese}>{project.program}</span></span></div>
-          <h4 class="project-title"><span class="tip" tabindex="0" data-tip={project.titleChinese}>{project.title}</span></h4>
+          <div class="project-body">
+            <div class="project-meta">
+              <span class="project-role" data-tone={project.roleTone}>{project.roleTone === 'lead' && <UiIcon id="sparkle" state="active" class="project-role-icon" />}{project.role}</span>
+              <span class="project-program">{project.program}</span>
+            </div>
+            <h4 class="project-title">{project.title}</h4>
+          </div>
         </li>)}
       </ol>
     </section>
@@ -53,9 +59,13 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
       <ul class="home-static-list teaching-list">
         {profile.teaching.map(item => <li class="teaching-item">
           <span class="home-static-date">{item.year}</span>
-          <h4 class="teaching-course">{item.course}</h4>
-          <p class="teaching-meta">{item.institution}</p>
-          <span class="teaching-role">{item.role}</span>
+          <div class="teaching-body">
+            <div class="teaching-meta">
+              <span class="teaching-role"><span class="teaching-role-prefix">Course</span>{item.role}</span>
+              <span class="teaching-institution">{item.institution}</span>
+            </div>
+            <h4 class="teaching-course">{item.course}</h4>
+          </div>
         </li>)}
       </ul>
     </section>

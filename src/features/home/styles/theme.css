@@ -3,8 +3,20 @@
 .home-ref .floating-capsule { background: var(--surface); }
 .home-ref :is(.topic-pill--primary, .link-pill--primary) { color: white; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-rim); }
 .home-ref :is(.topic-pill--primary, .link-pill--primary):hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-.theme-toggle, .contact-trigger { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; }
+.theme-toggle, .contact-trigger { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease; }
 .theme-toggle:hover, .contact-trigger:hover { background: var(--accent-soft); }
+.contact-trigger:is([aria-current="page"], [aria-expanded="true"]) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-deep);
+  --ui-icon-inactive: var(--accent-deep);
+  --ui-icon-active: var(--accent-deep);
+}
+html[data-theme=dark] .contact-trigger:is([aria-current="page"], [aria-expanded="true"]) {
+  background: rgb(151 190 235 / .22);
+  color: var(--accent);
+  --ui-icon-inactive: var(--accent);
+  --ui-icon-active: var(--accent);
+}
 .theme-toggle svg, .contact-trigger svg { grid-area: 1 / 1; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .theme-sun, html[data-theme=dark] .theme-moon { display: none; }
 html[data-theme=dark] .theme-sun { display: block; }

@@ -7,8 +7,10 @@ teaching records (education milestones live in the [News](./News.md) timeline).
 
 - Group the page into Research Projects and Teaching using the same
   section-heading hairline cadence as Publications and Awards.
-- List funded research projects as an un-divided numbered list (`01`, `02`, `03`)
-  with role tag (`Principal Investigator`, `Key Contributor`, `Participant`),
-  funding program (with Chinese tooltip), and English title (with Chinese tooltip).
-- List university teaching assistantships with year, course title, institution,
-  and role pill.
+- List funded research projects (`01`–`03`) as parallel open editorial rows with
+  left numeral rail, role pill, funding program, and title; distinguish
+  `Principal Investigator` with an accent-tinted pill and the shared `sparkle`
+  UI icon.
+- List university course teaching assistantships as open editorial rows with
+  year rail, prominent `Course | Teaching Assistant` badge plus institution on
+  the lead line, and the course title directly beneath.

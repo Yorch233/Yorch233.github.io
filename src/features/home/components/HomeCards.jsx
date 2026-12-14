@@ -106,7 +106,7 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 	}, [all, closing]);
 	return <>
 		<div class="news-collapse" ref={listRef}>
-			<Timeline id={timelineId} items={items} renderType={item => <NewsKind item={item} />}
+			<Timeline id={timelineId} title="" items={items} renderType={item => <NewsKind item={item} />}
 				renderItem={item => <NewsEntry item={item} awards={item.awards} paper={item.paper} />} />
 		</div>
 		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
@@ -270,15 +270,16 @@ export function ExperienceCard() {
 			<ol class="project-list">
 				{profile.projects.map((project, index) => <li class="project-item" key={project.id} data-yo-say={project.yoHint}>
 					<span class="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-					<div class="project-meta" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
-						onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}>
-						<span class="project-role" data-tone={project.roleTone}>{project.role}</span>
-						<span class="project-program"><span class="tip" tabIndex={0} data-tip={project.programChinese}>{project.program}</span></span>
+					<div class="project-body">
+						<div class="project-meta">
+							<span class="project-role" data-tone={project.roleTone}>
+								{project.roleTone === 'lead' && <Icon id="sparkle" state="active" class="project-role-icon" />}
+								{project.role}
+							</span>
+							<span class="project-program">{project.program}</span>
+						</div>
+						<h4 class="project-title">{project.title}</h4>
 					</div>
-					<h4 class="project-title" onPointerOver={positionAwardTip} onPointerMove={positionAwardTip}
-						onPointerLeave={resetAwardTip} onFocusCapture={resetAwardTip}>
-						<span class="tip" tabIndex={0} data-tip={project.titleChinese}>{project.title}</span>
-					</h4>
 				</li>)}
 			</ol>
 		</section>
@@ -287,9 +288,13 @@ export function ExperienceCard() {
 			<ul class="teaching-list">
 				{profile.teaching.map(item => <li class="teaching-item" key={item.id} data-yo-say={item.yoHint}>
 					<span class="date">{item.year}</span>
-					<h4 class="teaching-course">{item.course}</h4>
-					<p class="teaching-meta">{item.institution}</p>
-					<span class="teaching-role">{item.role}</span>
+					<div class="teaching-body">
+						<div class="teaching-meta">
+							<span class="teaching-role"><span class="teaching-role-prefix">Course</span>{item.role}</span>
+							<span class="teaching-institution">{item.institution}</span>
+						</div>
+						<h4 class="teaching-course">{item.course}</h4>
+					</div>
 				</li>)}
 			</ul>
 		</section>
