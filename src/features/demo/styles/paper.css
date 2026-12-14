@@ -149,7 +149,7 @@ display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px
 
 /* Resource links wrap as needed, leaving their shadows outside the row. */
 .paper-resource-group.has-resource-heading {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: safe center; gap: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 16px;
   margin-top: 24px; padding: 6px 4px; max-width: 100%; overflow: visible;
 }
 .paper-resources-heading {
