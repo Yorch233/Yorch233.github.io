@@ -3,174 +3,436 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import UiIcon from '@/components/ui/UiIcon.astro';
 import { homeNavigation } from '@/config/navigation';
-import { publications } from '@/data/publications';
-
-// The one route with its own markup: no feature owns the not-found page, and
-// Astro serves `404.astro` for every unknown address. It lists every
-// destination on the site so a lost visitor can recover in one click.
-const destinations = [
-	...homeNavigation.destinations.map(({ path, label }) => ({ path, label })),
-	...publications.map(({ demo, slug }) => ({ path: demo, label: `${slug} Demo` }))
-];
 ---
 
 <BaseLayout title="Page not found | Qing Yao" description="This address does not match a page on this site." canonicalPath={null} bodyClass="not-found-body">
+	<Fragment slot="head">
+		<script is:inline>
+			(function () {
+				var de = document.documentElement;
+				var read = function () {
+					var stored;
+					try { stored = localStorage.getItem('home-theme.v1'); } catch {}
+					if (stored === 'light' || stored === 'dark') return stored;
+					return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				};
+				var apply = function (theme) {
+					de.dataset.theme = theme;
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute('content', theme === 'dark' ? '#111b2b' : '#9ec4e5');
+				};
+				apply(read());
+				var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+				if (mq && mq.addEventListener) {
+					mq.addEventListener('change', function () {
+						var stored;
+						try { stored = localStorage.getItem('home-theme.v1'); } catch {}
+						if (stored !== 'light' && stored !== 'dark') apply(mq.matches ? 'dark' : 'light');
+					});
+				}
+			})();
+		</script>
+	</Fragment>
+
+	<div class="not-found-sky" aria-hidden="true">
+		<div class="not-found-sky-track">
+			<span></span><span></span><span></span><span></span>
+		</div>
+		<div class="not-found-mist">
+			<div class="not-found-mist-track">
+				<span></span><span></span><span></span><span></span>
+			</div>
+		</div>
+	</div>
+
 	<main class="not-found">
-		<section class="not-found-card" aria-labelledby="not-found-title">
+		<section class="not-found-stage" aria-labelledby="not-found-title">
 			<p class="not-found-code">404</p>
+			<span class="not-found-rule" aria-hidden="true"></span>
 			<h1 class="not-found-title" id="not-found-title">Page not found</h1>
 			<p class="not-found-lede">This address doesn't match a page on this site.</p>
-			<a class="not-found-home" href={homeNavigation.path}><UiIcon id="home" tone="inverse" />Back to the homepage</a>
-			<nav aria-label="Site destinations">
-				<ul class="not-found-links">
-					{destinations.map(({ path, label }) => <li><a href={path}>{label}</a></li>)}
-				</ul>
-			</nav>
+			<a class="not-found-home" href={homeNavigation.path}>
+				<UiIcon id="home" />
+				<span>Home</span>
+			</a>
 		</section>
 		<SiteFooter />
 	</main>
+
+	<script is:inline>
+		(function () {
+			var root = document.documentElement;
+			var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+			var cycles = {
+				'nf-sky-drift': 180000,
+				'nf-cloud-drift': 96000,
+				'nf-mist-drift': 72000
+			};
+			var syncPhase = function () {
+				if (reduced && reduced.matches) return;
+				var sky = document.querySelector('.not-found-sky');
+				if (!sky || typeof sky.getAnimations !== 'function') return;
+				var now = Date.now();
+				sky.getAnimations({ subtree: true }).forEach(function (anim) {
+					var cycle = cycles[anim.animationName];
+					if (cycle) anim.currentTime = now % cycle;
+				});
+			};
+			var syncVisibility = function () {
+				root.dataset.cloudsPaused = String(document.hidden);
+			};
+			syncPhase();
+			syncVisibility();
+			window.addEventListener('pageshow', syncPhase);
+			document.addEventListener('visibilitychange', syncVisibility);
+		})();
+	</script>
 </BaseLayout>
 
 <style>
-	/* Ice-white and blue, the palette the homepage and the paper demos share.
-	   No feature owns this page, so it keeps its own copy of the values. */
 	:global(html:has(.not-found-body)) {
-		background: #f7faff;
+		background: #9ec4e5;
 	}
+	:global(html[data-theme="dark"]:has(.not-found-body)) {
+		background: #111b2b;
+	}
+
+	/* Full-bleed cinematic atmospheric sky and multi-layer drifting cloud haze. */
+	.not-found-sky {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+		overflow: clip;
+		--nf-sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
+		--nf-cloud-image: url('/backgrounds/cloud-sky-soft-v1.webp');
+		--nf-day-wash: rgb(255 255 255 / .08);
+		background: #9ec4e5 var(--nf-sky-image) center / cover no-repeat;
+	}
+	:global(html[data-theme="dark"]) .not-found-sky {
+		--nf-sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
+		--nf-cloud-image: url('/backgrounds/cloud-dusk-v1.webp');
+		background-color: #111b2b;
+	}
+	/* Stationary atmospheric light bloom & horizon haze (0 KB, compositor-friendly). */
+	.not-found-sky::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse 68% 54% at 16% 10%, rgb(255 253 246 / .36), transparent 68%),
+			radial-gradient(ellipse 60% 52% at 86% 90%, rgb(252 238 214 / .28), transparent 68%),
+			linear-gradient(to bottom, rgb(74 164 250 / .08), transparent 44%),
+			linear-gradient(to top, rgb(242 247 253 / .44), transparent 36%);
+	}
+	:global(html[data-theme="dark"]) .not-found-sky::before {
+		background:
+			linear-gradient(to bottom, rgb(6 13 26 / .48), transparent 46%),
+			radial-gradient(ellipse 58% 46% at 84% 12%, rgb(138 184 242 / .20), transparent 66%),
+			radial-gradient(ellipse 64% 48% at 78% 92%, rgb(214 156 112 / .14), transparent 66%);
+	}
+	/* Distant drifting panorama. */
+	.not-found-sky-track {
+		position: absolute;
+		inset: 0 auto 0 0;
+		display: flex;
+		width: 800vw;
+		animation: nf-sky-drift 180s linear infinite;
+		will-change: transform;
+	}
+	.not-found-sky-track span {
+		flex: 0 0 25%;
+		background: linear-gradient(var(--nf-day-wash), var(--nf-day-wash)), var(--nf-sky-image) center / cover no-repeat;
+	}
+	:global(html[data-theme="dark"]) .not-found-sky-track span {
+		background: var(--nf-sky-image) center / cover no-repeat;
+	}
+	.not-found-sky-track span:nth-child(even) {
+		transform: scaleX(-1);
+	}
+	.not-found-sky-track span + span {
+		margin-inline-start: -1px;
+	}
+	@keyframes nf-sky-drift {
+		to { transform: translate3d(-50%, 0, 0); }
+	}
+	/* Mid-ground atmospheric cloud bank with mirrored seamless tiles (zero vertical seam). */
+	.not-found-mist {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		opacity: .92;
+		mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 68%, rgb(0 0 0 / .48) 86%, transparent 98%);
+	}
+	:global(html[data-theme="dark"]) .not-found-mist {
+		opacity: .88;
+	}
+	.not-found-mist-track {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		display: flex;
+		width: max-content;
+		animation: nf-cloud-drift 96s linear infinite;
+		will-change: transform;
+	}
+	:global(html[data-theme="dark"]) .not-found-mist-track {
+		filter: brightness(.88) saturate(.82);
+	}
+	.not-found-mist-track span {
+		flex: none;
+		height: 100%;
+		aspect-ratio: 1672 / 941;
+		background: var(--nf-cloud-image) center / cover no-repeat;
+	}
+	.not-found-mist-track span:nth-child(even) {
+		transform: scaleX(-1);
+	}
+	.not-found-mist-track span + span {
+		margin-inline-start: -1px;
+	}
+	@keyframes nf-cloud-drift {
+		0% { transform: translate3d(0, 0, 0); }
+		50% { transform: translate3d(-25%, -1.2%, 0); }
+		100% { transform: translate3d(-50%, 0, 0); }
+	}
+	/* Near-ground anti-phase atmospheric mist veil. */
+	.not-found-sky::after {
+		content: '';
+		position: absolute;
+		z-index: 1;
+		inset: auto -14% -10% -14%;
+		height: 66%;
+		background: var(--nf-cloud-image) center 70% / cover no-repeat;
+		mix-blend-mode: screen;
+		opacity: .44;
+		mask-image: linear-gradient(transparent, #000 50%, #000);
+		animation: nf-mist-drift 36s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	:global(html[data-theme="dark"]) .not-found-sky::after {
+		height: 54%;
+		mix-blend-mode: soft-light;
+		opacity: .34;
+	}
+	@keyframes nf-mist-drift {
+		from { transform: translate3d(-4%, 0, 0) scaleX(-1); }
+		to { transform: translate3d(4%, -1.5%, 0) scaleX(-1); }
+	}
+	:global(html[data-clouds-paused="true"]) .not-found-sky-track,
+	:global(html[data-clouds-paused="true"]) .not-found-mist-track,
+	:global(html[data-clouds-paused="true"]) .not-found-sky::after {
+		animation-play-state: paused;
+	}
+
+	/* Open-sky cinematic stage — no opaque card box, only a feathered atmospheric veil. */
 	.not-found {
-		--surface: #fff;
-		--ink: #25364d;
-		--muted: #5e6e84;
-		--accent: #2f68c4;
-		--accent-deep: #24549e;
-		--accent-soft: #edf4ff;
-		--accent-line: #b9cfee;
+		--nf-ink-strong: #113157;
+		--nf-ink: #163352;
+		--nf-muted: #28496c;
+		--nf-accent: #24549e;
+		--nf-accent-deep: #1a407c;
+		--nf-rule: rgb(17 49 87 / .26);
+		--nf-veil: radial-gradient(ellipse 72% 68% at 50% 50%, rgb(246 250 255 / .68) 0%, rgb(240 247 254 / .42) 48%, transparent 78%);
+		--nf-code-gradient: linear-gradient(180deg, rgb(17 49 87 / .90) 8%, rgb(34 86 154 / .52) 66%, rgb(34 86 154 / .16) 100%);
+		--nf-pill-bg: rgb(252 252 253 / .76);
+		--nf-pill-bg-hover: rgb(255 255 255 / .92);
+		--nf-pill-border: rgb(255 255 255 / .86);
+		--nf-pill-shadow: inset 0 1px 0 rgb(255 255 255 / .92), 0 10px 28px -12px rgb(20 46 82 / .26), 0 1px 3px rgb(20 46 82 / .08);
+		--ink-footer: #132f4b;
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		min-height: 100dvh;
+		overflow-x: clip;
 		padding: 24px max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px));
-		background: radial-gradient(ellipse 55% 480px at 50% 0%, rgb(110 165 248 / .18), transparent 76%);
-		color: var(--ink);
+		color: var(--nf-ink);
 		color-scheme: light;
 		font-family: var(--sans);
 	}
-	/* Auto margins center the card and never clip its top on short screens. */
-	.not-found-card {
+	:global(html[data-theme="dark"]) .not-found {
+		--nf-ink-strong: #e4f0ff;
+		--nf-ink: #edf5ff;
+		--nf-muted: #c8dcf2;
+		--nf-accent: #91baff;
+		--nf-accent-deep: #b8d5ff;
+		--nf-rule: rgb(205 228 255 / .36);
+		--nf-veil: radial-gradient(ellipse 72% 68% at 50% 50%, rgb(17 30 48 / .58) 0%, rgb(19 33 52 / .32) 50%, transparent 78%);
+		--nf-code-gradient: linear-gradient(180deg, rgb(238 246 255 / .94) 10%, rgb(172 206 248 / .56) 68%, rgb(145 186 255 / .16) 100%);
+		--nf-pill-bg: rgb(24 40 61 / .68);
+		--nf-pill-bg-hover: rgb(32 52 78 / .84);
+		--nf-pill-border: rgb(196 222 255 / .28);
+		--nf-pill-shadow: inset 0 1px 0 rgb(220 238 255 / .24), 0 14px 32px -14px rgb(0 0 0 / .52);
+		--ink-footer: #d7e5f5;
+		color-scheme: dark;
+	}
+	.not-found-stage {
+		position: relative;
+		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		width: 100%;
 		max-width: 560px;
 		margin-block: auto;
-		padding-block: 24px 32px;
+		padding: 40px 16px 44px;
 		text-align: center;
+	}
+	.not-found-stage::before {
+		content: '';
+		position: absolute;
+		inset: -32px -16px;
+		z-index: -1;
+		pointer-events: none;
+		background: var(--nf-veil);
 	}
 	.not-found-code {
 		margin: 0;
-		color: var(--accent);
-		font-size: var(--text-1);
-		font-weight: 520;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
+		font-size: clamp(92px, 19vw, 176px);
+		font-weight: 340;
+		line-height: 0.94;
+		letter-spacing: -0.055em;
+		font-variant-numeric: tabular-nums;
+		color: var(--nf-ink-strong);
+		background: var(--nf-code-gradient);
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+	.not-found-rule {
+		display: block;
+		width: 56px;
+		height: 1px;
+		margin: 22px 0 20px;
+		background: linear-gradient(90deg, transparent, var(--nf-rule), transparent);
 	}
 	.not-found-title {
-		margin: 12px 0 0;
+		margin: 0;
+		color: var(--nf-ink-strong);
 		font-size: var(--text-5);
-		font-weight: 560;
+		font-weight: 540;
 		line-height: 1.2;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.028em;
 		text-wrap: balance;
 	}
 	.not-found-lede {
-		max-width: 36ch;
-		margin: 12px 0 0;
-		color: var(--muted);
-		font-size: var(--text-3);
-		font-weight: 330;
-		line-height: 1.7;
+		max-width: 34ch;
+		margin: 10px 0 0;
+		color: var(--nf-muted);
+		font-size: var(--text-2);
+		font-weight: 360;
+		line-height: 1.65;
 		text-wrap: pretty;
 	}
+	/* Single frosted-glass floating Home pill echoing homepage topbar glass. */
 	.not-found-home {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
 		min-height: 44px;
-		margin-top: 24px;
-		padding: 10px 20px;
+		margin-top: 28px;
+		padding: 10px 26px;
+		border: 1px solid var(--nf-pill-border);
 		border-radius: 999px;
-		background: var(--accent);
-		color: #fff;
+		background: var(--nf-pill-bg);
+		color: var(--nf-ink-strong);
 		font-size: var(--text-2);
-		font-weight: 450;
+		font-weight: 440;
 		line-height: 1.4;
 		text-decoration: none;
-		box-shadow: 0 2px 8px rgb(32 60 110 / .18);
-		transition: background 0.2s, box-shadow 0.2s;
+		box-shadow: var(--nf-pill-shadow);
+		-webkit-backdrop-filter: blur(14px) saturate(1.3);
+		backdrop-filter: blur(14px) saturate(1.3);
+		transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 	}
 	.not-found-home:hover {
-		background: var(--accent-deep);
+		background: var(--nf-pill-bg-hover);
+		border-color: var(--nf-accent);
+		color: var(--nf-accent);
+		transform: translateY(-1px);
+	}
+	.not-found-home:active {
+		transform: translateY(0);
+	}
+	.not-found-home:focus-visible {
+		outline: 2px solid var(--nf-accent);
+		outline-offset: 4px;
 	}
 	.not-found-home :global(svg.ui-icon) {
-		width: 20px;
-		height: 20px;
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
 	}
-	.not-found-links {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 8px;
-		margin: 24px 0 0;
-		padding: 0;
-		list-style: none;
-	}
-	.not-found-links a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		padding: 8px 16px;
-		border: 1px solid var(--accent-line);
-		border-radius: 999px;
-		background: var(--surface);
-		color: var(--ink);
-		font-size: var(--text-1);
-		font-weight: 450;
-		line-height: 1.4;
-		text-decoration: none;
-		transition: background 0.2s, border-color 0.2s, color 0.2s;
-	}
-	.not-found-links a:hover {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		color: var(--accent-deep);
-	}
-	.not-found a:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.not-found a {
-			transition: none;
-		}
-	}
-	/* Page titles are 36px on the web, per the design guide. */
+
 	@media (min-width: 721px) {
 		.not-found {
 			--text-5: 36px;
 		}
 	}
-	/* Short landscape keeps the whole card and the footer in view. */
+	/* Short landscape & 200% zoom keep the monumental code, Home pill and footer cleanly in view. */
 	@media (max-height: 520px) {
 		.not-found {
 			padding-top: 8px;
 		}
-		.not-found-card {
-			padding-block: 8px;
+		.not-found-stage {
+			padding: 12px 16px 14px;
 		}
-		.not-found-home,
-		.not-found-links {
+		.not-found-code {
+			font-size: clamp(64px, 16vh, 96px);
+		}
+		.not-found-rule {
+			margin: 12px 0 10px;
+		}
+		.not-found-lede {
+			margin-top: 6px;
+		}
+		.not-found-home {
 			margin-top: 16px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.not-found-sky-track,
+		.not-found-mist-track,
+		.not-found-sky::after {
+			animation: none;
+			will-change: auto;
+		}
+		.not-found-home {
+			transition: none;
+		}
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		.not-found-mist {
+			display: none;
+		}
+		.not-found-home {
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
+			background: #fafafa;
+		}
+		:global(html[data-theme="dark"]) .not-found-home {
+			background: #1b293d;
+		}
+	}
+	@media print, (forced-colors: active) {
+		.not-found-sky,
+		.not-found-stage::before {
+			display: none;
+		}
+		.not-found-code {
+			background: none;
+			-webkit-text-fill-color: CanvasText;
+			color: CanvasText;
+		}
+		.not-found-home {
+			background: Canvas;
+			border-color: CanvasText;
+			color: LinkText;
+			box-shadow: none;
 		}
 	}
 </style>

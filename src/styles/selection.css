@@ -26,7 +26,9 @@ input[type='range'] {
 /* Link cards that act as buttons or navigation rows. The email address set
    out as text beside them stays selectable. */
 .home-ref :is(.contact-address, .contact-profile),
-.not-found :is(.not-found-home, .not-found-links a) {
+.not-found-sky,
+.not-found-code,
+.not-found .not-found-home {
   -webkit-user-select: none;
   user-select: none;
 }
