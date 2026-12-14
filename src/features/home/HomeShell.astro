@@ -48,7 +48,7 @@ const navHints: Record<string, string> = {
 			</div>
 			<div class="header-tools">
 				<div class="home-utilities floating-capsule" role="group" aria-label="Quick actions">
-					<a class="contact-trigger" href="/contact" aria-label="Contact Qing" aria-haspopup="dialog" data-yo-say="Here's how to reach Qing.">
+					<a class="contact-trigger" href="/contact" aria-label="Contact Qing" aria-haspopup="dialog" aria-current={activeSection === 'contact' ? 'page' : undefined} data-yo-say="Here's how to reach Qing.">
 						<UiIcon id="mail" />
 					</a>
 					<button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" data-yo-say="Light or dark? Pick the view that feels comfy.">

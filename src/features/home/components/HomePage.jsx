@@ -362,6 +362,11 @@ export default function HomePage({ initialSection = '' }) {
 			if (link.getAttribute('href') === homeHref(topic ?? 'about')) link.setAttribute('aria-current', 'location');
 			else link.removeAttribute('aria-current');
 		});
+		const contactLink = document.querySelector('.contact-trigger');
+		if (contactLink) {
+			if (topic === 'contact') contactLink.setAttribute('aria-current', 'page');
+			else contactLink.removeAttribute('aria-current');
+		}
 		if (topic && focusNext.current && heading.current) {
 			heading.current.focus({ preventScroll: true });
 			focusNext.current = false;

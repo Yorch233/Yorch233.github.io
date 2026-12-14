@@ -21,7 +21,18 @@
 }
 .card-body p { margin: 0; }
 .card-body > :not(:first-child) { margin-top: var(--space-6); }
-.card-body .news a { color: var(--accent); }
+.card-body .news a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  text-underline-offset: .22em;
+  transition: color var(--dur-ui) ease, text-decoration-color var(--dur-ui) ease;
+}
+.card-body .news a:is(:hover, :focus-visible) {
+  color: var(--accent-deep);
+  text-decoration-color: currentColor;
+}
 .icon { width: 16px; height: 16px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pub-links, .contact-social { display: flex; flex-wrap: wrap; gap: 8px; }
 .news { list-style: none; padding: 0; margin: 0; }
@@ -32,10 +43,10 @@
 .accent { color: var(--accent); font-weight: var(--font-emphasis); }
 .news-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--accent); font-size: var(--text-1); }
 .award-title { margin: var(--space-2) 0; color: var(--accent-deep); font: var(--font-heading) var(--text-3)/1.35 var(--display); }
-.award-event, .project-title, .project-meta { position: relative; color: var(--ink); }
-.tip { border-bottom: 1px dotted var(--muted); }
-:is(.award-event, .project-title, .project-meta) .tip[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 5; top: var(--award-tip-y, 0px); left: var(--award-tip-x, 50%); transform: translate(-50%, calc(-100% - 10px)); width: max-content; max-width: min(100%, 28rem); box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 18px rgb(35 65 105 / 16%); font: 380 13px/1.6 var(--sans); text-align: left; white-space: normal; overflow-wrap: anywhere; pointer-events: none; visibility: hidden; opacity: 0; }
-:is(.award-event, .project-title, .project-meta) .tip[data-tip]:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
+.award-event { position: relative; color: var(--ink); }
+.tip { border-bottom: 0; }
+.award-event .tip[data-tip]::after { content: attr(data-tip); position: absolute; z-index: 5; top: var(--award-tip-y, 0px); left: var(--award-tip-x, 50%); transform: translate(-50%, calc(-100% - 10px)); width: max-content; max-width: min(100%, 28rem); box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 6px 18px rgb(35 65 105 / 16%); font: 380 13px/1.6 var(--sans); text-align: left; white-space: normal; overflow-wrap: anywhere; pointer-events: none; visibility: hidden; opacity: 0; }
+.award-event .tip[data-tip]:is(:hover, :focus-visible)::after { visibility: visible; opacity: 1; }
 .pub + .pub { margin-top: var(--space-7); padding-top: var(--space-7); border-top: 1px solid var(--line); }
 .pub-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: var(--text-1); }
 .pub-year { font-variant-numeric: tabular-nums; }
