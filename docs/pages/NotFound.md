@@ -5,18 +5,18 @@ Any unknown address serves the page in
 404 status. It is the one route with its own markup, because no feature owns
 the not-found page and Astro expects the file at that path.
 
-- State the problem and the way out: a `404` kicker, the title, one sentence,
-  the primary link back to the homepage, and then every destination on the
-  site. The five homepage sections come from `homeNavigation` and the two
-  paper demos from each publication's `demo` URL, so the list cannot drift
-  from the real routes.
-- Use the ice-white and blue palette, light only, like the paper demos. One
-  centered column, no card, and outlined capsules for the destinations. Keep
-  the 44px touch targets, the visible focus ring, and the page-title size from
-  the design guide.
+- Float the page directly in the site's cinematic drifting sky and atmospheric
+  cloud haze (reusing the homepage sky and cloud assets in both light and dark
+  modes, following `home-theme.v1` or `prefers-color-scheme`, and syncing cloud
+  phase to wall-clock time).
+- Keep the composition minimal and editorial: a monumental mist-faded `404`
+  numeral, a hairline divider, `Page not found`, one sentence, and a single
+  frosted-glass `Home` pill back to `/` (no extra destination list). Preserve
+  the 44px touch target, visible focus ring, reduced-motion pause, and
+  open-sky footer contrast.
 - The page is served at countless addresses, so it passes `canonicalPath={null}`
   to [BaseLayout](../layouts/BaseLayout.md) and emits no canonical link or
   `og:url`.
 - Check [the not-found spec](../../tests/e2e/not-found.spec.ts): 404 status,
-  every link, Back, overflow, touch targets and focus at desktop, phone, short
-  landscape and 200% zoom.
+  single Home link, Back, overflow, touch target and focus at desktop, phone,
+  short landscape and 200% zoom.
