@@ -1,4 +1,11 @@
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import profile from '@/data/profile';
+
+const HOLD_DURATION_MS = 5000;
+const MOVE_CANCEL_PX = 16;
+
+let vaultModulePromise = null;
+const loadPortraitVault = () => (vaultModulePromise ??= import('../portrait-vault.js'));
 
 // A marked research direction can contain several head phrases. Only the
 // heads are bold, and the first carries the icon.
@@ -75,12 +82,201 @@ const links = [
 ];
 
 export default function AboutMe() {
+  const [holding, setHolding] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [pulse, setPulse] = useState(false);
+  const portraitRef = useRef(null);
+  const canvasRef = useRef(null);
+  const frameRef = useRef(0);
+  const startTimeRef = useRef(0);
+  const startPointRef = useRef(null);
+  const progressRef = useRef(0);
+  const activeKeyRef = useRef(false);
+  const justRevealedRef = useRef(false);
+  const pulseTimerRef = useRef(0);
+
+  const setRingProgress = useCallback(value => {
+    const clamped = Math.max(0, Math.min(1, value));
+    progressRef.current = clamped;
+    const el = portraitRef.current;
+    if (!el) return;
+    el.style.setProperty('--hold', clamped.toFixed(4));
+    el.style.setProperty('--hold-deg', `${(clamped * 360).toFixed(2)}deg`);
+  }, []);
+
+  const stopAnimation = useCallback(() => {
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current);
+      frameRef.current = 0;
+    }
+  }, []);
+
+  const cancelHold = useCallback(() => {
+    stopAnimation();
+    startPointRef.current = null;
+    activeKeyRef.current = false;
+    setHolding(false);
+    const current = progressRef.current;
+    if (current <= 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setRingProgress(0);
+      return;
+    }
+    const rewindStart = performance.now();
+    const rewindMs = Math.max(180, current * 360);
+    const stepRewind = now => {
+      const ratio = Math.min(1, (now - rewindStart) / rewindMs);
+      const eased = 1 - (1 - ratio) ** 2;
+      setRingProgress(current * (1 - eased));
+      if (ratio < 1) frameRef.current = requestAnimationFrame(stepRewind);
+      else frameRef.current = 0;
+    };
+    frameRef.current = requestAnimationFrame(stepRewind);
+  }, [setRingProgress, stopAnimation]);
+
+  const completeHold = useCallback(async () => {
+    stopAnimation();
+    startPointRef.current = null;
+    activeKeyRef.current = false;
+    setRingProgress(1);
+    setHolding(false);
+    try {
+      const vault = await loadPortraitVault();
+      const rendered = await vault.renderDecryptedPortrait(canvasRef.current);
+      if (rendered) {
+        justRevealedRef.current = true;
+        setRevealed(true);
+        setPulse(true);
+        clearTimeout(pulseTimerRef.current);
+        pulseTimerRef.current = window.setTimeout(() => {
+          setPulse(false);
+          setRingProgress(0);
+        }, 720);
+        return;
+      }
+    } catch {
+      /* Keep the cartoon portrait if decryption fails. */
+    }
+    setRingProgress(0);
+  }, [setRingProgress, stopAnimation]);
+
+  const startHold = useCallback(point => {
+    if (revealed) return;
+    stopAnimation();
+    clearTimeout(pulseTimerRef.current);
+    setPulse(false);
+    startPointRef.current = point;
+    startTimeRef.current = performance.now();
+    setHolding(true);
+    setRingProgress(0);
+    // Prefetch and decrypt in the background while the 5s halo sweeps.
+    loadPortraitVault().then(vault => vault.prefetchPortraitVault()).catch(() => {});
+
+    const tick = now => {
+      const elapsed = now - startTimeRef.current;
+      const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+      setRingProgress(progress);
+      if (progress >= 1) {
+        completeHold();
+        return;
+      }
+      frameRef.current = requestAnimationFrame(tick);
+    };
+    frameRef.current = requestAnimationFrame(tick);
+  }, [completeHold, revealed, setRingProgress, stopAnimation]);
+
+  useEffect(() => () => {
+    stopAnimation();
+    clearTimeout(pulseTimerRef.current);
+  }, [stopAnimation]);
+
+  const onPointerDown = event => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    if (revealed) return;
+    justRevealedRef.current = false;
+    startHold({ x: event.clientX, y: event.clientY });
+  };
+
+  const onPointerMove = event => {
+    const start = startPointRef.current;
+    if (!start) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > MOVE_CANCEL_PX) cancelHold();
+  };
+
+  const onPointerEnd = () => {
+    if (startPointRef.current) cancelHold();
+  };
+
+  const flipBack = useCallback(() => {
+    clearTimeout(pulseTimerRef.current);
+    setPulse(false);
+    setRevealed(false);
+    pulseTimerRef.current = window.setTimeout(() => {
+      setRingProgress(0);
+    }, 360);
+  }, [setRingProgress]);
+
+  const onClick = () => {
+    if (justRevealedRef.current) {
+      justRevealedRef.current = false;
+      return;
+    }
+    if (revealed) flipBack();
+  };
+
+  const onKeyDown = event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (revealed) {
+      if (!event.repeat) flipBack();
+      return;
+    }
+    if (event.repeat || activeKeyRef.current) return;
+    activeKeyRef.current = true;
+    justRevealedRef.current = false;
+    startHold(null);
+  };
+
+  const onKeyUp = event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    if (activeKeyRef.current) cancelHold();
+  };
+
   return <div class="about-page">
     <div class="about-panel about-profile home-hero">
       <div class="about-intro">
         <div class="about-portrait-slot">
-          <div class="about-portrait" data-yo-say="That's Qing! I'm the little cloud keeping him company.">
-            <img src={profile.avatarSmall} srcSet={profile.avatarSrcset} sizes={profile.avatarSizes} alt="" width="1349" height="1166" decoding="async" data-image-fallback />
+          <div
+            ref={portraitRef}
+            class="about-portrait"
+            role="button"
+            tabIndex={0}
+            aria-pressed={revealed}
+            aria-label={revealed ? 'Qing Yao photo portrait — press to return to illustrated avatar' : 'Qing Yao illustrated avatar — press and hold for 5 seconds to reveal photo'}
+            data-holding={holding ? 'true' : undefined}
+            data-revealed={revealed ? 'true' : undefined}
+            data-halo-pulse={pulse ? 'true' : undefined}
+            data-yo-say={revealed ? "You found the real Qing! Click the portrait to switch back." : "That's Qing! I'm the little cloud keeping him company."}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onPointerLeave={onPointerEnd}
+            onClick={onClick}
+            onKeyDown={onKeyDown}
+            onKeyUp={onKeyUp}
+            onBlur={onPointerEnd}
+            onContextMenu={event => { if (holding) event.preventDefault(); }}
+          >
+            <span class="about-portrait-halo" aria-hidden="true" />
+            <span class="about-portrait-coin">
+              <span class="about-portrait-face about-portrait-face--front">
+                <img src={profile.avatarSmall} srcSet={profile.avatarSrcset} sizes={profile.avatarSizes} alt="" width="1349" height="1166" decoding="async" draggable={false} data-image-fallback />
+              </span>
+              <span class="about-portrait-face about-portrait-face--back" aria-hidden="true">
+                <canvas ref={canvasRef} class="about-portrait-real" />
+              </span>
+            </span>
           </div>
         </div>
         {/* The name, role and contact links form one text column beside the portrait. */}
