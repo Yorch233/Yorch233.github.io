@@ -70,7 +70,9 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				(function () {
 					var theme;
 					try { theme = localStorage.getItem('home-theme.v1'); } catch {}
-					if (theme !== 'light' && theme !== 'dark') theme = 'light';
+					if (theme !== 'light' && theme !== 'dark') {
+						theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+					}
 					document.documentElement.dataset.theme = theme;
 					try {
 						if (!sessionStorage.getItem('home-loader-seen')) document.documentElement.classList.add('is-loader-boot');

@@ -1,10 +1,15 @@
 const root = document.documentElement;
 const button = document.querySelector('.theme-toggle');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const key = 'home-theme.v1';
 let busy = false;
 const saved = () => { try { return localStorage.getItem(key); } catch { return null; } };
 const valid = theme => theme === 'dark' || theme === 'light';
+const resolveTheme = () => {
+	const preference = saved();
+	return valid(preference) ? preference : (systemDark.matches ? 'dark' : 'light');
+};
 const apply = theme => {
 	root.dataset.theme = theme;
 	const dark = theme === 'dark';
@@ -14,8 +19,7 @@ const apply = theme => {
 	document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111b2b' : '#f7faff');
 };
 const sync = () => {
-	const preference = saved();
-	apply(valid(preference) ? preference : 'light');
+	apply(resolveTheme());
 };
 const toggle = async () => {
 	if (busy || !button) return;
@@ -37,13 +41,16 @@ const toggle = async () => {
 	finally { busy = false; delete root.dataset.themeTransition; }
 };
 const storage = event => { if (event.key === key || event.key === null) sync(); };
+const schemeChange = () => { if (!valid(saved())) sync(); };
 sync();
 button?.addEventListener('click', toggle);
 window.addEventListener('storage', storage);
 window.addEventListener('pageshow', sync);
+systemDark.addEventListener('change', schemeChange);
 window.addEventListener('pagehide', event => {
 	if (event.persisted) return;
 	button?.removeEventListener('click', toggle);
 	window.removeEventListener('storage', storage);
 	window.removeEventListener('pageshow', sync);
+	systemDark.removeEventListener('change', schemeChange);
 }, { once: true });

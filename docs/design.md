@@ -13,13 +13,16 @@ describe available resources accurately.
 
 ## Palette and layout
 
-Use the ice-white and blue palette. Global motion, typography, radius, and
-demo warm-paper tokens live in [`src/styles/tokens.css`](../src/styles/tokens.css);
-homepage light and dark semantic tokens (ink hierarchy, open-sky inks,
-surfaces, elevation, reading/popover materials, type, radii, spacing, and
-motion handoff) live in
+Foreground reading surfaces and glass cards use **neutral soft white**
+(`#fafafa` / `rgb(250 250 250 / .94)`) with slate-navy ink over the sky-blue
+cloud backdrop. Global motion, typography, radius, and demo warm-paper tokens
+live in [`src/styles/tokens.css`](../src/styles/tokens.css); homepage light and
+dark semantic tokens (ink hierarchy, open-sky inks, surfaces, elevation,
+reading/popover materials, type, radii, spacing, and motion handoff) live in
 [`src/features/home/styles/tokens.css`](../src/features/home/styles/tokens.css).
-Its base surface is `#f7faff`, reading ink `#1e334d`, muted ink `#4b617a`,
+When no explicit theme preference is stored in `localStorage`, the homepage
+follows the visitor's `prefers-color-scheme` setting.
+Its base surface is `#fafafa`, reading ink `#1e334d`, muted ink `#4b617a`,
 primary fill `#2f68c4`, and text accent `#2859a7`.
 Use 4/8/12/16/20/24/32px spacing, reading-card corners of about 28–32px and
 nested surfaces with 12–20px corners. Preserve natural document scrolling
@@ -80,8 +83,9 @@ backdrop treatment. Reading-card fills (`0.84` light / `0.90` dark) protect
 ≥ 4.5:1 contrast while letting the 64 px chromatic rim refraction breathe.
 The sky pairs a 180 s distant panorama, a 48 s mid-ground cloud sea, a 34 s
 anti-phase near-ground mist veil, and a static 150° atmospheric scattering
-layer, all pausing behind reading topics, in hidden tabs, and under reduced
-motion.
+layer, syncing their phase to wall-clock time on load so cloud positions carry
+across page reloads, and pausing behind reading topics, in hidden tabs, and
+under reduced motion.
 
 | Surface | Treatment |
 | --- | --- |
