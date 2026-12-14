@@ -1,6 +1,6 @@
 import { expect, test } from './helpers';
 import { publications } from '@/data/publications';
-import profile from '@/data/profile';
+import profile, { summarizeHonorAwards } from '@/data/profile';
 
 test.describe('Homepage without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -58,7 +58,7 @@ test.describe('Homepage without JavaScript', () => {
       await expect(competition).not.toContainText(award.contribution);
       await expect(competition).not.toContainText(award.technologies);
     }
-    const honorAwards = profile.awards.filter(award => award.kind === 'honor');
+    const honorAwards = summarizeHonorAwards(profile.awards);
     const honors = awardGroups.nth(2).locator('.honor-award');
     await expect(honors).toHaveCount(honorAwards.length);
     for (const [index, award] of honorAwards.entries()) {

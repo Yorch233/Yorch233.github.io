@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import profile, { awardGroups } from '@/data/profile';
+import profile, { awardGroups, summarizeHonorAwards } from '@/data/profile';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
@@ -176,16 +176,21 @@ function HonorAward({ item }) {
 const awardListClass = { scholarship: 'scholarship-list', competition: 'competition-list', honor: 'honor-list' };
 
 export function AwardsCard() {
-	return <>{awardGroups.map(group => <section class="award-group" aria-labelledby={`award-group-${group.kind}`} key={group.kind}>
-		<h3 class="award-group-title" id={`award-group-${group.kind}`} data-yo-say={group.yoHint}>{group.title}</h3>
-		<ul class={'awards ' + awardListClass[group.kind]}>
-			{profile.awards.filter(item => item.kind === group.kind).map(item => item.kind === 'scholarship'
-				? <Scholarship key={item.id} item={item} />
-				: item.kind === 'honor'
-					? <HonorAward key={item.id} item={item} />
-					: <CompetitionAward key={item.id} item={item} />)}
-		</ul>
-	</section>)}</>;
+	return <>{awardGroups.map(group => {
+		const items = group.kind === 'honor'
+			? summarizeHonorAwards(profile.awards)
+			: profile.awards.filter(item => item.kind === group.kind);
+		return <section class="award-group" aria-labelledby={`award-group-${group.kind}`} key={group.kind}>
+			<h3 class="award-group-title" id={`award-group-${group.kind}`} data-yo-say={group.yoHint}>{group.title}</h3>
+			<ul class={'awards ' + awardListClass[group.kind]}>
+				{items.map(item => item.kind === 'scholarship'
+					? <Scholarship key={item.id} item={item} />
+					: item.kind === 'honor'
+						? <HonorAward key={item.id} item={item} />
+						: <CompetitionAward key={item.id} item={item} />)}
+			</ul>
+		</section>;
+	})}</>;
 }
 
 function PublicationAbstract({ paper, expanded = false, onExpandedChange }) {

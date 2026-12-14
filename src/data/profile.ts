@@ -76,6 +76,31 @@ export const awardGroups = [
   { kind: "honor", title: "Honors", yoHint: "Here are Qing's university honors." }
 ] satisfies AwardGroup[];
 
+export function summarizeHonorAwards(awards: Award[]): Award[] {
+  const groups = new Map<string, Award[]>();
+  for (const award of awards) {
+    if (award.kind !== "honor") continue;
+    const list = groups.get(award.title);
+    if (list) list.push(award);
+    else groups.set(award.title, [award]);
+  }
+  return [...groups.values()].map(items => {
+    if (items.length === 1) return items[0];
+    const years = items.flatMap(item => item.date.match(/\d{4}/g) ?? []).map(Number);
+    const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : items[0].date;
+    const issuers = items.map(item => item.issuer).filter((value): value is string => Boolean(value));
+    const institution = issuers.sort((a, b) => a.length - b.length)[0];
+    return {
+      ...items[0],
+      date: span,
+      issuer: institution ? `Awarded multiple times · ${institution}` : "Awarded multiple times",
+      yoHint: institution
+        ? `Qing received the ${items[0].title} honor multiple times at ${institution} (${span}).`
+        : `Qing received the ${items[0].title} honor multiple times (${span}).`
+    };
+  });
+}
+
 const avatarSmall = "/profile/about-reference-portrait-384.webp";
 const avatarLarge = "/profile/about-reference-portrait-768.webp";
 
