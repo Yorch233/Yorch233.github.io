@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import '@/features/yo/styles/yo-actions.css';
+import { mascot } from '@/data/mascot';
 
 const actions = [
 	['idle', 'Just relax'], ['thinking', 'Have a thought'], ['studying', 'Read a little'],
@@ -56,7 +56,7 @@ export default function YoActions({ triggerVisible = false, onAction }) {
 		};
 		const openFromKeyboard = event => {
 			if (event.key === 'Escape' && openState.current) {
-				event.stopPropagation();
+				event.preventDefault();
 				close();
 				return;
 			}
@@ -85,7 +85,7 @@ export default function YoActions({ triggerVisible = false, onAction }) {
 		};
 	}, [open]);
 	return <div class="yo-actions" ref={root}>
-		{triggerVisible && <button class="yo-actions-trigger" type="button" aria-label="Yo's action menu" aria-expanded={open} aria-controls={id} onClick={toggle}>
+		{triggerVisible && <button class="yo-actions-trigger" type="button" aria-label={`${mascot.name}'s action menu`} aria-expanded={open} aria-controls={id} onClick={toggle}>
 			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 				<rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.8" />
 				<rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.8" />
@@ -94,8 +94,15 @@ export default function YoActions({ triggerVisible = false, onAction }) {
 			</svg>
 		</button>}
 		<div class="yo-actions-panel" id={id} hidden={!open}>
-			<p>Yo’s little day</p>
-			<div class="yo-actions-grid">{actions.map(([mood, label]) => <button type="button" key={mood} data-yo-action={mood} aria-disabled={locked || undefined} onClick={() => choose(mood)}>{label}</button>)}</div>
+			<p>{mascot.name}’s little day</p>
+			<div class="yo-actions-grid">
+				<a class="yo-actions-email" href={`mailto:${mascot.email}`}>Email {mascot.name}</a>
+				{actions.map(([mood, label]) => (
+					<button type="button" key={mood} data-yo-action={mood} aria-disabled={locked || undefined} onClick={() => choose(mood)}>
+						{label}
+					</button>
+				))}
+			</div>
 		</div>
 	</div>;
 }

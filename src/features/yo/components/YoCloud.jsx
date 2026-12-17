@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { mascot } from '@/data/mascot';
 import { REF_FACE, BOW, FLUFFY_BOW, YO_BOX, YO_CLOUD as shape } from '@/features/yo/yo-fluff.js';
 import '@/features/yo/styles/yo-cloud.css';
 import { yoPose, YO_PROPS } from '@/features/yo/yo-pose.js';
@@ -15,7 +16,7 @@ const ease = (x) => { const value = Math.max(0, Math.min(1, x)); return value * 
    body group; continuous gaze lives in refs instead of Preact state.
    Paint IDs remain unique alongside the page's other mascot artwork. */
 export default function YoCloud({
-	label = 'Pet Yo, the little cloud',
+	label = `Pet ${mascot.name}, the little cloud`,
 	mood = 'idle',
 	gaze = null,
 	focus = false,

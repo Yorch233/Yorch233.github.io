@@ -15,7 +15,7 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
 .home-ref .contact-primary {
   position: relative; isolation: isolate; overflow: clip;
   display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 20px; min-width: 0; padding: clamp(28px, 3.6vw, 38px) 28px; text-align: center;
+  gap: 26px; min-width: 0; padding: 33px 25px 32px; text-align: center;
   border: 1px solid transparent; border-radius: var(--radius-l);
   --contact-rim: linear-gradient(152deg, #d4f2ff, #73afd9 30%, #3973a5 66%, #a3cde9);
   --ripple-duration: 24s; --sweep-duration: 8s; --ripple-opacity: .88;
@@ -137,33 +137,31 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
 }
 .home-ref :is(.contact-person, .contact-actions) {
   position: relative; z-index: 1;
-  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px;
+  display: flex; justify-content: center; align-items: center; gap: 12px;
   min-width: 0;
 }
+.home-ref .contact-person { flex-direction: column; gap: 19px; }
+.home-ref .contact-actions { flex-direction: column; gap: 4px; margin-bottom: -10px; }
 .home-ref .contact-portrait {
-  position: relative; width: clamp(61px, 8.5vw, 82px); aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+  position: relative; width: 110px; aspect-ratio: 1; overflow: hidden; border-radius: 50%;
   background: linear-gradient(145deg, #f1fbff, #badff1);
   box-shadow: 0 0 0 1px rgb(244 253 255 / .82), 0 0 0 5px rgb(206 244 255 / .16), 0 6px 16px rgb(6 57 91 / .2);
 }
 .home-ref .contact-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .home-ref .contact-identity {
-  display: grid; justify-items: center; gap: 4px;
+  display: grid; justify-items: center; gap: 5px; min-width: 0;
   text-shadow: 0 1px 6px rgb(4 28 55 / .65);
 }
-.home-ref .contact-identity h3 { margin: 0; color: #fff; font: var(--font-heading) clamp(24px, 3vw, 36px)/1.15 var(--display); letter-spacing: -.035em; }
+.home-ref .contact-identity h3 { margin: 0; color: #fff; font: var(--font-heading) clamp(29px, 3vw, 34px)/1.15 var(--display); letter-spacing: -.035em; }
 .home-ref .contact-identity p { margin: 0; color: #e3f4ff; font: 430 clamp(12px, 1.3vw, 15px)/1.45 var(--sans); }
 .home-ref .contact-email {
   margin: 0; color: #d3e8f8; font: 430 clamp(12px, 1.26vw, 14px)/1.35 var(--sans);
   overflow-wrap: anywhere; text-shadow: 0 1px 4px rgb(4 28 55 / .65);
 }
-.home-ref .contact-actions::before {
-  content: ''; width: min(220px, 100%); height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(232 250 255 / .45), transparent);
-}
 .home-ref .contact-address {
   position: relative; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-width: min(100%, 190px); min-height: 46px; padding: 10px 24px; box-sizing: border-box;
+  min-height: 48px; padding: 10px 32px; box-sizing: border-box;
   border: 1px solid rgb(232 247 255 / .64); border-radius: var(--radius-pill);
   background-color: rgb(220 241 255 / .9); color: #123962;
   font: var(--font-emphasis) 15px/1.5 var(--sans); text-decoration: none; white-space: nowrap; scroll-margin-block: 90px;
@@ -182,6 +180,15 @@ html[data-theme=dark] .home-ref .home-reading-card:has(.card-contact) {
 .home-ref .contact-address:active { background-color: rgb(202 230 250 / .94); transform: translateY(0); }
 .home-ref .contact-address:focus-visible { outline: 2px solid #f0faff; outline-offset: 3px; }
 .home-ref .contact-address .icon { width: 18px; height: 18px; }
+.home-ref .contact-mascot-email {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding-inline: 10px; border-radius: 6px;
+  color: #d2e6f7; font: 360 13px/1.45 var(--sans); text-decoration: none;
+  text-underline-offset: .24em; text-decoration-thickness: 1px;
+  text-shadow: 0 1px 4px rgb(4 28 55 / .6); scroll-margin-block: 90px;
+}
+.home-ref .contact-mascot-email:is(:hover, :focus-visible) { color: white; text-decoration-line: underline; }
+.home-ref .contact-mascot-email:focus-visible { outline: 2px solid #f0faff; outline-offset: 2px; }
 
 .home-ref .contact-social { display: block; min-width: 0; margin: 0; }
 .home-ref .contact-social h3 {
@@ -236,6 +243,10 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
   .home-ref .contact-address { padding-inline: 18px; font-size: 14px; gap: 6px; }
   .home-ref .contact-profile-list { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
 }
+@media (max-width: 540px) {
+  .home-ref .contact-portrait { width: 91px; }
+  .home-ref .contact-address { width: min(100%, 300px); }
+}
 @media (max-width: 380px) {
   .home-ref .contact-address { padding-inline: 14px; font-size: var(--text-1); gap: 5px; }
   .home-ref .contact-address .icon { width: 16px; height: 16px; }
@@ -249,12 +260,15 @@ html[data-theme=dark] body.home-ref .home-stage .contact-profile:is(:hover, :foc
   .home-ref .home-stage:has(.card-contact) { padding-top: 6px; }
   .home-ref .home-reading-card:has(.card-contact) .home-reading-card-head { padding-block: 4px; }
   .home-ref .home-reading-card:has(.card-contact) .card-body { padding-top: 8px; }
-  .home-ref .contact-primary { padding: 7px 14px; gap: 8px; }
-  .home-ref :is(.contact-person, .contact-actions) { gap: 3px; }
-  .home-ref .contact-portrait { width: 34px; }
-  .home-ref .contact-identity { gap: 2px; }
-  .home-ref .contact-identity h3 { font-size: 22px; }
-  .home-ref .contact-address { min-height: 44px; padding: 8px 18px; }
+  .home-ref .card-contact .contact-primary {
+    grid-template-columns: minmax(0, 1fr) minmax(185px, .73fr); padding: 12px; gap: 12px;
+  }
+  .home-ref .card-contact .contact-person { flex-direction: row; gap: 10px; }
+  .home-ref .card-contact .contact-portrait { width: min(30%, 78px); flex: none; }
+  .home-ref .card-contact .contact-identity { justify-items: start; text-align: left; gap: 2px; }
+  .home-ref .card-contact .contact-identity h3 { font-size: 22px; }
+  .home-ref .card-contact .contact-actions { display: grid; gap: 0; align-content: center; margin-bottom: 0; }
+  .home-ref .card-contact .contact-actions a { min-height: 44px; padding: 4px; font-size: 12px; gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

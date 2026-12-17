@@ -4,17 +4,55 @@
 .yo-actions-trigger { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); cursor: pointer; }
 .home-stage .yo-companion .yo-actions .yo-actions-trigger { position: absolute; right: calc(50% + 2px); top: 0; }
 .yo-actions-trigger svg { width: 18px; height: 18px; }
-.yo-actions-trigger:focus-visible, .yo-actions-panel button:focus-visible { outline: 2px solid #2489ff; outline-offset: 2px; }
-.yo-actions-panel { position: absolute; bottom: calc(100% + 12px); right: 0; width: min(280px, calc(100vw - 40px)); max-height: calc(100dvh - 120px); overflow: auto; padding: 16px; border-radius: 22px; background: rgb(250 253 255 / .97); box-shadow: inset 0 1px 2px #fff, 0 12px 40px -16px rgb(38 74 118 / .3); color: #40516b; pointer-events: auto; }
+.yo-actions-trigger:focus-visible, .yo-actions-panel :is(button, a):focus-visible { outline: 2px solid #2489ff; outline-offset: 2px; }
+.yo-actions-panel {
+  position: absolute; bottom: 2px; right: calc(100% + 12px); pointer-events: auto;
+  width: min(400px, calc(100vw - 176px)); max-height: calc(100dvh - 44px);
+  padding: 0 14px 15px; overflow: auto; scrollbar-width: thin;
+  border-radius: 24px; border: 1px solid #ffffffca; color: #183b61;
+  background: linear-gradient(180deg, #eff8ff99, #fafcffed 45%), #e4f1ffeb;
+  box-shadow: inset 0 1px 0 #fff, 0 16px 52px -16px #17365f55, 0 2px 12px #17365f1a;
+}
 .yo-actions-panel[hidden] { display: none; }
-.yo-actions-panel p { margin: 0 0 10px; color: #172b4d; font: 560 18px/1.3 var(--sans); }
-.yo-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-.yo-actions-panel button { min-height: 44px; padding: 8px; border: 0; border-radius: 12px; background: transparent; font: 380 14px/1.4 var(--sans); color: inherit; cursor: pointer; text-align: left; }
-.yo-actions-panel button:hover { background: #e9f2ff; color: #2567bd; }
+.yo-actions-panel p {
+  margin: 0 -14px 10px; padding: 21px 22px;
+  font: 550 21px/1.25 var(--display); letter-spacing: -.026em;
+  background: linear-gradient(90deg, #eef8ffbf, transparent), url('/backgrounds/cloud-sky-soft-v1.webp') center 37% / cover;
+}
+.yo-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.yo-actions-grid :is(button, a) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 44px; padding: 4px 1px 10px; border: 1px solid #fff9; border-radius: 16px;
+  background: #fff7; color: inherit; text-decoration: none; text-align: center;
+  font: 410 12.5px/1.4 var(--sans); cursor: pointer;
+  transition: background-color var(--dur-ui), transform var(--dur-micro);
+}
+.yo-actions-grid .yo-actions-email { background: #dbeeff; color: #184e8f; font-weight: 490; }
+.yo-actions-grid :is(button, a)::before {
+  content: ''; width: 66px; aspect-ratio: 1; filter: drop-shadow(0 2px 2px #192b522b);
+  background: url('/images/yo/actions.webp') var(--pose, 0 0) / 300% 400% no-repeat;
+}
+/* The first cell is the letter. Bind the remaining stickers to the action, independent of menu order. */
+[data-yo-action=idle] { --pose: 50% 0; }
+[data-yo-action=thinking] { --pose: 100% 0; }
+[data-yo-action=studying] { --pose: 0 33.333%; }
+[data-yo-action=writing-paper] { --pose: 50% 33.333%; }
+[data-yo-action=coding] { --pose: 100% 33.333%; }
+[data-yo-action=hungry] { --pose: 0 66.667%; }
+[data-yo-action=drink-coffee] { --pose: 50% 66.667%; }
+[data-yo-action=happy] { --pose: 100% 66.667%; }
+[data-yo-action=boring] { --pose: 0 100%; }
+[data-yo-action=daydreaming] { --pose: 50% 100%; }
+[data-yo-action=embarrassed] { --pose: 100% 100%; }
+.yo-actions-grid :is(button, a):hover { background-color: #cee6ff; }
+.yo-actions-grid :is(button, a):active { transform: scale(.97); }
 .yo-actions-panel button[aria-disabled=true] { opacity: .55; cursor: default; }
-.yo-actions-panel button[aria-disabled=true]:hover { background: transparent; color: inherit; }
-[data-theme=dark] .yo-actions-panel { background: rgb(24 38 59 / .97); color: #cad7e8; box-shadow: inset 0 1px 2px rgb(255 255 255 / .12), 0 12px 40px -16px rgb(0 0 0 / .6); }
-[data-theme=dark] .yo-actions-panel p { color: #eff5ff; }
-[data-theme=dark] .yo-actions-panel button:hover { background: #283d5b; color: #a2caff; }
+@media (max-height: 600px) {
+  .yo-actions-panel p { padding-block: 12px; }
+  .yo-actions-grid :is(button, a)::before { width: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yo-actions-grid :is(button, a) { transition: none; transform: none; }
+}
 .yo-companion:has(.yo-actions-panel:not([hidden])) .yo-companion-bubble { visibility: hidden !important; }
 @media print { .yo-actions { display: none; } }

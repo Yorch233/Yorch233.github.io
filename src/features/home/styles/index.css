@@ -12,6 +12,7 @@
 @import './glass.css';
 @import './navigation.css';
 @import './companion.css';
+@import '../../yo/styles/yo-actions.css';
 @import './navigation-compact.css';
 @import './about.css';
 @import './reading-cards.css';

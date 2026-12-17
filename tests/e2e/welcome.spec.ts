@@ -11,7 +11,7 @@ test.describe('Homepage welcome & citations', () => {
 		await expect(welcome).toBeVisible();
 		const overlay = page.locator('.yo-welcome-overlay:popover-open');
 		await expect(overlay).toHaveCSS('pointer-events', 'none');
-		await expect(welcome).toHaveText('Hi, I’m Yo. Welcome to Qing’s academic home.');
+		await expect(welcome).toHaveText('Hi, I’m Mr. Yo. Welcome to Qing’s academic home.');
 		await expect(page.locator('.yo-welcome-region')).toHaveAttribute('role', 'status');
 		await expect(page.locator('.yo-welcome-cloud')).toHaveAttribute('inert', '');
 		await expect(page.locator('dialog[open]')).toHaveCount(0);
