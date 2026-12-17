@@ -10,13 +10,9 @@ beside the theme switch. With JavaScript enabled, clicking it opens
 no-JavaScript fallback. [`profile.ts`](../../src/data/profile.ts) owns the
 identity, address, and profile destinations.
 
-- Center two compact groups in the standalone `/contact` deep-blue card, and
-  arrange the modal [`ContactDialog`](../../src/features/home/components/ContactDialog.jsx)
-  as a horizontal business card (portrait on the left, name, role, and email
-  address aligned beside it, full-width divider below, horizontally centered
-  `Email Qing` action at the bottom, and a solid black circular close button
-  with a white `×` at the top right) while keeping the deep-blue starry
-  background unchanged. Use a real `mailto:` link for the action.
+- Center the portrait above Qing’s name, role, and email in the blue
+  contact card. Place the muted Mr. Yo text link under the Email Qing pill.
+  Underline it on hover and keyboard focus. Keep the close control at the upper right of the modal.
 - Reserve the portrait space and show a neutral silhouette while the image is
   loading or unavailable; remove it once the portrait loads.
 - Let one soft-edged, dark ripple sway across the blue gradient from upper
@@ -37,3 +33,5 @@ identity, address, and profile destinations.
   arrows. GitHub and Hugging Face show their handles. ORCID shows its platform
   name. Keep essential controls at least 44px high and allow address wrapping.
   Keep the visible contact details focused on the email and profiles.
+- Show `Email Mr. Yo` as a secondary action in the Contact card,
+  modal, and static fallback. Read the name and address from `src/data/mascot.ts`.

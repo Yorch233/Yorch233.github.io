@@ -9,3 +9,7 @@ Escape, outside interaction, or when the page becomes hidden. Choosing an
 action briefly locks the others and exposes that state accessibly. Keep
 choices mapped to the controller's supported actions. Bye returns Yo to
 peeking while continuing to offer the mascot button.
+
+The light cloud menu sits beside Mr. Yo. Its three-column grid starts with
+the `Email Mr. Yo` mail action and uses the matching stickers from
+`public/images/yo/actions.webp` for each of the eleven actions.

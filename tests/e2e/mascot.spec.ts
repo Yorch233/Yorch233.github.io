@@ -289,7 +289,11 @@ test.describe('Yo mascot life, narration & actions', () => {
 		await waitForExpr(page, "!document.querySelector('.yo-actions-panel').hidden", 'Shift+F10 never opened the action menu.');
 		await waitForExpr(page, 'document.activeElement === document.querySelector(\'.yo-actions-panel button\')', 'The action menu never took focus.');
 		await check(page, "document.querySelector('.yo-actions-trigger')?.getAttribute('aria-expanded') === 'true' && document.querySelector('.yo-actions-trigger')?.getAttribute('aria-controls') === document.querySelector('.yo-actions-panel').id", 'Yo’s action menu must stay reachable from the keyboard and reflect its state on the trigger.');
-		await page.evaluate("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); true");
+		const email = page.getByRole('link', { name: 'Email Mr. Yo', exact: true });
+		await expect(email).toHaveAttribute('href', 'mailto:mryo@dotmail.com');
+		await page.keyboard.press('Shift+Tab');
+		await expect(email).toBeFocused();
+		await page.keyboard.press('Escape');
 		await waitForExpr(page, "document.querySelector('.yo-actions-panel').hidden && document.activeElement === document.querySelector('.yo-companion-avatar .yo-cloud')", 'Escape did not close the action menu onto Yo.');
 		// Escape closes one layer: the menu goes away, Yo stays awake and keeps his dialogue.
 		await check(page, "document.querySelector('.yo-companion').dataset.peeking === 'false' && document.querySelector('.yo-companion-avatar .yo-cloud').getAttribute('aria-expanded') === 'true'", 'Escape closed the action menu but also tucked Yo away.');

@@ -443,7 +443,7 @@ export const uiIcons = {
   },
   "yo": {
     "id": "yo",
-    "label": "Yo · Qing's Bot",
+    "label": "Mr. Yo · Qing's Bot",
     "group": "Appearance",
     "color": "#3189f5",
     "secondary": "#bfdfff",

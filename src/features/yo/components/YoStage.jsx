@@ -4,8 +4,9 @@ import YoWelcome from './YoWelcome.jsx';
 import YoDialogue from './YoDialogue.jsx';
 import YoActions from './YoActions.jsx';
 import { useYoMachine } from '@/features/yo/yo-machine.js';
+import { mascot } from '@/data/mascot';
 
-const GREETING = "I'm Yo, Qing's Bot. Let's meet Qing!";
+const GREETING = `I'm ${mascot.name}, Qing's Bot. Let's meet Qing!`;
 const BUBBLE = '.yo-companion-bubble';
 const MOOD_LINES = {
 	waiting: ['Take your time. I’m here when you need me.', 'No rush. I’ll keep watch.', 'Standing by whenever you need me.'],
@@ -89,11 +90,10 @@ export default function YoStage({ topic, topicLine, compactScreen, clearSignal }
 	}, [clearFeedback]);
 
 	useEffect(() => {
-		// Escape closes one layer only. An open action menu owns it and returns
-		// focus to Yo; both handlers live on document, where stopPropagation in
-		// the menu cannot reach this listener, so check the menu explicitly.
+		// The menu can handle Escape before or after this document listener.
+		// In either order, leave its dialogue open when the menu handles Escape.
 		const escape = event => {
-			if (event.key === 'Escape' && awake && !document.querySelector('dialog[open], .yo-actions-panel:not([hidden])')) tuck();
+			if (event.key === 'Escape' && awake && !event.defaultPrevented && !document.querySelector('dialog[open], .yo-actions-panel:not([hidden])')) tuck();
 		};
 		document.addEventListener('keydown', escape);
 		return () => document.removeEventListener('keydown', escape);
@@ -226,12 +226,12 @@ export default function YoStage({ topic, topicLine, compactScreen, clearSignal }
 			onPointerEnter={() => setCompanionHovered(true)} onPointerLeave={() => setCompanionHovered(false)}
 			onFocusIn={() => setCompanionFocused(true)} onFocusOut={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCompanionFocused(false); }}>
 			<div class="yo-companion-bubble" id="home-yo-dialogue" aria-live="off" aria-hidden={!dialogueActive}><YoDialogue text={line} active={dialogueActive} /></div>
-			<div class="yo-companion-avatar" data-yo-say="That's me, Yo! Give this little cloud a gentle pat.">
-				<YoCloud peek={peeking} label={peeking ? "Yo, Qing's Bot. Hi! Click to say hello." : "Yo, Qing Yao's mascot. Pet the little cloud."} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
+			<div class="yo-companion-avatar" data-yo-say={`That's me, ${mascot.name}! Give this little cloud a gentle pat.`}>
+				<YoCloud peek={peeking} label={peeking ? `${mascot.name}, Qing's Bot. Hi! Click to say hello.` : `${mascot.name}, Qing Yao's mascot. Pet the little cloud.`} mood={peeking ? 'idle' : mood} focus={Boolean(topic)} quiet={peeking || Boolean(topic) || waitingQuiet || compactScreen} onPet={pet} onVisibilityChange={onVisibilityChange} ariaExpanded={dialogueActive} ariaControls="home-yo-dialogue">
 					{peeking && <span class="yo-peek-hi yo-companion-hi" aria-hidden="true">Hi</span>}
 				</YoCloud>
 			</div>
-			{dialogueActive && <button type="button" class="yo-dialogue-close" onClick={tuck} aria-label="Say bye to Yo" aria-controls="home-yo-dialogue">
+			{dialogueActive && <button type="button" class="yo-dialogue-close" onClick={tuck} aria-label={`Say bye to ${mascot.name}`} aria-controls="home-yo-dialogue">
 				<svg class="yo-bye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 					<g transform="rotate(-12 12 12)">
 						<path d="M15.1 11.6V5.8a1.7 1.7 0 0 0-3.4 0v4.8" />

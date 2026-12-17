@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import profile, { awardGroups, summarizeHonorAwards } from '@/data/profile';
+import { mascot } from '@/data/mascot';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
@@ -309,7 +310,7 @@ export function ExperienceCard() {
 // GitHub and Hugging Face show their handles beside the platform name.
 const profileHandle = url => '@' + new URL(url).pathname.replace(/\/+$/, '').split('/').pop();
 
-export function ContactEmailCard({ headingId, isCard = false } = {}) {
+export function ContactEmailCard({ headingId } = {}) {
 	const pointerFrame = useRef(0);
 	const pointerPosition = useRef(null);
 	const specks = useRef(null);
@@ -347,13 +348,15 @@ export function ContactEmailCard({ headingId, isCard = false } = {}) {
 			<div class="contact-identity">
 				<h3 id={headingId}>{profile.name}</h3>
 				<p>{profile.heroRole}</p>
-				{isCard && emailLine}
+				{emailLine}
 			</div>
 		</div>
 		<div class="contact-actions">
-			{!isCard && emailLine}
 			<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
 				<Icon id="mail" tone="inverse" />Email Qing
+			</a>
+			<a class="contact-mascot-email" href={`mailto:${mascot.email}`}>
+				Email {mascot.name}
 			</a>
 		</div>
 	</div>;

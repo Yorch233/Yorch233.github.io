@@ -372,6 +372,8 @@ test('contact offers the address, mail action and named research profiles', asyn
   const mail = panel.getByRole('link', { name: 'Email Qing' });
   await expect(panel.locator('.contact-copy')).toHaveCount(0);
   await expect(mail).toHaveAttribute('href', 'mailto:' + profile.contact.email);
+  const mascotMail = panel.getByRole('link', { name: 'Email Mr. Yo', exact: true });
+  await expect(mascotMail).toHaveAttribute('href', 'mailto:mryo@dotmail.com');
   const mailBox = (await mail.boundingBox())!;
   const navBox = (await page.locator('.actions-pill').boundingBox())!;
   expect(mailBox.y).toBeGreaterThanOrEqual(0);
@@ -379,6 +381,8 @@ test('contact offers the address, mail action and named research profiles', asyn
   await page.locator('.home-reading-close').focus();
   await page.keyboard.press('Tab');
   await expect(mail).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(mascotMail).toBeFocused();
   const rows = page.locator('.contact-profile');
   await expect(rows).toHaveCount(3);
   await expect(rows.locator('strong')).toHaveText(['GitHub', 'Hugging Face', 'ORCID']);

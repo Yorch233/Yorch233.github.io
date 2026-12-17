@@ -71,6 +71,7 @@ test.describe('Homepage without JavaScript', () => {
     await expect(page).toHaveURL(/\/contact\/?$/);
     await expect(page.locator('.toplink[aria-current]')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Email Qing' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Email Mr. Yo', exact: true })).toHaveAttribute('href', 'mailto:mryo@dotmail.com');
     await page.getByRole('link', { name: 'Home', exact: true }).click();
     await expect(page.locator('.hero-name')).toBeVisible();
     await page.locator('.toplink[href="/about"]').click();

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { mascot } from '@/data/mascot';
 import YoCloud from './YoCloud.jsx';
 
 const SEEN_KEY = 'yo-welcome.v1';
@@ -128,7 +129,7 @@ export default function YoWelcome({ onStart, onComplete }) {
 						if (event.target === event.currentTarget && event.animationName === 'yo-welcome-exit') finishExit();
 					}}>
 						<div class="yo-welcome-cloud" aria-hidden="true" inert><YoCloud mood="happy" quiet /></div>
-						<p><strong class="yo-welcome-lead">Hi, I’m Yo.</strong> Welcome to Qing’s academic home.</p>
+						<p><strong class="yo-welcome-lead">Hi, I’m {mascot.name}.</strong> Welcome to Qing’s academic home.</p>
 					</div>
 				</div>
 			</div>}

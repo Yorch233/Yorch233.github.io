@@ -1,5 +1,6 @@
 ---
 import profile, { awardGroups, summarizeHonorAwards } from '@/data/profile';
+import { mascot } from '@/data/mascot';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.astro';
 import ScholarshipMark from './ScholarshipMark.jsx';
@@ -109,6 +110,7 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
     <p>{profile.name} · {profile.heroRole}</p>
     <p>{profile.contact.email}</p>
     <p><a href={`mailto:${profile.contact.email}`}>Email Qing</a></p>
+    <p><a href={`mailto:${mascot.email}`}>Email {mascot.name}</a></p>
     <h3>Research profiles</h3>
     <ul class="home-static-list">
       <li><a href={profile.contact.github} target="_blank" rel="noopener">GitHub ({profileHandle(profile.contact.github)})</a></li>
