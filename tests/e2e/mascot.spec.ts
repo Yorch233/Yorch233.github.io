@@ -155,7 +155,7 @@ test.describe('Yo mascot life, narration & actions', () => {
 			['about', [['.about-portrait', "That's Qing"], ['.hero-name', 'PhD student'], ['.about-links a[href^="mailto:"]', 'email address'], ['.about-biography p:first-of-type', 'noisy recordings'], ['.about-links a[href*=github]', 'open-source work'], ['.about-links a[href*=huggingface]', 'Hugging Face'], ['.about-links a[href*=orcid]', 'ORCID'], ['.theme-toggle', 'comfy']]],
 			['publications', [['.pub-title a', 'Select the title'], ['.pub-authors b', 'helped write'], ['.pub-summary', publications[0]!.slug === 'RSB' ? 'RSB aims' : 'gives diffusion'], ['.pub-links .link-pill--primary', publications[0]!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub:last-of-type .link-pill--primary', publications.at(-1)!.slug === 'RSB' ? 'RSB Demo' : 'CoF Demo'], ['.pub-links a[href*=arxiv]', 'preprint'], ['.link-pill-copy', 'BibTeX citation']]],
 			['experience', [['.project-item:first-child', 'Schrödinger Bridge'], ['.teaching-item:first-child', 'Artificial Intelligence']]],
-			['news', [['.timeline .is-latest .date', 'first-class graduate scholarship'], ['.timeline a[href*=arxiv]', 'research preprint'], ['.timeline a[href="/CoF/"]', 'CoF Demo'], ['.news-toggle', 'earlier updates']]],
+			['news', [['.timeline .is-latest .date', 'first-class doctoral scholarship'], ['.timeline a[href*=arxiv]', 'research preprint'], ['.timeline a[href="/CoF/"]', 'CoF Demo'], ['.news-toggle', 'earlier updates']]],
 			['awards', [['.award-title--honored', 'National First Prize'], ['.tip', 'competition is called'], ['.award-topic', 'National First Prize'], ['.honor-award', 'Outstanding Graduate Student Cadre']]]
 		];
 		for (const [section, cases] of hoverCases) {
@@ -176,9 +176,9 @@ test.describe('Yo mascot life, narration & actions', () => {
 				await expect(news.getByRole('link', { name: 'National Scholarship for Doctoral Students' })).toBeVisible();
 				await page.evaluate("document.querySelector('.news-toggle').click(); true");
 				const scholarships = news.locator('li').filter({ has: page.getByRole('link', { name: /Scholarship/ }) });
-				// The national scholarship, first-class graduate scholarship, and honor share one entry.
-				await expect(scholarships.first()).toHaveText(/2026 · Dec\s*Received the National Scholarship for Doctoral Students, the First-Class Graduate Scholarship, and the Outstanding Graduate Student Cadre honor from Jiangsu University for 2025–2026\./);
-				await expect(scholarships.nth(2)).toHaveText(/2024 · Dec\s*Received the First-Class Graduate Scholarship from Jiangsu University and the Outstanding Graduate Student Cadre honor from the School of Computer Science and Communication Engineering, Jiangsu University for 2023–2024\./);
+				// The national scholarship, first-class doctoral scholarship, and honor share one entry.
+				await expect(scholarships.first()).toHaveText(/2026 · Dec\s*Received the National Scholarship for Doctoral Students, the First-Class Scholarship for Doctoral Students, and the Outstanding Graduate Student Cadre honor from Jiangsu University for 2025–2026\./);
+				await expect(scholarships.nth(2)).toHaveText(/2024 · Dec\s*Received the First-Class Scholarship for Doctoral Students from Jiangsu University and the Outstanding Graduate Student Cadre honor from the School of Computer Science and Communication Engineering, Jiangsu University for 2023–2024\./);
 				await expect(scholarships.locator('time')).toHaveText(['2026 · Dec', '2025 · Dec', '2024 · Dec']);
 				const competitions = news.locator('li').filter({ hasText: 'team leader and primary contributor' });
 				await expect(competitions.locator('time')).toHaveText(['2025', '2023']);

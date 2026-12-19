@@ -18,8 +18,8 @@ test('awards group scholarships and competition prizes with their correct years'
     '2026', '2025–2026', '2024–2025', '2023–2024'
   ]);
   await expect(scholarships.locator('.award-title')).toHaveText([
-    'National Scholarship for Doctoral Students', 'First-Class Graduate Scholarship',
-    'Second-Class Graduate Scholarship', 'First-Class Graduate Scholarship'
+    'National Scholarship for Doctoral Students Top 3% nationwide', 'First-Class Scholarship for Doctoral Students',
+    'Second-Class Scholarship for Doctoral Students', 'First-Class Scholarship for Doctoral Students'
   ]);
   await expect(competitions.locator('.date')).toHaveText(['2025', '2023']);
   await expect(competitions.locator('.award-title')).toHaveText(['National First Prize', 'National First Prize']);

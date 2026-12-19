@@ -141,7 +141,7 @@ function Scholarship({ item }) {
 	return <li class={item.featured ? 'scholarship-featured' : undefined} data-yo-say={item.yoHint}>
 		{item.featured && <ScholarshipMark />}
 		{item.issuer ? <span class="scholarship-meta">{date}<span class="scholarship-issuer">{item.issuer}</span></span> : date}
-		<h4 class="award-title"><ScholarshipTitle title={item.title} /></h4>
+		<h4 class="award-title"><ScholarshipTitle title={item.title} />{item.distinction && <>{' '}<span class="award-distinction">{item.distinction}</span></>}</h4>
 	</li>;
 }
 

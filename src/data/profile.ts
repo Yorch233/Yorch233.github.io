@@ -24,6 +24,7 @@ export interface Award {
   date: string;
   yoHint: string;
   title: string;
+  distinction?: string;
   competition?: string;
   competitionChinese?: string;
   category?: string;
@@ -128,7 +129,7 @@ export default {
     {
       "date": "2026 · Dec",
       "dateTime": "2026-12",
-      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students, a first-class graduate scholarship, and the Outstanding Graduate Student Cadre honor for 2025–2026.",
+      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students, a first-class doctoral scholarship, and the Outstanding Graduate Student Cadre honor for 2025–2026.",
       "awardId": ["doctoral-national-scholarship-2026", "graduate-scholarship-2025-2026", "outstanding-graduate-cadre-2025-2026"]
     },
     {
@@ -149,7 +150,7 @@ export default {
     {
       "date": "2025 · Dec",
       "dateTime": "2025-12",
-      "yoHint": "Qing received a second-class graduate scholarship and the Outstanding Graduate Student Cadre honor for 2024–2025.",
+      "yoHint": "Qing received a second-class doctoral scholarship and the Outstanding Graduate Student Cadre honor for 2024–2025.",
       "awardId": ["graduate-scholarship-2024-2025", "outstanding-graduate-cadre-2024-2025"]
     },
     {
@@ -166,7 +167,7 @@ export default {
     {
       "date": "2024 · Dec",
       "dateTime": "2024-12",
-      "yoHint": "Qing received a first-class graduate scholarship and the Outstanding Graduate Student Cadre honor for 2023–2024.",
+      "yoHint": "Qing received a first-class doctoral scholarship and the Outstanding Graduate Student Cadre honor for 2023–2024.",
       "awardId": ["graduate-scholarship-2023-2024", "outstanding-graduate-cadre-2023-2024"]
     },
     {
@@ -247,16 +248,17 @@ export default {
       "kind": "scholarship",
       "featured": true,
       "date": "2026",
-      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students.",
-      "title": "National Scholarship for Doctoral Students"
+      "yoHint": "Qing received the 2026 National Scholarship for Doctoral Students, awarded to the top 3% nationwide.",
+      "title": "National Scholarship for Doctoral Students",
+      "distinction": "Top 3% nationwide"
     },
     {
       "id": "graduate-scholarship-2025-2026",
       "kind": "scholarship",
       "issuer": "Jiangsu University",
       "date": "2025–2026",
-      "yoHint": "Qing received a first-class graduate scholarship for 2025–2026.",
-      "title": "First-Class Graduate Scholarship"
+      "yoHint": "Qing received a first-class doctoral scholarship for 2025–2026.",
+      "title": "First-Class Scholarship for Doctoral Students"
     },
     {
       "id": "outstanding-graduate-cadre-2025-2026",
@@ -285,8 +287,8 @@ export default {
       "kind": "scholarship",
       "issuer": "Jiangsu University",
       "date": "2024–2025",
-      "yoHint": "Qing received a second-class graduate scholarship for 2024–2025.",
-      "title": "Second-Class Graduate Scholarship"
+      "yoHint": "Qing received a second-class doctoral scholarship for 2024–2025.",
+      "title": "Second-Class Scholarship for Doctoral Students"
     },
     {
       "id": "outstanding-graduate-cadre-2024-2025",
@@ -301,8 +303,8 @@ export default {
       "kind": "scholarship",
       "issuer": "Jiangsu University",
       "date": "2023–2024",
-      "yoHint": "Qing received a first-class graduate scholarship for 2023–2024.",
-      "title": "First-Class Graduate Scholarship"
+      "yoHint": "Qing received a first-class doctoral scholarship for 2023–2024.",
+      "title": "First-Class Scholarship for Doctoral Students"
     },
     {
       "id": "outstanding-graduate-cadre-2023-2024",

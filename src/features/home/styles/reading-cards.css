@@ -219,6 +219,11 @@ html[data-theme=dark] .home-ref .scholarship-list {
   margin: 8px 0 0; color: var(--ink);
   font: var(--font-heading) var(--text-2)/1.4 var(--display); text-wrap: balance;
 }
+.home-ref .award-distinction {
+  display: block; margin-top: 7px; color: var(--certificate-accent);
+  font: var(--font-ui) var(--text-1)/1.35 var(--sans);
+  letter-spacing: .015em; white-space: nowrap;
+}
 .home-ref .scholarship-list > .scholarship-featured {
   grid-column: 1 / -1; position: relative; isolation: isolate; overflow: hidden;
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'date title mark';
@@ -239,7 +244,7 @@ html[data-theme=dark] .home-ref .scholarship-list {
   font-variant-numeric: tabular-nums; letter-spacing: -.04em;
 }
 .home-ref .scholarship-featured :is(.award-title, .award-static-title) {
-  grid-area: title; max-width: 25ch; margin: 0; color: var(--certificate-title, var(--ink));
+  grid-area: title; max-width: 34ch; margin: 0; color: var(--certificate-title, var(--ink));
   font-size: var(--text-3); line-height: 1.3; letter-spacing: -.015em;
 }
 .home-ref .scholarship-mark { grid-area: mark; width: 78px; height: auto; color: var(--certificate-accent); opacity: .8; }
