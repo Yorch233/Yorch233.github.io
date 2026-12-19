@@ -16,9 +16,10 @@
 }
 html.js .page-loader:not([hidden]) { display: grid; }
 .page-loader--home {
-  background: rgb(32 50 78 / .16);
-  -webkit-backdrop-filter: blur(8px) saturate(1.08);
-  backdrop-filter: blur(8px) saturate(1.08);
+  background-color: rgb(32 50 78 / .11);
+  background-image: radial-gradient(ellipse at center, rgb(255 255 255 / .14) 0%, rgb(255 255 255 / .06) 28%, transparent 68%);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08) brightness(1.06);
+  backdrop-filter: blur(8px) saturate(1.08) brightness(1.06);
 }
 .page-loader--demo,
 .page-loader-boot { background: #fff; }
@@ -86,13 +87,15 @@ html:not(.is-loader-boot) .page-loader-boot .page-loader-spinner { animation-pla
   margin-top: 24px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(45 80 121 / .25);
+  background: rgb(28 54 86 / .38);
+  box-shadow: 0 1px 5px rgb(19 42 70 / .18), inset 0 1px 1px rgb(255 255 255 / .16);
 }
 /* The loader script raises --loader-progress (0 to 1) as the first screen's
    fonts and images settle; readiness completes the bar. */
 .page-loader-progress > span {
   position: absolute;
   inset: 0;
+  box-shadow: 0 0 8px rgb(255 255 255 / .72);
   border-radius: inherit;
   background: #fff;
   transform: scaleX(calc(.12 + .78 * var(--loader-progress, 0)));

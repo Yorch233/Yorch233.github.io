@@ -34,8 +34,8 @@ for (const path of ['/', '/RSB/', '/CoF/']) {
 			const clouds = page.locator('html.is-loading .home-clouds-mist');
 			await expect(clouds).toHaveCSS('opacity', '1');
 			await expect(clouds.locator('.home-clouds-mist-track')).toHaveCSS('animation-name', 'foreground-cloud-drift');
-			await expect(loader).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.08)');
-			await expect(loader).toHaveCSS('background-color', 'rgba(32, 50, 78, 0.16)');
+			await expect(loader).toHaveCSS('backdrop-filter', 'blur(8px) saturate(1.08) brightness(1.06)');
+			await expect(loader).toHaveCSS('background-color', 'rgba(32, 50, 78, 0.11)');
 			await expect(page.locator('.home-clouds-track')).toHaveCSS('animation-name', 'sky-drift');
 			await expect(loader.locator('.page-loader-boot')).toBeHidden();
 			await expect(loader.locator('.page-loader-avatar img')).toHaveCount(1);
@@ -158,7 +158,7 @@ test('the returning homepage loader shows its portrait before other images arriv
 		const loader = page.locator('.page-loader');
 		const avatar = loader.locator('.page-loader-avatar img');
 		await expect(loader.locator('.page-loader-progress')).toBeVisible();
-		await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(168, 197, 221)');
+		await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(252, 251, 248)');
 		await expect(avatar).toBeVisible();
 		await expect(avatar).toHaveJSProperty('complete', true);
 		expect(await avatar.evaluate((image: HTMLImageElement) => image.currentSrc.startsWith('data:image/avif;') && image.naturalWidth > 0)).toBe(true);
