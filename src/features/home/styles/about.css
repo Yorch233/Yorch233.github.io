@@ -438,7 +438,7 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   .home-ref .about-bio-full > p:first-child .research-term-head { white-space: normal; }
 }
 .home-ref .research-term-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-inline-end: .3em; fill: currentColor; vertical-align: -.16em; }
-.home-ref .about-biography p { margin: 0; font-size: var(--text-2); font-weight: var(--font-body); line-height: 1.7; text-wrap: pretty; }
+.home-ref .about-biography p { margin: 0; font-size: var(--text-2); font-weight: var(--font-body); line-height: 1.7; text-align: start; text-wrap: pretty; hyphens: none; overflow-wrap: break-word; }
 
 @media (min-width: 961px) {
   .home-ref .layout:has(.home-hero) { padding-bottom: 0; grid-template-rows: auto; }

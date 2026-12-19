@@ -255,7 +255,7 @@ position: relative; display: grid; grid-template-columns: 1fr auto; align-items:
 }
 
 :is(.rsb-abstract, .cof-abstract) {
-grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 0; text-align: left; text-wrap: pretty; line-height: 1.8;
+grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 0; text-align: start; text-wrap: pretty; hyphens: none; overflow-wrap: break-word; line-height: 1.8;
 }
 
 :is(.rsb-abstract, .cof-abstract):hover {
@@ -292,10 +292,6 @@ display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-s
 :is(.rsb-highlight, .cof-highlight),
 :is(.rsb-issue, .cof-issue) {
 margin-right: 0;
-}
-
-:is(.rsb-issue, .cof-issue) {
-	margin-right: 6px;
 }
 
 :is(.rsb-abstract-wrap, .cof-abstract-wrap):hover :is(.rsb-highlight, .cof-highlight) {

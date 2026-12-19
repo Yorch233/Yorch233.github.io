@@ -124,7 +124,7 @@ html:not(.home-hydrated) .home-ref :is(.yo-companion, .theme-toggle) { display: 
 .home-ref .home-static-section { scroll-margin-top: 100px; padding: var(--panel-inset); border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--surface); box-shadow: var(--home-shadow); line-height: 1.7; overflow-wrap: anywhere; }
 .home-ref .home-static-section h2 { margin: 0 0 20px; font: var(--font-heading) var(--text-4)/1.25 var(--display); }
 .home-ref .home-static-section h3 { margin: 0; font: var(--font-heading) var(--text-3)/1.3 var(--display); }
-.home-ref .home-static-section p { margin: 8px 0; }
+.home-ref .home-static-section p { margin: 8px 0; text-align: start; text-wrap: pretty; hyphens: none; overflow-wrap: break-word; }
 .home-ref .home-static-section pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 monospace; }
 .home-ref .home-static-section a { color: var(--accent); }
 .home-ref .home-static-section summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
