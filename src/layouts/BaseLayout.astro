@@ -116,7 +116,6 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		</script>}
 		<link rel="icon" href={siteConfig.logo.favicon} type="image/svg+xml" />
 		<link rel="apple-touch-icon" href={siteConfig.logo.touchIcon} sizes="180x180" />
-		{isHome && <link rel="preload" href={profile.avatarSmall} imagesrcset={profile.avatarSrcset} imagesizes={profile.avatarSizes} as="image" />}
 		<link rel="preload" href="/fonts/MiSans-Latin-VF.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="license" href="/fonts/MiSans-License.pdf" title="MiSans font license" />
 		<title>{title}</title>

@@ -241,7 +241,7 @@ if (chromium && CSS.supports('backdrop-filter', 'url(#lens)')) {
 		lenses.forEach((lens, element) => {
 			if (!element.isConnected || !useLens(element)) release(element, lens);
 		});
-		document.querySelectorAll('.home-ref :is(.floating-capsule, .home-nav-glass, .home-reading-card), .demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule').forEach(element => {
+		document.querySelectorAll('.home-ref :is(.floating-capsule, .home-nav-glass, .home-reading-card), .demo-return .floating-capsule, .demo-section-toggle.floating-capsule').forEach(element => {
 			if (!useLens(element) || lenses.has(element)) return;
 			const headerCapsule = element.matches('.home-ref .topbar .identity-nav');
 			const region = headerCapsule

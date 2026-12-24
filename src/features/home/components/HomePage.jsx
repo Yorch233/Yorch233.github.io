@@ -46,15 +46,7 @@ const loadYo = () => {
 	}));
 };
 
-let contactDialogModule = null;
-let contactDialogPromise = null;
-const loadContactDialog = () => {
-	if (contactDialogModule) return Promise.resolve(contactDialogModule);
-	return (contactDialogPromise ??= import('./ContactDialog.jsx').then(mod => {
-		contactDialogModule = mod.default;
-		return contactDialogModule;
-	}));
-};
+const loadContactDialog = () => import('./ContactDialog.jsx');
 
 function ArrowLeftIcon() {
 	return <svg class="ui-icon icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="arrow-left" data-state="auto">
@@ -68,8 +60,8 @@ export default function HomePage({ initialSection = '' }) {
 	const [section, setSection] = useState(initialSection);
 	const [cards, setCards] = useState(() => cardsModule);
 	const [YoStage, setYoStage] = useState(() => yoModule);
-	const [ContactDialog, setContactDialog] = useState(() => contactDialogModule);
-	const [contactTrigger, setContactTrigger] = useState(null);
+	const [dialog, setDialog] = useState(null);
+	const dialogRequest = useRef(0);
 	const [readingState, setReadingState] = useState(() => copyReadingState());
 	const readingRef = useRef(readingState);
 	const entries = useRef(new Map());
@@ -114,9 +106,15 @@ export default function HomePage({ initialSection = '' }) {
 		return () => { active = false; };
 	}, [topic, cards]);
 
-	const openContact = useCallback(trigger => {
-		setContactTrigger(trigger);
-		if (!contactDialogModule) loadContactDialog().then(mod => setContactDialog(() => mod));
+	// Only the latest activation may present a modal, even if imports finish out of order.
+	const openDialog = useCallback(async (trigger, load, paper, fallback) => {
+		const request = ++dialogRequest.current;
+		try {
+			const { default: Dialog } = await load();
+			if (request === dialogRequest.current && trigger.isConnected) setDialog({ Dialog, trigger, paper });
+		} catch {
+			if (request === dialogRequest.current && trigger.isConnected) fallback();
+		}
 	}, []);
 
 	// Prefetch reading cards on navigation intent or browser idle so switching
@@ -125,7 +123,7 @@ export default function HomePage({ initialSection = '' }) {
 		let active = true;
 		let idle = 0;
 		const prefetchCards = () => { if (!cardsModule) loadCards().then(mod => { if (active) setCards(mod); }); };
-		const prefetchContact = () => { if (!contactDialogModule) loadContactDialog().then(mod => { if (active) setContactDialog(() => mod); }); };
+		const prefetchContact = () => loadContactDialog().catch(() => {});
 		const onIntent = event => {
 			if (event.target?.closest?.('.contact-trigger')) prefetchContact();
 			else if (event.target?.closest?.('.toplink[href]')) prefetchCards();
@@ -211,6 +209,8 @@ export default function HomePage({ initialSection = '' }) {
 		});
 	}, [cancelRestore, clearFeedback, focusEntry]);
 	const open = useCallback((id, writeHistory = true, focus = true, landing = null) => {
+		dialogRequest.current++;
+		setDialog(null);
 		const destination = topicFor(id)?.id ?? null;
 		const next = destination === 'about' ? null : destination;
 		if (!restoring.current) saveCurrent();
@@ -302,7 +302,7 @@ export default function HomePage({ initialSection = '' }) {
 			if (!link || link.target || link.hasAttribute('download')) return;
 			if (link.matches('.contact-trigger')) {
 				event.preventDefault();
-				openContact(link);
+				openDialog(link, loadContactDialog, null, () => location.assign(link.href));
 				return;
 			}
 			if (link.origin !== location.origin || link.hash) return;
@@ -346,7 +346,7 @@ export default function HomePage({ initialSection = '' }) {
 			cancelRestore();
 			cancelAnimationFrame(focusFrame.current);
 		};
-	}, [cancelRestore, open, openContact, restoreEntry, saveCurrent]);
+	}, [cancelRestore, open, openDialog, restoreEntry, saveCurrent]);
 
 	// Keep the static fallback visible on direct reading routes until the
 	// dynamic card chunk resolves, then switch over cleanly without a blank frame.
@@ -377,8 +377,8 @@ export default function HomePage({ initialSection = '' }) {
 
 	useEffect(() => {
 		const trigger = document.querySelector('.contact-trigger');
-		if (trigger) trigger.setAttribute('aria-expanded', contactTrigger ? 'true' : 'false');
-	}, [contactTrigger]);
+		if (trigger) trigger.setAttribute('aria-expanded', dialog && !dialog.paper ? 'true' : 'false');
+	}, [dialog]);
 
 	useEffect(() => {
 		const meta = homePageMeta(section);
@@ -402,7 +402,7 @@ export default function HomePage({ initialSection = '' }) {
 						<div class="home-reading-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
 						<a class="home-reading-close" href="/" data-yo-say="Back to Qing's introduction. I'll come along!"><ArrowLeftIcon />Home</a>
 					</header>
-					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
+					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card openDialog={openDialog} expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>
 				</article>
 			</> : <div class="home-overview">
@@ -410,6 +410,6 @@ export default function HomePage({ initialSection = '' }) {
 			</div>}
 		</div>
 		{YoStage && <YoStage topic={topic} topicLine={selected?.line} compactScreen={compactScreen} clearSignal={clearSignal} />}
-		{contactTrigger && ContactDialog && <ContactDialog trigger={contactTrigger} onClose={() => setContactTrigger(null)} />}
+		{dialog && <dialog.Dialog trigger={dialog.trigger} paper={dialog.paper} onClose={() => setDialog(null)} />}
 	</>;
 }

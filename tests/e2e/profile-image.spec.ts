@@ -20,3 +20,16 @@ for (const [width, dpr, expected] of [[1280, 1, '384'], [1280, 2, '768'], [375, 
     await context.close();
   });
 }
+
+test('a direct publications visit only requests the hero portrait on navigation to About', async ({ page }) => {
+  const portraits: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/profile/about-reference-portrait-')) portraits.push(request.url());
+  });
+  await page.goto('/publications');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+  expect(portraits).toHaveLength(0);
+  await page.locator('.toplink[href="/about"]').click();
+  await expect(page.locator('.about-portrait img')).toBeVisible();
+  await expect.poll(() => portraits.length).toBeGreaterThan(0);
+});

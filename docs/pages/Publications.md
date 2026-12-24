@@ -5,6 +5,8 @@
 [`publications.ts`](../../src/data/publications.ts) owns the title, author
 data, venue, abstract, resource URLs, and citation strings.
 
+- [Publication resources](../../src/features/home/publication-resources.ts) supplies
+  the same ordered links to the island and the static fallback.
 - Show the year and venue tag above title, authors, bibliographic details,
   and TLDR. Use the inline Expand and Collapse text controls to reveal and hide
   the full abstract. Preserve raw copy and keep long titles readable.

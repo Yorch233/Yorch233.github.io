@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { publications } from '@/data/publications';
 import { denoiseSamples } from '@/features/demo/data/cof-audio';
 import { expect, seenWelcome, test } from './helpers';
 
@@ -364,4 +365,35 @@ test.describe('Reading and audio recovery', () => {
 			release();
 		}
 	});
+});
+
+test('an unavailable citation chunk leaves the selected paper’s BibTeX readable', async ({ page }) => {
+	await page.route('**/CitationDialog*.j*', route => route.abort());
+	await openHome(page);
+	const paper = page.locator('.pub').first();
+	await paper.locator('.link-pill-copy').click();
+	await expect(paper.getByRole('status')).toContainText('Copy BibTeX below');
+	await expect(paper.locator('pre')).toHaveText(publications[0]!.bibtex);
+});
+
+test('a delayed citation cannot cover a newer contact dialog', async ({ page }) => {
+	let release!: () => void;
+	const pending = new Promise<void>(resolve => { release = resolve; });
+	await page.route('**/CitationDialog*.j*', async route => {
+		await pending;
+		await route.continue();
+	});
+	await openHome(page);
+	const request = page.waitForRequest('**/CitationDialog*.j*');
+	await page.locator('.link-pill-copy').first().click();
+	await request;
+	await page.locator('.contact-trigger:visible').first().click();
+	await expect(page.locator('.contact-dialog[open]')).toBeVisible();
+	const loaded = page.waitForResponse('**/CitationDialog*.j*');
+	release();
+	await loaded;
+	await page.waitForFunction(() => !!customElements.get('ui-tabs'));
+	await page.keyboard.press('Escape');
+	await expect(page.locator('dialog[open]')).toHaveCount(0);
+	await expect(page.locator('.contact-trigger:visible').first()).toBeFocused();
 });

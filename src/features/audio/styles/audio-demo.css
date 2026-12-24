@@ -1,10 +1,10 @@
 .audio-demo-island {
-display: grid; gap: 48px; margin-top: 32px; min-width: 0;
+display: grid; gap: var(--space-8); margin-top: var(--space-5); min-width: 0;
 }
 
 /* In-card controls: the sampling-budget, Visualization and View switches are
    SegmentedToggle fields. */
-.audio-group-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.audio-group-controls { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 
 .audio-group {
 position: relative; margin: 0; padding: 0; min-width: 0;
@@ -15,13 +15,13 @@ content: none;
 }
 
 .audio-group-header {
-display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 0 20px;
+display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 0 0 var(--space-3);
 }
 
 .dataset-heading {
 	display: flex;
 	align-items: center;
-	gap: 14px;
+	gap: var(--space-2);
 	min-width: 0;
 }
 
@@ -37,7 +37,7 @@ display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: var(--space-1);
 }
 
 .dataset-title {
@@ -68,7 +68,7 @@ background: transparent; color: var(--muted); font-weight: 330;
 	position: relative;
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 24px;
+	gap: var(--space-4);
 	margin-top: 0;
 	padding: 0;
 	box-sizing: border-box;
@@ -86,7 +86,7 @@ background: transparent; color: var(--muted); font-weight: 330;
 .sample-jump {
 	display: none;
 	grid-template-columns: 1fr;
-	gap: 6px;
+	gap: var(--space-1);
 	min-width: 0;
 }
 
@@ -97,10 +97,10 @@ background: transparent; color: var(--muted); font-weight: 330;
 .sample-jump-row {
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: var(--space-2);
 	width: 100%;
 	min-height: 44px;
-	padding: 8px 12px;
+	padding: var(--space-1) var(--space-2);
 	border: 0;
 	border-radius: var(--nested-radius, 14px);
 	color: var(--ink);
@@ -166,14 +166,14 @@ background: transparent; color: var(--muted); font-weight: 330;
 .audio-actions {
 	display: grid;
 	grid-template-columns: 1fr 2fr 1fr;
-	gap: 12px;
+	gap: var(--space-2);
 	align-items: center;
-	margin-top: 14px;
+	margin-top: var(--space-2);
 }
 
 .audio-nav-btn,
 .audio-show-more {
-width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 999px; font: 520 var(--text-1)/1.4 var(--display); cursor: pointer; transition: background 160ms ease, transform 160ms ease;
+width: 100%; min-height: 48px; padding: var(--space-2) var(--space-3); border: 0; border-radius: 999px; font: 520 var(--text-1)/1.4 var(--display); cursor: pointer; transition: background 160ms ease, transform 160ms ease;
 }
 
 .audio-nav-btn {
@@ -202,11 +202,11 @@ transform: translateY(-1px);
 /* Segmented field: an icon + label before a flat segmented capsule. The tinted
    track carries a solid white thumb that slides between the options. */
 .segmented-field {
-display: inline-flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 38px; flex-shrink: 0;
+display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: 38px; flex-shrink: 0;
 }
 
 .segmented-field-label {
-display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-1); font-weight: 380; color: var(--muted);
+display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-1); font-weight: 380; color: var(--muted);
 }
 
 .segmented-field-label .ui-icon { width: 17px; height: 17px; }
@@ -223,8 +223,8 @@ transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.25, 1), width 0.28s cubic-b
 
 .segmented-option {
 position: relative; z-index: 1; border: 0; min-height: 32px; background: transparent; color: var(--muted);
-font: 450 var(--text-1)/1.4 var(--sans); padding: 5px 14px; border-radius: 999px; cursor: pointer;
-display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+font: 450 var(--text-1)/1.4 var(--sans); padding: 5px var(--space-2); border-radius: 999px; cursor: pointer;
+display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); white-space: nowrap;
 transition: color 160ms ease;
 }
 
@@ -239,7 +239,7 @@ transition: color 160ms ease;
 }
 
 .wave-compare {
-background: var(--reading-surface); border-radius: var(--panel-radius); padding: 24px; box-shadow: var(--shadow-soft); border: 0; display: flex; flex-direction: column; gap: 20px; min-width: 0; max-width: 100%;
+background: var(--reading-surface); border-radius: var(--panel-radius); padding: var(--panel-inset); box-shadow: var(--shadow-soft); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
 }
 
 .wave-compare:hover {
@@ -273,7 +273,7 @@ box-shadow: var(--shadow-soft);
 .wave-header {
 	display: flex;
 	justify-content: space-between;
-	gap: 18px;
+	gap: var(--space-3);
 	align-items: center;
 	flex-wrap: wrap;
 	/* 44px option + 8px segmented-track padding: cards on single-budget RSB
@@ -282,7 +282,7 @@ box-shadow: var(--shadow-soft);
 }
 
 .wave-description {
-display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; font-size: var(--text-1); color: var(--ink); font-weight: 380; min-width: 0;
+display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex-wrap: wrap; font-size: var(--text-1); color: var(--ink); font-weight: 380; min-width: 0;
 }
 
 .wave-desc-item {
@@ -302,8 +302,8 @@ display: flex; flex-direction: column; align-items: start; gap: 4px; min-width: 
 	color: #ffffff;
 	font-size: var(--text-1);
 	line-height: 1.4;
-	padding: 8px 10px;
-	border-radius: 8px;
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-s);
 	min-width: 280px;
 	max-width: 360px;
 	box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
@@ -341,11 +341,11 @@ color: var(--ink); font-weight: 380; overflow-wrap: anywhere;
 }
 
 .method-list {
-display: flex; align-items: center; flex-wrap: wrap; gap: 16px; padding: 0; min-width: 0; max-width: 100%;
+display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: 0; min-width: 0; max-width: 100%;
 }
 
 .method-group {
-display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0;
+display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); min-width: 0;
 }
 
 .method-group-primary {
@@ -357,7 +357,7 @@ flex: 1 1 400px; min-width: 0;
 }
 
 .method-group-scroll {
-display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 4px; max-width: 100%; min-width: 0; overflow: visible;
+display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); padding: 4px; max-width: 100%; min-width: 0; overflow: visible;
 }
 
 @media (min-width: 961px) {
@@ -457,8 +457,8 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.
 	color: #ffffff;
 	font-size: var(--text-1);
 	line-height: 1.4;
-	padding: 8px 10px;
-	border-radius: 8px;
+	padding: var(--space-1) var(--space-2);
+	border-radius: var(--radius-s);
 	min-width: min(260px, calc(100vw - 24px));
 	max-width: min(320px, calc(100vw - 24px));
 	box-shadow: 0 12px 24px rgba(15, 23, 42, 0.2);
@@ -487,7 +487,7 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.
 }
 
 .wave-panel {
-background: var(--panel-surface); border-radius: var(--nested-radius); padding: 20px; border: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 100%;
+background: var(--panel-surface); border-radius: var(--nested-radius); padding: var(--space-3); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
 }
 
 .wave-panel:hover {
@@ -495,11 +495,11 @@ box-shadow: none;
 }
 
 .wave-panel-header {
-display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);
 }
 
 .wave-panel-actions {
-display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
+display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; min-width: 0;
 }
 
 .wave-panel-title {
@@ -508,11 +508,11 @@ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;
 	color: var(--ink);
 	display: flex;
 	flex-wrap: wrap;
-	gap: 14px;
+	gap: var(--space-2);
 }
 
 .legend-item {
-display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: 450 var(--text-1)/1.4 var(--sans); cursor: pointer; transition: opacity 160ms ease;
+display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--ink); font: 450 var(--text-1)/1.4 var(--sans); cursor: pointer; transition: opacity 160ms ease;
 }
 
 .legend-swatch {
@@ -900,7 +900,7 @@ color: var(--accent); transform: translateY(-1px);
 }
 
 .progress-row {
-display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto 44px 44px; align-items: center; gap: 8px; padding: 0;
+display: grid; grid-template-columns: 44px auto minmax(0, 1fr) auto 44px 44px; align-items: center; gap: var(--space-2); padding: 0;
 }
 
 .progress-play,
@@ -995,7 +995,7 @@ border-radius: 50%;
 }
 
 .volume-popover {
-position: absolute; bottom: 52px; right: 0; background: var(--surface); border-radius: var(--radius-m); box-shadow: var(--shadow-soft); padding: 12px; width: 76px; opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.9); transform-origin: bottom right; transition: opacity 0.2s ease, transform 0.44s cubic-bezier(0.3, 1.35, 0.5, 1), visibility 0.2s ease; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 8px;
+position: absolute; bottom: 52px; right: 0; background: var(--surface); border-radius: var(--radius-m); box-shadow: var(--shadow-soft); padding: var(--space-2); width: 76px; opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.9); transform-origin: bottom right; transition: opacity 0.2s ease, transform 0.44s cubic-bezier(0.3, 1.35, 0.5, 1), visibility 0.2s ease; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
 }
 
 /* Damped spring: the popover rises with a slight overshoot and settles. The
@@ -1101,7 +1101,7 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 
 .simple-table th,
 .simple-table td {
-	padding: 10px 12px;
+	padding: var(--space-2);
 	border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 	text-align: left;
 	vertical-align: middle;
@@ -1197,14 +1197,14 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 .audio-demo-island .audio-show-more:hover { background: var(--accent-deep); }
 .audio-demo-island .audio-nav-btn:active { transform: translateY(1px); }
 .audio-demo-island .method-tip-global { z-index: 60; min-width: 0; max-width: min(320px, calc(100vw - 24px)); }
-.audio-demo-island .simple-table-wrap { border-radius: var(--radius-m); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
+.audio-demo-island .simple-table-wrap { border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
 
 /* Visualization-off list: a compact spreadsheet. The sample column stays
    pinned and whole (no character wrapping); method columns hold one audio
    player each; odd rows get a whisper of tint. */
 .audio-demo-island .simple-table th {
 	background: var(--card-head);
-	padding: 12px 14px;
+	padding: var(--space-2);
 	font-size: 12px;
 	font-weight: 520;
 	letter-spacing: 0.05em;
@@ -1213,7 +1213,7 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 	white-space: nowrap;
 }
 
-.audio-demo-island .simple-table td { padding: 10px 14px; }
+.audio-demo-island .simple-table td { padding: var(--space-2); }
 
 .audio-demo-island .simple-table th:first-child,
 .audio-demo-island .simple-table td:first-child {
@@ -1225,20 +1225,20 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 }
 
 .audio-demo-island .simple-table th:first-child { background: var(--card-head); }
-.audio-demo-island .simple-table th:last-child { padding-right: 6px; white-space: normal; }
+.audio-demo-island .simple-table th:last-child { padding-right: var(--space-1); white-space: normal; }
 .audio-demo-island .simple-table td:first-child { background: var(--reading-surface); }
 
 .audio-demo-island .simple-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--accent) 3%, var(--reading-surface)); }
 .audio-demo-island .simple-table tbody tr:nth-child(even) td:first-child { background: color-mix(in srgb, var(--accent) 3%, var(--reading-surface)); }
 .audio-demo-island .simple-table tbody tr:hover td { background: color-mix(in srgb, var(--accent) 6%, var(--reading-surface)); }
 
-.audio-demo-island .simple-table td.cell-audio { padding-inline: 8px; }
-.audio-demo-island .simple-table td.cell-sample { padding-right: 18px; }
-.audio-demo-island .simple-table td.cell-metric { padding-left: 8px; }
-.audio-demo-island .simple-audio { width: 100%; max-width: 140px; height: 40px; border-radius: 10px; }
+.audio-demo-island .simple-table td.cell-audio { padding-inline: var(--space-1); }
+.audio-demo-island .simple-table td.cell-sample { padding-right: var(--space-3); }
+.audio-demo-island .simple-table td.cell-metric { padding-left: var(--space-1); }
+.audio-demo-island .simple-audio { width: 100%; max-width: 140px; height: 40px; border-radius: var(--radius-s); }
 @media (max-width: 960px) {
   .method-group-secondary { flex-basis: 100%; }
-  .method-group-primary, .method-group-scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: 8px; }
+  .method-group-primary, .method-group-scroll { display: grid; grid-template-columns: repeat(auto-fit, minmax(146px, 1fr)); gap: var(--space-1); }
   .method-chip-wrap { display: flex; width: 100%; min-width: 0; }
   .method-chip { flex: 1; }
   .method-chip .chip-action { margin-left: auto; }
@@ -1247,11 +1247,11 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
   .method-group-primary { grid-template-columns: repeat(2, minmax(146px, 1fr)); }
 }
 @media (max-width: 720px) {
-  .audio-demo-island { gap: 32px; margin-top: 24px; }
-  .audio-group-header { flex-wrap: wrap; gap: 12px; }
+  .audio-demo-island { gap: var(--space-5); margin-top: var(--space-4); }
+  .audio-group-header { flex-wrap: wrap; gap: var(--space-2); }
   .dataset-description, .wave-desc-value { font-size: 13px; } .segmented-field-label { font-size: 12px; }
-  .dataset-heading { gap: 12px; }
-  .dataset-title-row { gap: 6px; }
+  .dataset-heading { gap: var(--space-2); }
+  .dataset-title-row { gap: var(--space-1); }
   .dataset-task, .dataset-count { font-size: 13px; padding-inline: 6px; }
   .audio-group-controls { margin-left: 56px; flex: 1; }
   /* Label and toggle share one line on phones; the toggle stretches to the
@@ -1262,7 +1262,7 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
   /* Options stretch too, or the stretched track leaves dead space after
      the active pill (same treatment as .budget-toggle below). */
   .visual-toggle .segmented-option { flex: 1; }
-  .wave-compare { padding: 16px; gap: 14px; }
+  .wave-compare { gap: var(--space-2); }
   /* The list's scroll-into-view jump lands the card top at the viewport
      top, right under the ~116px floating title capsule; the margin keeps
      the single-line sample header visible after the jump. */
@@ -1270,8 +1270,8 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
   /* Single-line card header: #N, filename, then the metric right-aligned.
      The uppercase labels are dropped on phones -- the values are
      self-explanatory and the sample list above shows the same fields. */
-  .wave-description { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 10px; width: 100%; min-width: 0; }
-  .wave-desc-item { flex-direction: row; align-items: baseline; gap: 6px; }
+  .wave-description { display: flex; align-items: baseline; flex-wrap: nowrap; gap: var(--space-2); width: 100%; min-width: 0; }
+  .wave-desc-item { flex-direction: row; align-items: baseline; gap: var(--space-1); }
   .wave-desc-item:nth-child(2) { flex: 1 1 auto; }
   .wave-desc-tooltip { margin-left: auto; flex: 0 0 auto; }
   .wave-desc-label { display: none; }
@@ -1282,19 +1282,19 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
   .budget-toggle .segmented-field-label { flex-basis: auto; white-space: nowrap; }
   .budget-toggle .segmented-toggle { flex: 1; min-width: 0; }
   .budget-toggle .segmented-option { flex: 1; }
-  .method-list { gap: 8px; }
+  .method-list { gap: var(--space-1); }
   .method-group-label { flex-basis: 100%; padding-left: 4px; font-size: var(--text-1); }
   .method-group-primary, .method-group-scroll { gap: 6px; }
-  .method-chip { min-height: 44px; padding: 8px 10px; gap: 6px; font-size: 12px; }
+  .method-chip { min-height: 44px; padding: var(--space-1) var(--space-2); gap: var(--space-1); font-size: 12px; }
   .method-chip .chip-action { margin-left: auto; }
-  .audio-list { gap: 14px; }
-  .wave-panel { padding: 10px; }
-  .wave-panel-title { gap: 8px; }
+  .audio-list { gap: var(--space-2); }
+  .wave-panel { padding: var(--space-2); }
+  .wave-panel-title { gap: var(--space-1); }
   .wave-panel-actions { width: 100%; }
   .view-toggle { display: flex; flex-wrap: wrap; width: 100%; order: -1; }
   .view-toggle .segmented-field-label { flex-basis: 100%; }
   .view-toggle .segmented-toggle { flex: 1 1 100%; min-width: 0; }
-  .view-toggle-btn { flex: 1; min-width: 0; font-size: 12px; padding-inline: 8px; }
+  .view-toggle-btn { flex: 1; min-width: 0; font-size: 12px; padding-inline: var(--space-1); }
   .view-toggle-btn .ui-icon { display: none; }
   .progress-row { gap: 4px; grid-template-columns: 44px minmax(0, 1fr) 44px 44px; }
   .progress-row > .time-label { grid-row: 2; font-size: var(--text-1); }
@@ -1347,24 +1347,24 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 	   nowrap filenames would push the metric column off-screen at 320px. */
 	grid-template-columns: minmax(0, 1fr);
 	gap: 2px;
-	padding: 6px;
+	padding: var(--space-1);
 	background: var(--reading-surface);
 	border-radius: var(--panel-radius);
 	box-shadow: var(--shadow-soft);
   }
-  .sample-jump-row { border-radius: 10px; }
+  .sample-jump-row { border-radius: var(--radius-s); }
   .audio-list-simple .sample-jump { display: none; }
   /* The sample list owns the group overview on phones; the Show All stack
      would duplicate it. Prev/next stay for consecutive listening. */
   .audio-show-more { display: none; }
-  .audio-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .audio-nav-btn { min-height: 44px; padding: 10px 6px; font-size: 12px; letter-spacing: 0; }
+  .audio-actions { grid-template-columns: 1fr 1fr; gap: var(--space-1); }
+  .audio-nav-btn { min-height: 44px; padding: var(--space-2) var(--space-1); font-size: 12px; letter-spacing: 0; }
   .wave-desc-tip { display: none; }
-  .simple-table td, .simple-table th { padding: 12px; }
+  .simple-table td, .simple-table th { padding: var(--space-2); }
 }
 
 @media (max-width: 480px) {
-  .view-toggle-btn { padding-inline: 6px; gap: 0; }
+  .view-toggle-btn { padding-inline: var(--space-1); gap: 0; }
 }
 /* At 320px the indented group header (200px) only fits the On/Off toggle
    if the Visualization label collapses to its icon; the toggle keeps

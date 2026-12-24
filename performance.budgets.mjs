@@ -57,11 +57,10 @@ export const bundle = {
 	groups: {
 		home: {
 			files: ['index.html', 'about/index.html', 'news/index.html', 'publications/index.html', 'awards/index.html', 'contact/index.html'],
-			// Split YoStage, HomeCards, and CitationDialog into on-demand chunks
-			// with hover/idle prefetch, bringing first-screen JS below the 30 KiB
-			// target and halving prerendered HTML.
+			// Keep the original JS budget for the spring-driven glass selection.
+			// CitationDialog and UI SDK load only on activation.
 			js: { target: 30, gate: 30 },
-			css: { target: 30, gate: 30 },
+			css: { target: 29.5, gate: 29.5 },
 			html: { target: 30, gate: 20 }
 		},
 		demo: {

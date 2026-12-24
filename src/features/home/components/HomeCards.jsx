@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import profile, { awardGroups, summarizeHonorAwards } from '@/data/profile';
 import { mascot } from '@/data/mascot';
+import { publicationResources } from '../publication-resources';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
@@ -110,7 +111,7 @@ export function NewsCard({ expanded: all = false, onExpandedChange: setAll = () 
 			<Timeline id={timelineId} title="" items={items} renderType={item => <NewsKind item={item} />}
 				renderItem={item => <NewsEntry item={item} awards={item.awards} paper={item.paper} />} />
 		</div>
-		{profile.news.length > 4 && <button class="news-toggle" type="button" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
+		{profile.news.length > 4 && <button type="button" class="news-toggle" aria-expanded={all} aria-controls={timelineId} data-yo-say={all ? 'You can tuck the older updates away here.' : 'There’s more! Open this to see the earlier updates.'} onClick={toggle}>
 			{all ? 'Show less' : 'View all news'} <Icon id={all ? 'arrow-up' : 'arrow-down'} />
 		</button>}
 	</>;
@@ -196,49 +197,30 @@ export function AwardsCard() {
 
 function PublicationAbstract({ paper, expanded = false, onExpandedChange }) {
 	const abstractId = useId();
-	const collapsedToggle = useRef(null);
-	const expandedToggle = useRef(null);
-	const toggle = next => {
-		onExpandedChange(paper.slug, next);
-		// The clicked control unmounts with the layout flip; carry focus over.
-		requestAnimationFrame(() => (next ? expandedToggle : collapsedToggle).current?.focus({ preventScroll: true }));
-	};
+	const control = useRef(null);
+	const action = expanded ? 'Collapse' : 'Expand';
+	const toggle = <button type="button" ref={control} class="pub-abstract-toggle" aria-expanded={expanded}
+		aria-controls={abstractId} aria-label={action + ' abstract for ' + paper.slug}
+		data-yo-say={expanded ? 'You can tuck the abstract away again.' : 'Open this to read the complete abstract.'}
+		onClick={() => {
+			onExpandedChange(paper.slug, !expanded);
+			// The control moves to the end of the visible text.
+			requestAnimationFrame(() => control.current?.focus({ preventScroll: true }));
+		}}>{action}</button>;
 	return <>
 		<p class="pub-tldr" data-yo-say="Here is the quick takeaway before the full abstract.">
 			<span class="pub-inline-tag">TLDR</span>{paper.tldr}
-			{!expanded && <button type="button" ref={collapsedToggle} class="pub-abstract-toggle" aria-expanded={false}
-				aria-controls={abstractId} aria-label={'Expand abstract for ' + paper.slug}
-				data-yo-say="Open this to read the complete abstract."
-				onClick={() => toggle(true)}>Expand</button>}
+			{!expanded && toggle}
 		</p>
 		<Collapse open={expanded} id={abstractId} class="pub-abstract">
 			<p class="pub-summary" data-yo-say={paperHints[paper.slug]}><span class="pub-inline-tag">Abstract</span>{paper.abstract}</p>
-			{expanded && <button type="button" ref={expandedToggle} class="pub-abstract-toggle" aria-expanded={true}
-				aria-controls={abstractId} aria-label={'Collapse abstract for ' + paper.slug}
-				data-yo-say="You can tuck the abstract away again."
-				onClick={() => toggle(false)}>Collapse</button>}
+			{expanded && toggle}
 		</Collapse>
 	</>;
 }
 
-let citationDialogModule = null;
-let citationDialogPromise = null;
-const loadCitationDialog = () => {
-	if (citationDialogModule) return Promise.resolve(citationDialogModule);
-	return (citationDialogPromise ??= import('./CitationDialog.jsx').then(mod => {
-		citationDialogModule = mod.default;
-		return citationDialogModule;
-	}));
-};
-
-export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {}) {
-	const [citation, setCitation] = useState(null);
-	const [CitationDialog, setCitationDialog] = useState(() => citationDialogModule);
-	const prefetchCitation = () => { loadCitationDialog().then(mod => setCitationDialog(() => mod)); };
-	const openCitation = (paper, trigger) => {
-		setCitation({ paper, trigger });
-		if (!CitationDialog) prefetchCitation();
-	};
+export function PapersCard({ openDialog, abstracts = {}, onAbstractChange = () => {} } = {}) {
+	const [failed, setFailed] = useState(null);
 	return <>
 		{publications.map((paper) => <article class="pub" key={paper.slug} data-paper={paper.slug} data-yo-say={'Let\'s explore ' + paper.slug + '. Hover a resource to see where it goes.'}>
 			<div class="pub-meta"><span class="pub-year" data-yo-say={'Here’s Qing’s ' + paper.year + ' paper, ' + paper.slug + '.'}>{paper.year}</span><span class="publication-tag" data-yo-say={paper.paper ? 'You can read the published article through the IEEE link below.' : 'This one is available as a preprint on arXiv.'}>{paper.badge}</span></div>
@@ -252,20 +234,21 @@ export function PapersCard({ abstracts = {}, onAbstractChange = () => {} } = {})
 			<PublicationAbstract paper={paper} expanded={abstracts[paper.slug] === true} onExpandedChange={onAbstractChange} />
 			<div class="pub-links">
 				<DemoLink paper={paper} />
-				{paper.paper && <a class="link-pill" href={paper.paper} target="_blank" rel="noopener" aria-label="IEEE" data-yo-say="Open the published paper on IEEE Xplore."><Icon id="ieee" /><span class="compact-action-label">IEEE</span></a>}
-				<a class="link-pill compact-ghost" aria-label="arXiv preprint" title="arXiv preprint" href={paper.arxiv} target="_blank" rel="noopener" data-yo-say={'Read the ' + paper.slug + ' preprint on arXiv.'}><Icon id="arxiv-logo" /><span class="compact-action-label">arXiv</span></a>
-				<a class="link-pill compact-ghost" aria-label="Source code on GitHub" title="Source code on GitHub" href={paper.code} target="_blank" rel="noopener" data-yo-say={'Take a peek at the open-source ' + paper.slug + ' implementation on GitHub!'}><Icon id="github" /><span class="compact-action-label">GitHub</span></a>
-				{paper.huggingface && <a class="link-pill compact-ghost" aria-label="Models on Hugging Face" title="Models on Hugging Face" href={paper.huggingface} target="_blank" rel="noopener" data-yo-say={'Browse the ' + paper.slug + ' models on Hugging Face.'}><Icon id="huggingface" /><span class="compact-action-label">Hugging Face</span></a>}
-				{paper.modelscope && <a class="link-pill compact-ghost" aria-label="Models on ModelScope" title="Models on ModelScope" href={paper.modelscope} target="_blank" rel="noopener" data-yo-say={'The ' + paper.slug + ' models are also on ModelScope.'}><Icon id="modelscope" /><span class="compact-action-label">ModelScope</span></a>}
+				{publicationResources(paper).map(({ href, label, name, icon, hint }) =>
+					<a key={icon} class="link-pill compact-ghost" href={href} target="_blank" rel="noopener"
+						aria-label={name || label} title={name || label} data-yo-say={hint}>
+						<Icon id={icon} /><span class="compact-action-label">{label}</span>
+					</a>)}
 				<button type="button" class="link-pill link-pill-copy compact-ghost" title="Citations" aria-haspopup="dialog"
 					aria-label={'Citations for ' + paper.title} data-yo-say="Choose a BibTeX citation or another format, then copy it for your bibliography."
-					onPointerEnter={prefetchCitation} onFocus={prefetchCitation}
-					onClick={event => openCitation(paper, event.currentTarget)}>
+					onClick={event => openDialog(event.currentTarget, () => import('./CitationDialog.jsx'), paper, () => setFailed(paper.slug))}>
 					<Icon id="quotes" /><span class="compact-action-label">Citations</span>
 				</button>
 			</div>
+			{failed === paper.slug && <div role="status">Citation tools unavailable. Copy BibTeX below.
+				<pre style="white-space:pre-wrap;overflow-wrap:anywhere">{paper.bibtex}</pre>
+			</div>}
 		</article>)}
-		{citation && CitationDialog && <CitationDialog {...citation} onClose={() => setCitation(null)} />}
 	</>;
 }
 

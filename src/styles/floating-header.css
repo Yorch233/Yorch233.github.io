@@ -20,16 +20,13 @@
 	display: flex;
 	align-items: stretch;
 	justify-content: space-between;
-	gap: 16px;
+	gap: var(--space-3);
 	pointer-events: none;
 }
 .demo-floating-header > .floating-capsule {
 	position: relative;
 	isolation: isolate;
 	background: transparent;
-	-webkit-backdrop-filter: none;
-	backdrop-filter: none;
-	box-shadow: inset 2px 3px 8px -4px rgb(255 255 255 / .5), inset -2px -3px 8px -5px rgb(255 255 255 / .2), 0 10px 26px -12px rgb(44 82 130 / .2);
 	min-height: 52px;
 	pointer-events: none;
 	opacity: 0;
@@ -38,6 +35,9 @@
 	transition: transform 260ms cubic-bezier(.22, .68, 0, 1), opacity 180ms ease,
 		visibility 0s 260ms;
 }
+/* The paper scrolls under one frosted surface. Nothing sits behind the capsules
+   and no lens bends their edge: stacked over white paper those layers only gray
+   the text around the header. */
 .demo-floating-header > .floating-capsule::before {
 	content: '';
 	position: absolute;
@@ -48,10 +48,12 @@
 	z-index: -1;
 	border-radius: inherit;
 	pointer-events: none;
-	background: var(--capsule-sheen), var(--capsule-fill);
-	-webkit-backdrop-filter: blur(4px) saturate(1.08);
-	backdrop-filter: var(--glass-refraction, saturate(1)) var(--capsule-blur);
-	transform: scale(calc(1 + var(--glass-flow, 0) * .002), calc(1 - var(--glass-flow, 0) * .004));
+	background: rgb(250 252 255 / .86);
+	-webkit-backdrop-filter: blur(20px) saturate(1.4);
+	backdrop-filter: blur(20px) saturate(1.4);
+}
+body:is(.rsb-body, .cof-body) .demo-floating-header > .floating-capsule {
+	box-shadow: 0 0 0 1px rgb(120 145 176 / .16), 0 8px 24px -10px rgb(35 65 99 / .2);
 }
 .glass-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
 .demo-floating-header > [data-visible="true"] {
@@ -61,14 +63,14 @@
 	transform: translateY(0) scale(1);
 	transition-delay: 0s;
 }
-.demo-title-capsule { flex: 1 1 auto; max-width: 840px; border-radius: 28px; transform-origin: top left; }
+.demo-title-capsule { flex: 1 1 auto; max-width: 840px; border-radius: var(--panel-radius); transform-origin: top left; }
 .demo-resources-capsule { flex-shrink: 0; padding: 5px; transform-origin: top right; }
 .demo-capsule-title {
 	display: grid;
 	gap: 5px;
 	min-width: 0;
 	min-height: 50px;
-	padding: 12px 20px;
+	padding: var(--space-2) var(--space-3);
 	color: var(--ink);
 	font: 450 var(--text-1)/1.4 var(--sans);
 	text-decoration: none;
@@ -80,9 +82,9 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 7px;
+	gap: var(--space-1);
 	min-height: 44px;
-	padding: 8px 12px;
+	padding: var(--space-1) var(--space-2);
 	border-radius: 999px;
 	color: var(--muted);
 	font: 450 var(--text-1)/1.4 var(--sans);
@@ -97,10 +99,10 @@
 /* Phones and short landscape: the title capsule owns a full top row and the
    paper resources float as an icon control in the bottom-right corner. */
 @media (max-width: 959px), (max-height: 599px) {
-	.demo-floating-header { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; left: 12px; right: 12px; gap: 8px; top: max(12px, env(safe-area-inset-top)); }
+	.demo-floating-header { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; left: 12px; right: 12px; gap: var(--space-1); top: max(12px, env(safe-area-inset-top)); }
 	.demo-floating-header > .floating-capsule { min-height: 46px; }
-	.demo-title-capsule { max-width: none; border-radius: 24px; }
-	.demo-capsule-title { width: 100%; min-height: 44px; padding: 10px 16px; gap: 4px; }
+	.demo-title-capsule { max-width: none; border-radius: var(--radius-l); }
+	.demo-capsule-title { width: 100%; min-height: 44px; padding: var(--space-2) var(--space-3); gap: 4px; }
 	.demo-capsule-paper-title { font-size: 13px; }
 	.demo-floating-header > .demo-resources-capsule {
 		position: fixed;
@@ -117,32 +119,14 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.demo-floating-header > .floating-capsule { transform: none; transition: none; }
-	.demo-floating-header > .floating-capsule::before { transform: none; }
 	.demo-floating-header > .demo-resources-capsule:not([data-visible="true"]) { transform: none; }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	.demo-floating-header > .floating-capsule::before { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+/* The build keeps only the unprefixed property, so prefixed-only browsers need
+   the solid surface too. */
+@supports not (backdrop-filter: blur(1px)) {
 	.demo-floating-header > .floating-capsule::before { background: #fff; }
 }
 @media print { .demo-floating-header { display: none; } }
-
-/* Compact screens use native frosted blur instead of an optical lens. */
-@media screen and (max-width: 960px) {
-	.demo-floating-header > .floating-capsule {
-		border-color: rgb(255 255 255 / .72);
-		box-shadow: 0 8px 24px -12px rgb(44 82 130 / .2);
-	}
-	.demo-floating-header > .floating-capsule::after { display: none; }
-	@media not (prefers-reduced-transparency: reduce) {
-		@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-			.demo-floating-header > .floating-capsule::before {
-				background: var(--capsule-sheen), rgb(255 255 255 / .68);
-				-webkit-backdrop-filter: blur(18px) saturate(1.12);
-				backdrop-filter: blur(18px) saturate(1.12);
-				transform: none;
-			}
-		}
-	}
-}

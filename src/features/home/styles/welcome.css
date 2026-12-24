@@ -29,7 +29,7 @@ html[data-theme=dark] .home-ref .yo-welcome-stage::after {
   --yo-glass-rim: var(--surface-popover-rim);
   --yo-glass-shadow: var(--surface-popover-shadow);
   position: relative; isolation: isolate;
-  display: flex; align-items: center; gap: var(--space-3);
+  display: flex; align-items: center; gap: var(--space-2);
   padding: 14px 26px 14px 16px; border-radius: 28px;
   color: var(--ink);
 }

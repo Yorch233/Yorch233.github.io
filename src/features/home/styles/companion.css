@@ -42,6 +42,10 @@ html[data-theme=dark] .home-ref .home-stage .yo-companion-bubble {
 .home-ref .home-stage .yo-companion[data-peeking=true] .yo-companion-avatar { width: 112px; }
 .home-ref .home-stage .yo-companion[data-peeking=true] .yo-companion-bubble { visibility: hidden; pointer-events: none; }
 .home-ref .home-stage .yo-companion-hi { right: calc(100% - 64px); bottom: calc(100% - 8px); }
+/* Keep the greeting out of the reading column on small laptops. */
+@media (min-width: 961px) and (max-width: 1164px) {
+  .home-ref .home-stage .yo-companion-hi { right: var(--space-1); min-width: var(--space-6); min-height: var(--space-6); padding-inline: var(--space-1); }
+}
 .home-ref .home-stage .yo-companion-bubble { pointer-events: auto; }
 .home-ref .home-stage .yo-companion > .yo-dialogue-close { position: absolute; z-index: 2; bottom: 6px; left: calc(50% + 2px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); pointer-events: auto; cursor: pointer; transition: width var(--dur-ui) ease; }
 .home-ref .home-stage .yo-dialogue-close .yo-bye-icon { flex: none; width: 18px; height: 18px; transition: transform var(--dur-ui) ease; }

@@ -46,9 +46,9 @@ loader and cloud decisions below applied.
 | TBT, any page | 100 ms | 0–501 ms | 250 ms | Lighthouse CI |
 | CLS, any page | 0.02 | 0.000 | 0.02 | Lighthouse CI |
 | First-screen transfer, any page | 500 KiB | 398–407 KiB | 500 KiB | Lighthouse CI |
-| First-screen JS, homepage pages (gzip) | 30 KiB | 66.7 KiB | 75 KiB | `check:bundle` |
+| First-screen JS, homepage pages (gzip) | 30 KiB | 66.7 KiB | 30 KiB | `check:bundle` |
 | First-screen JS, paper demos (gzip) | 30 KiB | 9.6 KiB | 30 KiB | `check:bundle` |
-| First-screen CSS (gzip) | 30 KiB | 23.4–24.2 KiB | 30 KiB | `check:bundle` |
+| First-screen CSS (gzip) | 29.5 KiB homepage, 30 KiB elsewhere | 23.4–24.2 KiB | 29.5 KiB homepage, 30 KiB elsewhere | `check:bundle` |
 | HTML (gzip) | 30 KiB | 18.8–26.7 KiB | 32 KiB | `check:bundle` |
 | Continuous keyframes off the compositor | 0 | 1 | 1 | `check:bundle` |
 | Finite keyframes animating layout or paint | 0 | 3 | 3 | `check:bundle` |
@@ -66,15 +66,45 @@ Lighthouse runs each page three times and asserts the median run. Field data
 third-party scripts and has no analytics backend, so a monitoring beacon would
 be a product decision, not an engineering one.
 
+## Homepage component refresh
+
+The production build before the refresh shipped 29.63 KiB JS and 29.58 KiB
+CSS on first load. With the original navigation restored, the build ships
+29.7 KiB JS and 28.9 KiB CSS
+on both the homepage and Publications (gzip, as measured by `check:bundle`).
+Restoring the original glass selection also restores the 30 KiB JS budget.
+The CSS gate remains 29.5 KiB. Keep the shared UI SDK Tabs chunk
+(27.95 KiB gzip) behind Citations and mobile Visualization. Neither focus
+nor hover should request it. A cold citation open now loads 30.84 KiB JS
+including Tabs and FlightDialog, previously 29.78 KiB with Tabs bundled.
+Contact shares FlightDialog and loads no Tabs. The deferred audio island
+and shared tab markup together changed from 19.22 to 19.48 KiB gzip. Opening mobile Visualization adds
+the Tabs runtime once on a cold cache. The selected view starts analysis
+without waiting for that download.
+Keep native dialog behavior and the shared Collapse animation to avoid
+shipping extra SDK controllers for these interactions.
+
+Before the navigation restoration, Lighthouse mobile simulations used compressed static builds, three
+runs per URL. The table gives the median for each metric. Other browser
+tests ran on the same machine, so timing differences include run-to-run
+variation. The hero portrait preload now belongs only to About Me.
+
+| Route | LCP before | LCP after | CLS before / after | Transfer before / after |
+| --- | --- | --- | --- | --- |
+| `/` | 3305 ms | 3156 ms | 0 / 0 | 438.3 / 437.8 KiB |
+| `/publications/` | 3453 ms | 3158 ms | 0 / 0 | 434.8 / 402.9 KiB |
+
+One Publications run recorded a 0.00068 layout shift on the loader portrait.
+
 ## Loading priority
 
 | Tier | Loads | On this site |
 | --- | --- | --- |
 | P0 Critical | with the HTML | the document, the global and page stylesheets, first-screen text, and the embedded loader portrait |
-| P1 High | preloaded | the portrait, the sky panorama and cloud layer, the MiSans font |
+| P1 High | preloaded | the Hero portrait on About Me, the sky panorama and cloud layer, the MiSans font |
 | P2 Normal | after first paint | the homepage island and Yo, theme, navigation glass |
 | P3 Deferred | near the viewport | below-the-fold images, the audio island (`client:visible`) |
-| P4 On demand | after an action | audio samples, narration, the CV and paper PDFs, link preview images |
+| P4 On demand | after an action | citation dialog and UI SDK tabs, audio samples, narration, the CV and paper PDFs, link preview images |
 
 At most one resource claims `fetchpriority="high"` per page, and at most three
 are preloaded; `check:assets` enforces both. Every `<img>` carries `width`

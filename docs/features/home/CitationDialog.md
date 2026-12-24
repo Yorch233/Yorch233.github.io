@@ -2,6 +2,8 @@
 
 Source: [`src/features/home/components/CitationDialog.jsx`](../../../src/features/home/components/CitationDialog.jsx).
 
+- Load the dialog and UI SDK Tabs on activation only. If the chunk fails,
+  keep the paper's BibTeX available inline for manual copying.
 - Use a native modal titled Cite this paper, with focus contained and restored
   to the trigger. Animate from the trigger into the center with a Y-axis turn.
   Close and Escape reverse the flight. Keep a solid reading surface and enough

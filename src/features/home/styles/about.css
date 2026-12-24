@@ -4,7 +4,7 @@
   --about-muted: var(--ink-sky-muted);
   --about-name: var(--ink-sky-strong);
   --about-matte: #f2f2f3;
-  --about-gutter: clamp(22px, 3vw, 36px);
+  --about-gutter: var(--space-6);
   --about-portrait-width: clamp(108px, 12vw, 136px);
   --about-reading-wash: linear-gradient(175deg, rgb(206 230 249 / .84), rgb(224 239 250 / .79) 43%, rgb(228 240 249 / .67) 79%, rgb(225 239 249 / .5));
   display: grid;
@@ -35,7 +35,7 @@ html[data-theme=dark] .home-ref .about-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: clamp(16px, 2vw, 24px);
+  gap: var(--space-3);
   isolation: isolate;
 }
 .home-ref .about-profile::before {
@@ -101,7 +101,7 @@ html[data-theme=dark] .home-ref .about-page {
   /* Anchor the wash to the text rows so it follows wrapping and scrolls with
      the introduction. Soften both axes independently to leave the outer sky visible. */
   .home-ref .home-hero::after {
-    --about-reading-feather-x: 20px;
+    --about-reading-feather-x: var(--space-3);
     --about-reading-feather-top: 34px;
     --about-reading-feather-bottom: 88px;
     content: '';
@@ -156,7 +156,7 @@ html[data-theme=dark] .home-ref .about-page {
   width: 100%;
   text-align: center;
 }
-.home-ref .about-portrait-slot { width: var(--about-portrait-width); margin-bottom: 8px; }
+.home-ref .about-portrait-slot { width: var(--about-portrait-width); margin-bottom: var(--space-2); }
 .home-ref .about-identity { display: grid; justify-items: center; min-width: 0; max-width: 100%; }
 .home-ref .about-name-slot { width: fit-content; }
 .home-ref .about-portrait {
@@ -349,10 +349,10 @@ html[data-theme=dark] .home-ref .about-portrait-face--back {
   padding: 0;
   color: var(--about-name);
   font: var(--font-display) var(--text-6)/1.13 var(--sans);
-  letter-spacing: -.035em;
+  letter-spacing: -.04em;
 }
 .home-ref .about-role {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   color: var(--about-muted);
   font-size: var(--text-2);
   line-height: 1.5;
@@ -365,7 +365,7 @@ html[data-theme=dark] .home-ref .about-portrait-face--back {
   justify-content: center;
   align-items: center;
   gap: 0 18px;
-  margin-top: 8px;
+  margin-top: var(--space-1);
   max-width: 100%;
 }
 /* Contact details are metadata beside the name: quieter than the biography. */
@@ -374,9 +374,9 @@ html[data-theme=dark] .home-ref .about-portrait-face--back {
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   max-width: 100%;
-  min-height: 44px;
+  min-height: var(--target);
   color: var(--about-muted);
   font-size: var(--text-1);
   font-weight: var(--font-ui);
@@ -386,7 +386,7 @@ html[data-theme=dark] .home-ref .about-portrait-face--back {
 .home-ref .about-links a::before {
   content: '';
   position: absolute;
-  inset: 5px -8px;
+  inset: 6px -6px;
   z-index: -1;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink-sky-accent) 10%, transparent);
@@ -405,7 +405,7 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
 
 .home-ref .about-biography {
   display: grid;
-  gap: 10px;
+  gap: var(--space-2);
 }
 /* Without a heading of its own, the biography follows the identity as one
    reading column with a comfortable measure. */
@@ -414,15 +414,15 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   margin-top: 12px;
 }
 .home-ref .about-biography strong { font-weight: var(--font-heading); }
-.home-ref .about-bio-full { display: grid; gap: 15px; }
+.home-ref .about-bio-full { display: grid; gap: var(--space-3); }
 /* The opening paragraph states who Qing is and what he works on, so it leads
    the biography as a standfirst above the detail paragraphs. The words stay
    exactly as written in profile.js. */
 .home-ref .about-bio-full > p:first-child {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   font-size: var(--text-3);
   font-weight: var(--font-ui);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 /* Inline research glyphs share the term color in both themes. */
@@ -459,16 +459,16 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   body.home-ref .home-overview .home-hero {
     /* Center the introduction within the first screen when it fits, while
        allowing the document to grow naturally on shorter screens. */
-    --about-portrait-gap: clamp(28px, 3vw, 48px);
+    --about-portrait-gap: var(--space-8);
     min-height: 100dvh;
-    padding-block: 104px 68px;
+    padding-block: 108px 72px;
     /* The introduction shares the reading column with the header capsules,
        so neither edge reaches past the chrome above it. */
     padding-inline: max(var(--home-layout-start), var(--home-reading-start)) max(var(--home-layout-end), var(--home-reading-end));
     justify-items: stretch;
     justify-content: center;
     align-content: center;
-    grid-template-columns: clamp(220px, 20vw, 260px) minmax(0, 68ch);
+    grid-template-columns: clamp(204px, 18vw, 240px) minmax(0, 66ch);
     grid-template-areas: 'portrait identity' 'portrait biography';
     align-items: start;
     column-gap: var(--about-portrait-gap);
@@ -486,35 +486,28 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   .home-ref .about-identity { grid-area: identity; justify-items: start; max-width: none; text-align: left; }
   /* The name is the one display-size line on the page. */
   .home-ref .hero-name { font-size: var(--text-6); line-height: 1.1; }
-  .home-ref .about-role { margin-top: 6px; font-size: var(--text-2); }
   .home-ref .about-links {
     justify-content: start;
     flex-flow: row wrap;
     align-items: center;
-    gap: 0 22px;
-    margin-top: 2px;
+    gap: 0 var(--space-3);
+    margin-top: var(--space-1);
   }
-  .home-ref .home-hero .about-biography { grid-area: biography; justify-self: start; width: 100%; margin-top: 18px; }
-  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); line-height: 1.6; }
+  .home-ref .home-hero .about-biography { grid-area: biography; justify-self: start; width: 100%; margin-top: var(--space-2); }
 }
 
 @media (max-width: 720px) {
   .home-ref .about-page {
-    --about-gutter: clamp(16px, 5vw, 26px);
-    --about-portrait-width: clamp(112px, 30vw, 120px);
+    --about-gutter: var(--space-3);
+    --about-portrait-width: clamp(96px, 27vw, 114px);
   }
   /* Compact the identity, not the reading text, so the first research
      paragraph enters the initial viewport on ordinary phones. */
-  body.home-ref .home-overview .home-hero { gap: 8px; }
-  .home-ref .about-portrait-slot { margin-bottom: 4px; }
+  body.home-ref .home-overview .home-hero { gap: var(--space-3); }
+  .home-ref .about-portrait-slot { margin-bottom: var(--space-1); }
   .home-ref .about-portrait { padding: 0; border-radius: 50%; }
-  .home-ref .about-role { font-size: var(--text-2); }
-  .home-ref .about-links { gap: 0 16px; margin-top: 0; }
-  .home-ref .about-links a { min-height: 44px; }
-  .home-ref .home-hero .about-biography { margin-top: 4px; }
-  .home-ref .about-biography { gap: 12px; }
-  .home-ref .about-biography p { font-size: var(--text-2); }
-  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); font-weight: var(--font-ui); line-height: 1.6; }
+  .home-ref .about-links { gap: 0 var(--space-2); margin-top: var(--space-1); }
+  .home-ref .home-hero .about-biography { margin-top: 0; }
 }
 @media (min-width: 721px) and (max-width: 960px) {
   /* The tablet is a centered, single-column introduction with the same
@@ -522,8 +515,6 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   .home-ref .about-page { --about-portrait-width: 132px; }
   .home-ref .about-portrait { border-radius: 50%; }
   .home-ref .hero-name { font-size: 44px; }
-  .home-ref .home-hero .about-biography { width: min(100%, 62ch); }
-  .home-ref .about-bio-full > p:first-child { font-size: var(--text-3); }
 }
 @media screen and (max-width: 720px) {
   body.home-ref .home-overview .home-hero {
@@ -536,19 +527,19 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
   .home-ref .about-page { --about-portrait-width: 76px; }
   body.home-ref .home-overview .home-hero {
     padding-block-start: calc(var(--home-header-gap) + var(--home-header-row) + 12px);
-    padding-block-end: 28px;
+    padding-block-end: 30px;
     grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr);
     align-items: start;
     column-gap: 24px;
   }
   .home-ref .home-hero::after { grid-area: 1 / 1 / 2 / 3; inset-block-start: -28px; }
   .home-ref .home-hero .about-intro { align-self: start; }
-  .home-ref .about-portrait-slot { margin-bottom: 2px; }
+  .home-ref .about-portrait-slot { margin-bottom: 0; }
   .home-ref .about-portrait { border-radius: 50%; }
   .home-ref .hero-name { font-size: 30px; }
   .home-ref .about-role { font-size: 15px; }
-  .home-ref .about-links { gap: 0 10px; }
-  .home-ref .about-links a { min-height: 44px; font-size: 12px; }
+  .home-ref .about-links { gap: 0 var(--space-2); }
+  .home-ref .about-links a { font-size: 12px; }
   .home-ref .home-hero .about-biography { margin-top: 0; }
   .home-ref .about-bio-full > p:first-child { font-size: 18px; }
   .home-ref .about-bio-full > p { font-size: 15px; }

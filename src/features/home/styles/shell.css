@@ -7,7 +7,7 @@ body.home-ref {
 }
 .home-ref .layout {
   --home-layout-width: 1360px;
-  --home-layout-gutter: 40px;
+  --home-layout-gutter: var(--space-7);
   --home-layout-start: max(var(--home-layout-gutter), env(safe-area-inset-left, 0px));
   --home-layout-end: max(var(--home-layout-gutter), env(safe-area-inset-right, 0px));
   --home-reading-width: 960px;
@@ -21,7 +21,7 @@ body.home-ref {
   display: grid;
   grid-template-rows: auto 1fr auto;
 }
-.home-ref main { min-width: 0; min-height: 0; padding: 24px 0 32px; }
+.home-ref main { min-width: 0; min-height: 0; padding: var(--space-3) 0 var(--space-5); }
 .home-ref a { text-underline-offset: 4px; }
 .home-ref button { cursor: pointer; }
 .home-ref :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
@@ -48,21 +48,4 @@ body.home-ref {
 .home-stage { width: min(100%, var(--home-reading-width)); margin-inline: auto; }
 .home-main { min-height: 0; min-width: 0; height: auto; display: flex; flex-direction: column; justify-content: flex-start; }
 .home-overview { width: 100%; overflow: visible; }
-.home-stage:has(.home-main[data-view="home"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
-.home-stage:has(.home-main[data-view="section"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
-
-/* Primary and secondary actions share the homepage pill shape. */
-.topic-pill {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: 0; min-height: 48px;
-  padding: 12px 18px; border: 1px solid var(--line); border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--ink); font-size: var(--text-2); text-align: center; white-space: nowrap; text-decoration: none;
-  box-shadow: 0 2px 3px rgba(51, 85, 131, .025);
-  transition: background var(--dur-ui), border-color var(--dur-ui), box-shadow var(--dur-ui);
-}
-.topic-pill--primary {
-  min-height: 52px; padding: 12px 24px;
-  border-color: var(--accent); background: var(--accent); color: white;
-  box-shadow: 0 4px 12px -6px rgba(47, 104, 196, .4);
-}
-.topic-pill--primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
-.topic-pill--primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
+.home-stage:has(.home-main[data-view]) { display: grid; grid-template-columns: minmax(0, 1fr); }

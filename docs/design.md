@@ -15,17 +15,23 @@ describe available resources accurately.
 
 Foreground reading surfaces and glass cards use **neutral soft white**
 (`#fafafa` / `rgb(250 250 250 / .94)`) with slate-navy ink over the sky-blue
-cloud backdrop. Global motion, typography, radius, and demo warm-paper tokens
-live in [`src/styles/tokens.css`](../src/styles/tokens.css); homepage light and
+cloud backdrop. Spacing, radii, panel insets, motion, and base typography are
+shared by the homepage and the demos and live in
+[`src/styles/tokens.css`](../src/styles/tokens.css); homepage light and
 dark semantic tokens (ink hierarchy, open-sky inks, surfaces, elevation,
-reading/popover materials, type, radii, spacing, and motion handoff) live in
+reading/popover materials, type, and motion handoff) live in
 [`src/features/home/styles/tokens.css`](../src/features/home/styles/tokens.css).
 When no explicit theme preference is stored in `localStorage`, the homepage
 follows the visitor's `prefers-color-scheme` setting.
 Its base surface is `#fafafa`, reading ink `#1e334d`, muted ink `#4b617a`,
 primary fill `#2f68c4`, and text accent `#2859a7`.
-Use 4/8/12/16/20/24/32px spacing, reading-card corners of about 28–32px and
-nested surfaces with 12–20px corners. Preserve natural document scrolling
+Use the global 6px spacing scale (`--space-1` through `--space-8`) for
+content gaps and padding. Preserve 44px touch targets, optical alignment,
+hairlines and safe-area insets. Reading panels on the homepage and the demos
+use 30px corners and 24px on phones (`--panel-radius`), with a 36px text gutter
+and 18px on phones (`--reading-gutter`). Derive an inset surface's radius by subtracting its padding
+from the parent radius. Match the rim and fill to the host corner shape.
+Browsers without squircle support keep the circular arcs. Preserve natural document scrolling
 and let each card end at its content. Scope homepage styling under `.home-ref`.
 The demos share the [paper layout](./features/demo/PaperLayout.md) and its scoped styles.
 
@@ -74,7 +80,7 @@ See [font provenance](fonts.md) for the bundled MiSans file and its license.
 Use the homepage identity capsule as the reference material. Keep a unified
 150° sheen (matching the sky's daylight sun-bloom direction), a single lens or
 explicitly frosted backdrop, and one meniscus rim across three optical tiers:
-Tier 1 live floating lenses (header capsules, Yo welcome pill, Yo dialogue
+Tier 1 live floating lenses (homepage header capsules, Yo welcome pill, Yo dialogue
 bubble, and action menu), Tier 2 rim-refracted frosted slabs (homepage reading
 cards with a single `::before` frosted/refractive surface and the citation
 dialog), and Tier 3 zero-blur specular controls (body primary buttons,
@@ -91,7 +97,8 @@ under reduced motion.
 | --- | --- |
 | Desktop floating capsules | Shared 4px optical material and a size-aware rim lens where supported. The homepage navigation uses its own settled treatment |
 | Compact homepage capsules | 12px native frost and an inset navigation selection |
-| Compact demo capsules | 18px frost for the explicitly frosted controls |
+| Demo reading header | One near-opaque 20px frosted surface at every width, with no veil or lens |
+| Compact demo controls | 18px frost for the explicitly frosted controls |
 | Reading panels and plot surfaces | Tinted reading panel or solid plot surface |
 | Body actions | Sheen and rim without extra optical blur. Primary actions keep the blue fill |
 | Reading-card secondary actions | Outlined capsules, with borderless publication resource actions |
@@ -105,6 +112,14 @@ in hidden tabs and respect reduced-motion preferences.
 Use `data-glass-color="white|blue|green"` for common tints, with green
 `#31D73F` for successful actions. Custom tints use `--glass-tint`,
 `--glass-opacity`, and `--glass-lower-opacity`.
+
+## Component ownership
+
+Use [native reading controls and Tabs](./components/ui/Controls.md).
+Use [UI SDK](https://ui-sdk.dev/docs/web-components)
+for tab selection and keyboard behavior. Keep primary navigation as links
+with real routes. Check dense text, overflow and layout shifts against the
+[Vibe Design Tips skills](https://vibedesign.tips/zh/) when changing layouts.
 
 ## Icons and motion
 

@@ -11,7 +11,9 @@ Source: [`src/features/audio/components/MobileAudioDemo.jsx`](../../../src/featu
   Progress and elapsed/total times sit above 44px transport controls. A
   touch-accessible volume popover covers 0–200%.
 - The Visualization control opens a collapsible panel with keyboard-operable
-  Waveform, Spectrogram, and Spectrum tabs. Only the visual panel may scroll
+  Waveform, Spectrogram, and Spectrum [UI SDK tabs](../../components/ui/Controls.md).
+  Load the module only on first expansion. If the import fails, use a native
+  selector for the same modes. Only the visual panel may scroll
   on short screens. Hiding it releases the view after its transition while
   playback continues. Start data work only for the current view.
 - Minimize to the two-button play/pause and expand capsule. Restore with the

@@ -113,7 +113,7 @@ for (const [route, width] of [['RSB', 390], ['CoF', 320]] as const) {
     await expect(view.locator('figcaption')).toHaveCount(0);
     const infoButton = player.getByRole('button', { name: 'Spectrum settings', exact: true });
     const touchBounds = await infoButton.boundingBox();
-    const contentBounds = await player.locator('.mobile-visualization-content').boundingBox();
+    const contentBounds = await player.getByRole('tabpanel').boundingBox();
     expect(touchBounds!.width).toBeGreaterThanOrEqual(44);
     expect(touchBounds!.height).toBeGreaterThanOrEqual(44);
     expect(touchBounds!.y).toBeGreaterThanOrEqual(contentBounds!.y);

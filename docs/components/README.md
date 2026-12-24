@@ -11,6 +11,7 @@ documented with that feature in [Features](../features/README.md). The
 
 | Component | Responsibility |
 | --- | --- |
+| [Reading controls and Tabs](./ui/Controls.md) | Reading actions and keyboard selection |
 | [UiIcon](./ui/UiIcon.md) | Icon rendering and state in Astro and Preact |
 | [Collapse](./ui/Collapse.md) | Accessible height disclosures |
 | [CopyButton](./ui/CopyButton.md) | Clipboard actions and status events |

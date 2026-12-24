@@ -24,13 +24,13 @@
   @media (hover: hover) {
     body.home-ref .topbar .floating-capsule:not(.identity-nav):hover::before { background-color: color-mix(in srgb, var(--desktop-glass-fill) 86%, white 14%); }
   }
-  body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before {
+  body:is(.rsb-body, .cof-body) :is(.demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before {
     background: radial-gradient(ellipse at top left, rgb(255 255 255 / .3), transparent 55%), rgb(255 255 255 / .32);
     -webkit-backdrop-filter: var(--capsule-blur);
     backdrop-filter: var(--glass-refraction, saturate(1)) var(--capsule-blur);
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     body.home-ref .topbar .floating-capsule::before { background: var(--surface) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-    body:is(.rsb-body, .cof-body) :is(.demo-floating-header .floating-capsule, .demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    body:is(.rsb-body, .cof-body) :is(.demo-return .floating-capsule, .demo-section-toggle.floating-capsule)::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   }
 }

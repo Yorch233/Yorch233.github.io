@@ -1,8 +1,6 @@
 /* Theme controls and view transitions remain scoped to the personal homepage.
    Light and dark semantic tokens live in tokens.css. */
 .home-ref .floating-capsule { background: var(--surface); }
-.home-ref :is(.topic-pill--primary, .link-pill--primary) { color: white; background: var(--primary); border-color: var(--primary); box-shadow: 0 3px 0 var(--primary-rim); }
-.home-ref :is(.topic-pill--primary, .link-pill--primary):hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .theme-toggle, .contact-trigger { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease; }
 .theme-toggle:hover, .contact-trigger:hover { background: var(--accent-soft); }
 .contact-trigger:is([aria-current="page"], [aria-expanded="true"]) {

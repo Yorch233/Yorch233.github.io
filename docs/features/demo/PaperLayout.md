@@ -8,6 +8,11 @@ and [`paper.css`](../../../src/features/demo/styles/paper.css).
   Abstract, figure, citation, results and sample surfaces organize the content
   inside it. At 2000px and above, the column widens to 1520px and prose stays
   at an 880px reading measure.
+- Take spacing, radii and panel insets from the global tokens so the demos match
+  the homepage reading cards. `--panel-padding` in `paper.css` repeats the card
+  body padding for the abstract and results surfaces. Cards that hold a nested
+  panel use `--panel-inset` with `--nested-radius`. Chart, waveform and
+  spectrogram geometry keeps its own measurements.
 - Resolve publication metadata from [`publications.js`](../../../src/data/publications.ts).
   Use the page-specific share banner and canonical path in [BaseLayout](../../layouts/BaseLayout.md).
 - The paper navigation combines [FloatingDemoHeader](./FloatingDemoHeader.md),

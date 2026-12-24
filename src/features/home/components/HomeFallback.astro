@@ -1,6 +1,7 @@
 ---
 import profile, { awardGroups, summarizeHonorAwards } from '@/data/profile';
 import { mascot } from '@/data/mascot';
+import { publicationResources } from '../publication-resources';
 import { publications } from '@/data/publications';
 import UiIcon from '@/components/ui/UiIcon.astro';
 import ScholarshipMark from './ScholarshipMark.jsx';
@@ -35,7 +36,7 @@ const profileHandle = (url: string) => '@' + new URL(url).pathname.replace(/\/+$
       <p><strong>TLDR:</strong> {paper.tldr}</p>
       <details><summary>Abstract</summary><p>{paper.abstract}</p></details>
       <details><summary>Citation (BibTeX)</summary><pre>{paper.bibtex}</pre></details>
-      <p><a href={paper.demo}>{paper.demoLabel}</a>{paper.paper && <> · <a href={paper.paper}>IEEE</a></>} · <a href={paper.arxiv}>arXiv</a> · <a href={paper.code}>GitHub</a>{paper.huggingface && <> · <a href={paper.huggingface}>Hugging Face</a></>}{paper.modelscope && <> · <a href={paper.modelscope}>ModelScope</a></>}</p>
+      <p><a href={paper.demo}>{paper.demoLabel}</a>{publicationResources(paper).map(item => <> · <a href={item.href}>{item.label}</a></>)}</p>
     </article>)}
   </section>}
   {section === 'experience' && <section class="home-static-section" aria-labelledby="static-experience-title">

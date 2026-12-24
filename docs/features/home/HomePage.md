@@ -28,3 +28,8 @@ Source: [`src/features/home/components/HomePage.jsx`](../../../src/features/home
 - [YoCloud](../yo/YoCloud.md), [YoActions](../yo/YoActions.md), [YoWelcome](../yo/YoWelcome.md),
   [YoDialogue](../yo/YoDialogue.md), and [yo-machine](../yo/yo-machine.md) own the mascot’s
   underlying behavior.
+
+- Contact and Citations share [FlightDialog](../../../src/features/home/components/FlightDialog.jsx)
+  for native modal focus, scroll locking, tilt, animation and cleanup. Only
+  the latest activation may open a dialog. Navigation cancels pending opens.
+  Contact falls back to its route and Citations to the selected paper's BibTeX.

@@ -33,6 +33,9 @@ const navHints: Record<string, string> = {
 	canonicalPath={meta.path}
 	bodyClass="home-ref"
 >
+	<Fragment slot="head">
+		{activeSection === 'about' && <link rel="preload" href={profile.avatarSmall} imagesrcset={profile.avatarSrcset} imagesizes={profile.avatarSizes} as="image" />}
+	</Fragment>
 	<div class="home-clouds" aria-hidden="true"><div class="home-clouds-track"><span></span><span></span><span></span><span></span></div><div class="home-clouds-mist"><div class="home-clouds-mist-track"><span></span><span></span><span></span><span></span></div></div></div>
 	<a class="skip-link" href="#main-content" data-yo-say="Jump straight to the content. I'm right here if you need me.">Skip to content</a>
 	<div class="layout">

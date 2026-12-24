@@ -41,6 +41,15 @@ performance budgets and loading rules in
 Check source before recording current behavior and distinguish durable
 requirements from implementation details.
 
+## UI components
+
+Use [UI SDK](https://ui-sdk.dev/docs/web-components) for interactive components.
+Use [shadcn/ui](https://ui.shadcn.com/docs/components) as the default implementation
+reference for component structure, APIs, accessibility, and interaction states.
+Adapt those patterns to Astro, Preact, and the site's design tokens. Keep native
+links and buttons for simple actions. Share reusable controls, load optional SDK
+features on demand, and verify both initial and interaction costs.
+
 ## Work and verification
 
 Keep the user's dev server running during incremental edits and use hot updates.
@@ -95,7 +104,7 @@ work on optional indexing or delegate merely to locate files.
 
 ## Versioning
 
-Current project version: `26.1219.4`.
+Current project version: `26.1223.1`.
 
 Before creating each commit, increment the patch number by one. Update the
 current version above, `package.json`, and both project version entries in

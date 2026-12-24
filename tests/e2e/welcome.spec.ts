@@ -65,10 +65,15 @@ test.describe('Homepage welcome & citations', () => {
 		test.setTimeout(300_000);
 		await seenWelcome(page);
 		await page.setViewportSize({ width: 1280, height: 800 });
+		const requests = trackRequests(page);
 		await page.goto('/publications');
 		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card')", 'The publications card never opened.');
 		// Content behind the loader cannot take focus; cite from the revealed page.
 		await expect(page.locator('html')).toHaveClass(/is-revealed/);
+		await page.locator('.link-pill-copy').first().hover();
+		await page.locator('.link-pill-copy').first().focus();
+		expect(requests.filter(url => /\/(CitationDialog|tabs|@ui-sdk_web_tabs)[.]/.test(url))).toEqual([]);
+		expect(await page.evaluate(() => !!customElements.get('ui-tabs'))).toBe(false);
 		for (let index = 0; index < publications.length; index++) {
 			await page.evaluate(`document.querySelectorAll('.link-pill-copy')[${index}].click(); true`);
 			await waitForExpr(page, "document.querySelector('.citation-dialog')?.open", `Citation dialog did not open for paper ${index}.`);
@@ -86,7 +91,11 @@ test.describe('Homepage welcome & citations', () => {
 				const copiedCitation = await page.evaluate('navigator.clipboard.readText()');
 				expect(copiedCitation, 'Citation copy used the wrong paper or format.').toBe(formatCitation(publications[index]!, format.id));
 			}
-			await page.evaluate("document.querySelector('#cite-tab-gb').focus(); true");
+			await expect(page.getByRole('tabpanel')).toHaveCount(1);
+			await page.getByRole('tab', { name: 'GB/T' }).press('ArrowRight');
+			await expect(page.getByRole('tab', { name: 'BibTeX' })).toBeFocused();
+			await page.keyboard.press('End');
+			await expect(page.getByRole('tab', { name: 'GB/T' })).toBeFocused();
 			await page.keyboard.press('ArrowLeft');
 			await waitForExpr(page, "document.querySelector('#cite-tab-apa').getAttribute('aria-selected') === 'true' && document.activeElement.id === 'cite-tab-apa'", 'Citation tabs lost their roving focus.');
 			await page.waitForTimeout(500);
@@ -108,6 +117,9 @@ test.describe('Homepage welcome & citations', () => {
 		if (process.env.SCREENSHOT_DIR) {
 			await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/citation-phone.png` });
 		}
+		await page.setViewportSize({ width: 568, height: 320 });
+		await expect(page.locator('.citation-copy')).toBeInViewport({ ratio: 1 });
+		await expect(page.getByRole('tabpanel')).toBeInViewport();
 		await page.evaluate("document.querySelector('.citation-close').click(); true");
 		await waitForExpr(page, "!document.querySelector('.citation-dialog')", 'Citation dialog never closed on the phone.');
 		expect(citationCount).toBeGreaterThan(0);

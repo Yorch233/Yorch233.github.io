@@ -2,6 +2,8 @@ import { test, expect, trackRequests, waitForExpr } from './helpers';
 
 test.use({ actionTimeout: 10_000 });
 
+const tabsRuntime = /\/(?:tabs\.[\w-]+|@ui-sdk_web_tabs)\.js(?:\?|$)/;
+
 for (const route of ['RSB', 'CoF']) {
   test(`${route}: phone sample accordion and floating player`, async ({ page }, testInfo) => {
     test.setTimeout(180_000);
@@ -45,6 +47,8 @@ for (const route of ['RSB', 'CoF']) {
     await expect(player.locator('output')).toHaveText('125%');
     await page.keyboard.press('Escape');
     await expect(player.locator('.mobile-volume-panel')).toHaveCount(0);
+    expect(requests.filter(url => tabsRuntime.test(url))).toEqual([]);
+    expect(await page.evaluate(() => !!customElements.get('ui-tabs'))).toBe(false);
     await player.getByRole('button', { name: 'Visualization', exact: true }).click();
     await expect(player.getByRole('tab', { name: 'Waveform', exact: true })).toHaveAttribute('aria-selected', 'true');
     await waitForExpr(page, "(() => { const canvas = document.querySelector('.floating-audio-player canvas'); return canvas && canvas.width > 0 && canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v, i) => i % 4 === 3 && v > 0); })()", 'The phone waveform never painted.');
@@ -68,11 +72,11 @@ for (const route of ['RSB', 'CoF']) {
     await page.keyboard.press('ArrowRight');
     await expect(player.getByRole('tab', { name: 'Spectrogram', exact: true })).toBeFocused();
     await expect(player.getByRole('tab', { name: 'Spectrogram', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect.poll(() => player.locator('.mobile-visualization-tabs').evaluate(track => {
-      const style = getComputedStyle(track, '::before');
+    await expect.poll(() => player.getByRole('tablist').evaluate(track => {
+      const indicator = track.querySelector('ui-tabs-indicator')!.getBoundingClientRect();
       const selected = track.querySelector('[aria-selected=true]')!;
       const bounds = selected.getBoundingClientRect();
-      const center = track.getBoundingClientRect().left + parseFloat(style.left) + new DOMMatrixReadOnly(style.transform).m41 + parseFloat(style.width) / 2;
+      const center = indicator.left + indicator.width / 2;
       return Math.abs(center - bounds.left - bounds.width / 2);
     })).toBeLessThan(1);
     expect(await player.getByRole('tab').evaluateAll(tabs => tabs.every(tab =>
@@ -188,4 +192,32 @@ test('phone player keeps the last selection and can retry a failed download', as
   await expect(player.locator('.mobile-player-error')).toHaveCount(0);
   await waitForExpr(page, '!document.querySelector(".mobile-audio-demo audio").paused', 'Retry did not recover playback.');
   expect(attempts).toBe(2);
+});
+
+test('visualization remains usable if the tabs module is unavailable', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => { release = resolve; });
+  await page.route(tabsRuntime, async route => {
+    await pending;
+    await route.abort();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/RSB/');
+  await page.locator('.audio-demo-island').scrollIntoViewIfNeeded();
+  const row = page.locator('.mobile-sample').first();
+  await row.getByRole('button', { expanded: false }).click();
+  await row.locator('.method-chip').nth(2).click();
+  const player = page.getByRole('complementary', { name: 'Audio player' });
+  await player.getByRole('button', { name: 'Visualization', exact: true }).click();
+  // The waveform must paint while the SDK is still in flight.
+  try {
+    await expect(player.locator('.mobile-waveform canvas')).toBeVisible();
+    await expect(player.getByText('Loading waveform…')).toHaveCount(0);
+    expect(await page.evaluate(() => !!customElements.get('ui-tabs'))).toBe(false);
+  } finally {
+    release();
+  }
+  await player.getByRole('combobox', { name: 'Visualization mode' }).selectOption('spectrogram');
+  await expect(player.locator('.spectrogram-canvas')).toHaveCount(2);
 });

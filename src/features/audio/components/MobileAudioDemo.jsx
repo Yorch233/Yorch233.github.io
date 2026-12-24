@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import UiIcon from '@/components/ui/UiIcon.jsx';
+import Tabs from '@/components/ui/Tabs.jsx';
 import Collapse from '@/components/ui/Collapse.jsx';
 import SpectrumView from './SpectrumView.jsx';
 import { assetUrl, loadOpus, loadWaveform, getDecodeContext, formatTime, sampleMeta, getSpectrumTracks, useGlobalVolume, useWaveformWorker, SynchronizedSpectrogram, SegmentedToggle } from './AudioDemoShared.jsx';
@@ -117,6 +118,29 @@ function MobileWaveform({ active, time, duration }) {
   </div>;
 }
 
+const modes = [
+  { id: 'waveform', label: 'Waveform' },
+  { id: 'spectrogram', label: 'Spectrogram' },
+  { id: 'spectrum', label: 'Spectrum' }
+];
+
+function VisualizationTabs({ view, setView, children }) {
+  // Mount the current visualization immediately, then upgrade the controls in place.
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    import('@ui-sdk/web/tabs').catch(() => setFailed(true));
+  }, []);
+  if (failed) return <>
+    <select aria-label="Visualization mode" value={view} onChange={event => setView(event.currentTarget.value)}>
+      {modes.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+    </select>
+    <div class="mobile-visualization-content">{children}</div>
+  </>;
+  return <Tabs id="mobile-visualization" label="Visualization mode" items={modes} initial={view} onChange={setView}>
+    {id => id === view ? children : null}
+  </Tabs>;
+}
+
 function FloatingPlayer({ active, methods, audioRef, playing, loading, error, time, duration, volume, setVolume, onToggle, onSeek, onClose }) {
   const [minimized, setMinimized] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
@@ -180,22 +204,9 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
         {control('close', 'Close player', onClose)}
       </div>
       {viewRendered && <Collapse open={viewOpen} id="mobile-player-visualization" class="mobile-player-visualization" onSettled={next => { if (!next) setViewRendered(false); }} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); collapseView(); } }}>
-        <div class="mobile-visualization-header">
-          <div class="mobile-visualization-tabs" data-view={view} role="tablist" aria-label="Visualization mode" onKeyDown={event => {
-            const order = ['waveform', 'spectrogram', 'spectrum'];
-            if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-            event.preventDefault();
-            const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : event.key === 'Home' ? -order.indexOf(view) : event.key === 'End' ? order.length - 1 - order.indexOf(view) : 0;
-            const next = order[(order.indexOf(view) + offset + order.length) % order.length];
-            setView(next);
-            document.getElementById(`mobile-visualization-tab-${next}`)?.focus();
-          }}>
-            {['waveform', 'spectrogram', 'spectrum'].map(mode => <button key={mode} type="button" role="tab" id={`mobile-visualization-tab-${mode}`} class="mobile-visualization-tab" aria-selected={view === mode} aria-controls="mobile-player-visualization-content" tabIndex={view === mode ? 0 : -1} onClick={() => setView(mode)}>{mode === 'waveform' ? 'Waveform' : mode === 'spectrogram' ? 'Spectrogram' : 'Spectrum'}</button>)}
-          </div>
-        </div>
-        <div id="mobile-player-visualization-content" class="mobile-visualization-content" role="tabpanel" aria-labelledby={`mobile-visualization-tab-${view}`} tabIndex={0}>
+        <VisualizationTabs view={view} setView={setView}>
           {view === 'spectrum' ? <SpectrumView key={`${active.basePath}|${active.sample}|${active.method.key}`} tracks={spectrumTracks} time={time} playing={playing} audioRef={audioRef} /> : view === 'waveform' ? <MobileWaveform active={active} time={time} duration={duration} /> : <SynchronizedSpectrogram measurementSrc={assetUrl(active.basePath, 'Measurement', active.sample, 'spectrogram')} comparisonSrc={assetUrl(active.basePath, active.method.key, active.sample, 'spectrogram')} sampleName={active.sample} selectedLabel={active.method.label} measurementLabel="Unprocessed" duration={duration} comparing={active.method.key !== 'Measurement'} />}
-        </div>
+        </VisualizationTabs>
       </Collapse>}
       <div class="mobile-player-transport">
         <div class="mobile-player-progress"><input class="mobile-progress-bar" type="range" min="0" max={duration || 0} step="0.01" value={Math.min(time, duration || 0)} onInput={event => onSeek(Number(event.currentTarget.value))} aria-label="Playback position" style={{ '--progress': `${duration ? time / duration * 100 : 0}%` }} /><div class="mobile-player-times"><span>{formatTime(time)}</span><span>{formatTime(duration)}</span></div></div>
