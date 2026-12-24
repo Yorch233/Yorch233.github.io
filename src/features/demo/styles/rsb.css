@@ -3,7 +3,7 @@
 .rsb-body .rsb-abstract { width: 100%; max-width: none; }
 
 .rsb-figure-carousel {
-position: relative; margin-top: var(--space-4); overflow: hidden; border: 0; border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft);
+position: relative; margin-top: var(--space-4); overflow: hidden; border: 0; border-radius: var(--panel-corner); background: var(--reading-surface); box-shadow: var(--shadow-soft);
 }
 
 .rsb-figure-section .rsb-figure-carousel {

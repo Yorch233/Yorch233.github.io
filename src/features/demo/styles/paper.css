@@ -255,7 +255,7 @@ position: relative; display: flex; align-items: center; gap: var(--space-2); mar
 }
 
 :is(.rsb-abstract-wrap, .cof-abstract-wrap) {
-position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); max-width: 880px; margin-inline: auto; padding: var(--panel-padding); border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft);
+position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-3); max-width: 880px; margin-inline: auto; padding: var(--panel-padding); border-radius: var(--panel-corner); background: var(--reading-surface); box-shadow: var(--shadow-soft);
 }
 
 :is(.rsb-abstract, .cof-abstract) {
@@ -345,7 +345,7 @@ body:is(.rsb-body, .cof-body) :is(.rsb-meta, .cof-meta) :is(.rsb-chip, .cof-chip
 }
 
 :is(.rsb-citation, .cof-citation) {
-overflow: hidden; border: 1px solid var(--line-soft); border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft);
+overflow: hidden; border: 1px solid var(--line-soft); border-radius: var(--panel-corner); background: var(--reading-surface); box-shadow: var(--shadow-soft);
 }
 
 :is(.rsb-citation-header, .cof-citation-header) {

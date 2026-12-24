@@ -46,6 +46,10 @@
 	--panel-radius: var(--space-5);
 	--panel-inset: var(--space-3);
 	--nested-radius: calc(var(--panel-radius) - var(--panel-inset));
+	/* Squircle panels use these. The curve hugs its corner, so it needs 1.8 times
+	   the radius to look as round as the circular arc other browsers draw. */
+	--panel-corner: calc(var(--panel-radius) * var(--squircle-scale, 1));
+	--nested-corner: calc(var(--nested-radius) * var(--squircle-scale, 1));
 	--reading-gutter: var(--space-6);
 	--shadow-soft: 0 1px 2px rgba(32, 60, 110, .04), 0 12px 32px -14px rgba(32, 60, 110, .16);
 	--gold: #a5762a;          /* award highlights */
@@ -71,6 +75,8 @@
 	--text-5: 31px;  /* page titles */
 	--text-6: 39px;  /* display */
 }
+
+@supports (corner-shape: squircle) { :root { --squircle-scale: 1.8; } }
 
 /* phone type and panel scale */
 @media (max-width: 720px) {

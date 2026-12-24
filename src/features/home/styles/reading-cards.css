@@ -14,7 +14,7 @@ body.home-ref .about-panel {
 body.home-ref .home-reading-card {
   position: relative;
   --glass-rim-opacity: .78;
-  corner-shape: squircle;
+  border-radius: var(--panel-corner); corner-shape: squircle;
   background: transparent;
   border: 0;
   box-shadow: var(--home-reading-shadow);

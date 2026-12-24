@@ -239,7 +239,7 @@ transition: color 160ms ease;
 }
 
 .wave-compare {
-background: var(--reading-surface); border-radius: var(--panel-radius); padding: var(--panel-inset); box-shadow: var(--shadow-soft); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
+background: var(--reading-surface); border-radius: var(--panel-corner); padding: var(--panel-inset); box-shadow: var(--shadow-soft); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
 }
 
 .wave-compare:hover {
@@ -487,7 +487,7 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-compare .method-chip:is(.
 }
 
 .wave-panel {
-background: var(--panel-surface); border-radius: var(--nested-radius); padding: var(--space-3); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
+background: var(--panel-surface); border-radius: var(--nested-corner); padding: var(--space-3); border: 0; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; max-width: 100%;
 }
 
 .wave-panel:hover {
@@ -1197,7 +1197,7 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
 .audio-demo-island .audio-show-more:hover { background: var(--accent-deep); }
 .audio-demo-island .audio-nav-btn:active { transform: translateY(1px); }
 .audio-demo-island .method-tip-global { z-index: 60; min-width: 0; max-width: min(320px, calc(100vw - 24px)); }
-.audio-demo-island .simple-table-wrap { border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
+.audio-demo-island .simple-table-wrap { border-radius: var(--panel-corner); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
 
 /* Visualization-off list: a compact spreadsheet. The sample column stays
    pinned and whole (no character wrapping); method columns hold one audio

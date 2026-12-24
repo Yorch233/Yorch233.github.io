@@ -1,6 +1,6 @@
 .cof-results { min-width: 0; }
 .cof-body #cof-results-heading { scroll-margin-top: 96px; }
-.cof-results-workspace { border: 1px solid #e4ecf7; border-radius: var(--panel-radius); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
+.cof-results-workspace { border: 1px solid #e4ecf7; border-radius: var(--panel-corner); background: var(--reading-surface); box-shadow: var(--shadow-soft); }
 .cof-results button { min-height: 44px; min-width: 44px; padding: var(--space-1) var(--space-3); border: 1px solid var(--line-soft); border-radius: 999px; background: #fff; color: var(--muted); font: 450 13px/1.4 var(--sans); cursor: pointer; }
 .cof-results button:hover { background: var(--accent-soft); color: var(--ink); }
 .cof-results button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-deep); }
@@ -179,7 +179,7 @@
 .cof-results-metric-control { margin: 0; align-items: center; gap: var(--space-1); }
 .cof-results-metric-control > .cof-results-option-label { margin-right: var(--space-2); }
 .cof-results button.cof-results-metric-option { padding-inline: var(--space-2); font-weight: 450; }
-.cof-results-curve-panel { padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--nested-radius); background: var(--surface); }
+.cof-results-curve-panel { padding: var(--space-3); border: 1px solid var(--line-soft); border-radius: var(--nested-corner); background: var(--surface); }
 /* The Curves panel opens with the same chip legend as Chart view; its entries
    focus the matching curve or reference line and dim the rest. */
 .cof-results-curve-panel .cof-results-legend-groups { padding: 0 0 var(--space-2); border-top: 0; }

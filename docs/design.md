@@ -31,7 +31,9 @@ hairlines and safe-area insets. Reading panels on the homepage and the demos
 use 30px corners and 24px on phones (`--panel-radius`), with a 36px text gutter
 and 18px on phones (`--reading-gutter`). Derive an inset surface's radius by subtracting its padding
 from the parent radius. Match the rim and fill to the host corner shape.
-Browsers without squircle support keep the circular arcs. Preserve natural document scrolling
+Squircle surfaces use `--panel-corner` and `--nested-corner`, which scale those
+radii by 1.8 so the flatter curve looks as round as the circular arcs that
+browsers without squircle support draw. Preserve natural document scrolling
 and let each card end at its content. Scope homepage styling under `.home-ref`.
 The demos share the [paper layout](./features/demo/PaperLayout.md) and its scoped styles.
 
