@@ -46,8 +46,8 @@ test('awards group scholarships and competition prizes with their correct years'
     for (const competition of await competitions.all()) {
       const prize = (await competition.locator('.competition-prize').boundingBox())!;
       if (size.width > 720) {
-        const details = (await competition.locator('.competition-info').boundingBox())!;
-        expect(details.x + details.width).toBeLessThanOrEqual(prize.x);
+        const event = (await competition.locator('.award-event').boundingBox())!;
+        expect(event.x + event.width).toBeLessThanOrEqual(prize.x);
       } else {
         const [year, role, event] = await Promise.all(
           ['time', '.award-role', '.award-event'].map(selector => competition.locator(selector).boundingBox())

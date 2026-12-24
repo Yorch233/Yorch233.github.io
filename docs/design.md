@@ -64,6 +64,9 @@ secondary text and control labels, 12px nonessential captions, 16px component
 headings, 20px section headings, and 22–26px page titles. A short display name
 can use 26–30px. Compact bottom navigation uses its own scale in
 [HomeShell](./features/home/HomeShell.md). Choose the roles that each screen needs.
+In Awards and Contact the records carry the emphasis, so the group labels step
+down to `--text-3` in muted ink. Secondary facts such as dates, tracks and
+issuers use grey and a lighter weight there, never a smaller size than the scale.
 
 Use the official MiSans Latin cut with system CJK and system fallbacks.
 Preload the shared face and use `font-display: swap`. Use monospace for code.

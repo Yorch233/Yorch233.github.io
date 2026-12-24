@@ -14,17 +14,10 @@ function AwardOliveBranch({ mirrored = false }) {
 	</svg>;
 }
 
-export function AwardTitle({ title, laurels = false }) {
+export default function AwardTitle({ title, laurels = false }) {
 	return <span class="award-title-artwork">
 		{laurels && <AwardOliveBranch />}
 		<span>{title}</span>
 		{laurels && <AwardOliveBranch mirrored />}
 	</span>;
-}
-
-export function ScholarshipTitle({ title }) {
-	const suffix = ' Graduate Scholarship';
-	if (!title.endsWith(suffix)) return <AwardTitle title={title} />;
-	const grade = title.slice(0, -suffix.length);
-	return <><span class={'scholarship-grade' + (grade === 'First-Class' ? ' scholarship-grade--first' : '')}>{grade}</span>{suffix}</>;
 }

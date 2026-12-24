@@ -7,15 +7,20 @@ labels live in [`profile.js`](../../src/data/profile.ts).
 - Label the page Awards. Group Scholarships above Competitions, followed by
   Honors. Give each group, certificate section, competition entry, and honor
   entry enough vertical space to scan.
+- Only the award names are dark and heavy. Group labels, dates, tracks and
+  issuers step back in grey and a lighter weight, gold belongs to the national
+  prizes, and tags separate the rest: a pill names Qing's role and a soft
+  rectangle holds the project topic.
 - Use a single two-tier scholarship card. The upper band highlights the
-  national doctoral scholarship with its year, title, blue certificate
+  national doctoral scholarship with its year, a larger title, blue certificate
   texture, and [seal](../features/home/ScholarshipMark.md). The lower tier lists
-  each university award with its years and Jiangsu University. On desktop
-  the grade takes the first title line and Graduate Scholarship the second.
-  On phones the items stack and can wrap. Omit an “academic year” suffix.
-- Place the competition year and title at the left, with track and role/topic
-  tags below, and the gold National First Prize with laurels at the right.
-  At 961px and above the year aligns with the first line of the event title.
+  each university award in its own column, with its years and Jiangsu University
+  above the title. On phones the items stack between hairlines. Omit an
+  “academic year” suffix.
+- Years share one rail (`--record-rail`), so the national scholarship,
+  competitions and honors start their titles on the same edge.
+- Place the track and the tags below the competition title, and the gold
+  National First Prize with laurels at the right of the title's first line.
   At 720px and below, place the year and role together on the left of the first
   row and the gold prize on the right. Give the event title, track, and topic
   the full width below.

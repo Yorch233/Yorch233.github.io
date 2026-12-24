@@ -9,7 +9,7 @@ import Timeline from './Timeline.jsx';
 import { AwardCompetition, NewsEntry, NewsKind, newsAwardIds, newsAwards } from './NewsDetails.jsx';
 import DemoLink from './DemoLink.jsx';
 import ScholarshipMark from './ScholarshipMark.jsx';
-import { AwardTitle, ScholarshipTitle } from './AwardTitles.jsx';
+import AwardTitle from './AwardTitles.jsx';
 import { COLLAPSE_DURATION, COLLAPSE_EASING, measureNaturalHeight, prefersReducedMotion } from '@/lib/collapse-motion.js';
 import { mountContactSpecks } from '@/features/home/contact-specks.js';
 
@@ -142,7 +142,7 @@ function Scholarship({ item }) {
 	return <li class={item.featured ? 'scholarship-featured' : undefined} data-yo-say={item.yoHint}>
 		{item.featured && <ScholarshipMark />}
 		{item.issuer ? <span class="scholarship-meta">{date}<span class="scholarship-issuer">{item.issuer}</span></span> : date}
-		<h4 class="award-title"><ScholarshipTitle title={item.title} />{item.distinction && <>{' '}<span class="award-distinction">{item.distinction}</span></>}</h4>
+		<h4 class="award-title"><AwardTitle title={item.title} />{item.distinction && <>{' '}<span class="award-distinction">{item.distinction}</span></>}</h4>
 	</li>;
 }
 

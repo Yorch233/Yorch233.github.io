@@ -138,28 +138,32 @@ html:is(.is-loading, .is-revealing) .home-ref .home-reading-card::before {
   .home-ref .pub-links .compact-action-label { display: none; }
 }
 
-/* A blue certificate sits above the university scholarship record. */
+/* In Awards only the award names are dark and heavy. Group labels, dates,
+   categories and issuers step back in grey; tags carry the role and the topic. */
+.home-ref .award-group { --record-rail: 110px; --record-muted: #5b6b7e; }
+html[data-theme=dark] .home-ref .award-group { --record-muted: #9fadc2; }
 .home-ref #static-awards-title { font-size: var(--text-5); }
-.home-ref .award-group + .award-group { margin-top: clamp(40px, 4.5vw, 64px); }
-.home-ref .award-group .award-group-title {
-  display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4);
-  color: var(--ink); font: var(--font-heading) var(--text-4)/1.25 var(--display);
+.home-ref .award-group + .award-group { margin-top: clamp(36px, 4vw, 54px); }
+.home-ref :is(.award-group, .contact-social) > h3 {
+  display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3);
+  color: var(--muted); font: var(--font-emphasis) var(--text-3)/1.3 var(--display);
 }
-.home-ref .award-group-title::after {
-  content: ''; flex: 1; height: 1px; background: var(--line);
-}
+.home-ref :is(.award-group, .contact-social) > h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* Scholarships share one panel: the national award leads on a blue wash with its
+   seal, and the university record sits in columns below. */
 .home-ref .scholarship-list {
   --certificate-wash: linear-gradient(150deg, #edf5fc 0%, #d6e8f8 46%, #b9d6ef 76%, #a4c7e6 100%);
   --certificate-foil: rgb(250 253 255 / .48);
   --certificate-accent: #365f85;
-  --certificate-muted: #405a72;
   --certificate-divider: color-mix(in srgb, var(--certificate-accent) 22%, transparent);
   --certificate-shadow: rgb(48 85 120 / .22);
+  --certificate-inset: clamp(20px, 2.6vw, 36px);
   position: relative; isolation: isolate;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
   margin: 0; padding: 0; list-style: none; overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--certificate-accent) 16%, transparent);
-  border-radius: 22px;
+  border-radius: calc(var(--radius-l) * var(--squircle-scale, 1)); corner-shape: squircle;
   background: color-mix(in srgb, var(--surface) 94%, var(--certificate-accent));
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .68), 0 10px 24px -12px var(--certificate-shadow);
 }
@@ -167,40 +171,27 @@ html[data-theme=dark] .home-ref .scholarship-list {
   --certificate-wash: linear-gradient(150deg, #253b55, #2a4764 46%, #34597b 76%, #42698a);
   --certificate-foil: rgb(175 216 247 / .15);
   --certificate-accent: #c6def3;
-  --certificate-muted: #d1e0ee;
   --certificate-shadow: rgb(3 11 23 / .5);
-  --certificate-title: #cbdef3;
   box-shadow: inset 0 1px 0 rgb(220 238 255 / .16), 0 10px 24px -12px var(--certificate-shadow);
 }
-.home-ref .scholarship-list > li:not(.scholarship-featured) {
-  min-width: 0; margin-block: 24px; padding-inline: clamp(18px, 2.3vw, 32px);
+.home-ref .scholarship-list h4 {
+  margin: 6px 0 0; color: var(--ink);
+  font: var(--font-heading) var(--text-2)/1.4 var(--display); text-wrap: balance; overflow-wrap: anywhere;
 }
-.home-ref .scholarship-list > li:not(.scholarship-featured) + li {
-  border-inline-start: 1px solid var(--certificate-divider);
-}
-.home-ref .scholarship-meta {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px;
-  color: var(--certificate-muted); font-size: var(--text-1); line-height: 1.5;
-}
-.home-ref .scholarship-meta :is(.date, .home-static-date) { color: inherit; }
-.home-ref .scholarship-issuer { padding-inline-start: 8px; border-inline-start: 1px solid var(--certificate-divider); }
-@media (min-width: 721px) {
-  .home-ref .scholarship-grade { display: block; }
-}
-.home-ref .scholarship-grade--first { color: var(--accent-deep); }
-.home-ref .scholarship-list :is(.award-title, .award-static-title) {
-  margin: 8px 0 0; color: var(--ink);
-  font: var(--font-heading) var(--text-2)/1.4 var(--display); text-wrap: balance;
-}
+.home-ref .scholarship-list > :not(.scholarship-featured) { min-width: 0; margin-block: var(--space-4); padding-inline: var(--certificate-inset); }
+.home-ref .scholarship-list > :not(.scholarship-featured) + :not(.scholarship-featured) { border-inline-start: 1px solid var(--certificate-divider); }
+
+.home-ref .scholarship-meta { color: var(--record-muted); font-size: var(--text-1); line-height: 1.5; }
+.home-ref .scholarship-meta :is(.date, .home-static-date) { display: inline; color: inherit; }
+.home-ref .scholarship-issuer::before { content: ' · '; }
 .home-ref .award-distinction {
-  display: block; margin-top: 7px; color: var(--certificate-accent);
-  font: var(--font-ui) var(--text-1)/1.35 var(--sans);
-  letter-spacing: .015em; white-space: nowrap;
+  display: block; margin-top: 8px; color: var(--certificate-accent);
+  font: var(--font-ui) var(--text-2)/1.35 var(--sans); letter-spacing: 0; white-space: nowrap;
 }
 .home-ref .scholarship-list > .scholarship-featured {
-  grid-column: 1 / -1; position: relative; isolation: isolate; overflow: hidden;
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'date title mark';
-  align-items: center; gap: clamp(16px, 2vw, 28px); padding: 28px clamp(18px, 2.3vw, 32px);
+  grid-column: 1 / -1; position: relative; isolation: isolate; overflow: hidden; padding: var(--certificate-inset);
+  display: grid; grid-template-columns: calc(var(--record-rail) - var(--certificate-inset) - 1px) minmax(0, 1fr) auto;
+  grid-template-areas: 'date title mark'; align-items: baseline;
   background:
     radial-gradient(ellipse 84% 154% at 116% -48%, transparent 67%, var(--certificate-foil) 67.4%, transparent 92%),
     var(--certificate-wash);
@@ -211,37 +202,35 @@ html[data-theme=dark] .home-ref .scholarship-list {
   background: repeating-radial-gradient(ellipse 260px 180px at 110% -40%, transparent 0 9px, currentColor 9.5px 10px, transparent 10.5px 14px);
   mask-image: linear-gradient(110deg, transparent 5%, #000 94%);
 }
-.home-ref .scholarship-featured :is(.date, .home-static-date) {
-  grid-area: date; padding-inline-end: clamp(16px, 2vw, 28px); border-inline-end: 1px solid color-mix(in srgb, currentColor 32%, transparent);
-  color: var(--certificate-accent); font: 380 var(--text-4)/1.3 var(--display);
-  font-variant-numeric: tabular-nums; letter-spacing: -.04em;
+.home-ref .scholarship-featured > :is(.date, .home-static-date) {
+  grid-area: date; color: var(--certificate-accent);
+  font: var(--font-ui) var(--text-2)/1.2 var(--display); font-variant-numeric: tabular-nums;
 }
-.home-ref .scholarship-featured :is(.award-title, .award-static-title) {
-  grid-area: title; max-width: 34ch; margin: 0; color: var(--certificate-title, var(--ink));
-  font-size: var(--text-3); line-height: 1.3; letter-spacing: -.015em;
-}
-.home-ref .scholarship-mark { grid-area: mark; width: 78px; height: auto; color: var(--certificate-accent); opacity: .8; }
+.home-ref .scholarship-list > .scholarship-featured > h4 { grid-area: title; margin: 0; font-size: var(--text-4); line-height: 1.2; letter-spacing: -.02em; }
+.home-ref .scholarship-mark { grid-area: mark; align-self: center; width: 78px; height: auto; margin: -8px 0 -8px 18px; color: var(--certificate-accent); opacity: .8; }
 html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
 
-/* Competition information stays together while the prize sits to the right. */
-.home-ref .competition-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
-.home-ref .competition-award {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  gap: clamp(16px, 2.5vw, 36px);
+/* Dated entries share one rail, and the scholarship title above starts on the
+   same edge as theirs. */
+.home-ref :is(.competition-list, .honor-list) { display: grid; gap: clamp(22px, 2.5vw, 30px); list-style: none; padding: 0; margin: 0; }
+.home-ref :is(.competition-info > time, .honor-award > .date, .honor-award > .home-static-date) {
+  color: var(--record-muted); font: 360 var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
 }
-.home-ref .competition-award + .competition-award {
-  margin-top: clamp(28px, 3vw, 40px);
-}
-.home-ref .competition-info { min-width: 0; }
-.home-ref .competition-info > time {
-  display: block; width: fit-content; margin-bottom: 6px;
-  color: color-mix(in srgb, var(--muted) 65%, var(--accent));
-  font: var(--font-ui) var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
-}
-.home-ref .competition-info .award-event {
-  margin: 0; font: var(--font-heading) var(--text-3)/1.35 var(--display);
+.home-ref :is(.award-event, .honor-award > h4) {
+  margin: 0; color: var(--ink); font: var(--font-heading) var(--text-3)/1.35 var(--display);
   letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere;
 }
+.home-ref :is(.award-category, .honor-issuer) {
+  margin: 4px 0 0; color: var(--record-muted); font: 340 var(--text-2)/1.5 var(--sans); text-wrap: pretty;
+}
+.home-ref .honor-award { display: grid; grid-template-columns: var(--record-rail) minmax(0, 1fr); align-items: baseline; }
+.home-ref .honor-award > .honor-issuer { grid-column: 2; }
+
+/* The gold prize closes the first line of its competition. The wrappers drop
+   out of the layout so the lines below can run the full width. */
+.home-ref .competition-award { display: grid; grid-template-columns: var(--record-rail) minmax(0, 1fr) auto; align-items: baseline; }
+.home-ref .competition-info { display: contents; }
+.home-ref .competition-info > :is(.award-category, .award-tags) { grid-column: 2 / -1; }
 .home-ref .award-event .tip {
   border: 0; cursor: help;
   text-decoration: none;
@@ -250,48 +239,12 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
   text-decoration: underline dotted color-mix(in srgb, var(--accent) 55%, transparent);
   text-underline-offset: 4px; text-decoration-thickness: 1px;
 }
-.home-ref .competition-info .award-category { margin: 4px 0 0; color: var(--muted); font-size: var(--text-2); line-height: 1.5; }
-.home-ref .competition-prize { display: flex; justify-content: flex-end; min-width: 0; }
-.home-ref .competition-prize .award-title { margin: 0; }
-
-@media (min-width: 961px) {
-  .home-ref .competition-info {
-    display: grid; grid-template-columns: max-content minmax(0, 1fr);
-    align-items: baseline; column-gap: var(--space-3);
-  }
-  .home-ref .competition-info > time {
-    grid-column: 1; grid-row: 1; margin: 0; padding-inline-end: var(--space-3);
-    border-inline-end: 1px solid var(--line); font-size: var(--text-3);
-  }
-  .home-ref .competition-info > :not(time) { grid-column: 2; }
+.home-ref .award-tags { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 10px; }
+.home-ref .award-topic-label {
+  margin-inline-end: 7px; padding-inline-end: 7px; border-inline-end: 1px solid var(--accent-line); color: var(--muted);
 }
-
-/* University honors follow the same open editorial row cadence as competitions. */
-.home-ref .honor-list { display: grid; gap: 0; list-style: none; padding: 0; margin: 0; }
-.home-ref .honor-award {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline;
-  column-gap: var(--space-3);
-}
-.home-ref .honor-award + .honor-award {
-  margin-top: clamp(22px, 2.5vw, 30px);
-}
-.home-ref .honor-award > :is(.date, .home-static-date) {
-  grid-column: 1; grid-row: 1;
-  padding-inline-end: var(--space-3); border-inline-end: 1px solid var(--line);
-  color: color-mix(in srgb, var(--muted) 65%, var(--accent));
-  font: var(--font-ui) var(--text-2)/1.35 var(--display); font-variant-numeric: tabular-nums;
-}
-.home-ref .honor-award > :is(.award-title, .award-static-title) {
-  grid-column: 2; grid-row: 1; margin: 0; color: var(--ink);
-  font: var(--font-heading) var(--text-3)/1.35 var(--display); letter-spacing: -.015em;
-  text-wrap: balance; overflow-wrap: anywhere;
-}
-.home-ref .honor-award .honor-issuer {
-  grid-column: 2; grid-row: 2; margin: 4px 0 0;
-  color: var(--muted); font-size: var(--text-1); line-height: 1.5;
-}
-
-/* Gold olive branches frame the two national first-prize titles. */
+.home-ref .competition-prize { grid-area: 1 / 3; align-self: start; min-width: 0; margin: -3.5px 0 0 var(--space-4); }
+.home-ref .competition-prize .award-title { margin: 0; font: var(--font-heading) var(--text-3)/1.35 var(--display); }
 .home-ref .award-title--honored {
   width: fit-content; max-width: 100%;
   color: var(--gold); font-weight: var(--font-heading);
@@ -305,64 +258,38 @@ html[data-theme=dark] .home-ref .scholarship-mark { opacity: .64; }
   flex: 0 0 auto; width: 20px; height: 34px; color: inherit; pointer-events: none;
 }
 .home-ref .award-olive--right { transform: scaleX(-1); }
-.home-ref .award-tags { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; margin-top: 12px; }
-.home-ref .award-topic-label {
-  margin-inline-end: 7px; padding-inline-end: 7px; border-inline-end: 1px solid var(--accent-line); color: var(--muted);
-}
 @media (min-width: 721px) and (max-width: 900px) {
   .home-ref .competition-prize .award-title-artwork > span { max-width: 9ch; text-align: center; text-wrap: balance; }
+  .home-ref .scholarship-issuer { display: block; }
+  .home-ref .scholarship-issuer::before { content: none; }
 }
 @media (max-width: 720px) {
-  .home-ref .scholarship-list { grid-template-columns: minmax(0, 1fr); }
+  .home-ref .award-group { --record-rail: 48px; }
+  .home-ref .scholarship-list { --certificate-inset: 18px; grid-template-columns: minmax(0, 1fr); border-radius: calc(var(--radius-m) * var(--squircle-scale, 1)); }
+  .home-ref .scholarship-list > :not(.scholarship-featured) { margin: 0 var(--certificate-inset); padding: 16px 0; }
+  .home-ref .scholarship-list > :not(.scholarship-featured) + :not(.scholarship-featured) { border-inline: 0; border-top: 1px solid var(--certificate-divider); }
   .home-ref .scholarship-list > .scholarship-featured {
-    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'date mark' 'title mark';
-    gap: 8px 12px; padding: 22px 18px;
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'date mark' 'title mark'; row-gap: 6px;
   }
-  .home-ref .scholarship-featured :is(.date, .home-static-date) {
-    padding: 0; border: 0; font-size: var(--text-1); font-weight: var(--font-ui); letter-spacing: .04em;
-  }
-  .home-ref .scholarship-mark { width: clamp(40px, 10vw, 58px); }
-  .home-ref .scholarship-list > li:not(.scholarship-featured) {
-    display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr); align-items: baseline;
-    gap: 6px 12px; margin: 0 18px; padding: 16px 0;
-  }
-  .home-ref .scholarship-list > li:not(.scholarship-featured) + li { border: 0; }
-  .home-ref .scholarship-list > li:last-child { padding-bottom: 20px; }
-  .home-ref .scholarship-list :is(.award-title, .award-static-title) { margin: 0; }
-  .home-ref .competition-award { grid-template-columns: max-content auto minmax(0, 1fr); gap: 6px 8px; }
-  .home-ref .competition-award :is(.competition-info, .award-tags) { display: contents; }
+  .home-ref .scholarship-featured > :is(.date, .home-static-date), .home-ref .award-distinction { font-size: var(--text-1); }
+  .home-ref .scholarship-mark { width: clamp(44px, 12vw, 60px); }
+  .home-ref .competition-award { grid-template-columns: max-content auto minmax(0, 1fr); gap: 4px 8px; }
+  .home-ref .competition-award .award-tags { display: contents; }
   .home-ref .competition-award :is(.competition-info, .award-tags) > * { grid-column: 1 / -1; }
-  .home-ref .competition-award .competition-info > time { grid-area: 1 / 1; margin: 0; }
+  .home-ref .competition-award .competition-info > time { grid-area: 1 / 1; }
   .home-ref .competition-award .award-tags .award-role { grid-area: 1 / 2; justify-self: start; }
-  .home-ref .competition-info .award-category { margin: 0; }
+  .home-ref .competition-award :is(.competition-info > time, .award-role, .competition-prize) { align-self: center; }
+  .home-ref .competition-award .award-category { margin: 0; font-size: var(--text-1); }
   .home-ref .competition-award .award-topic { justify-self: start; margin-top: 2px; }
-  .home-ref .competition-prize { grid-area: 1 / 3; justify-self: end; }
+  .home-ref .competition-award .competition-prize { justify-self: end; margin: 0; }
   .home-ref .competition-prize .award-title-artwork { gap: 4px; text-align: end; }
   .home-ref .competition-prize .award-olive { width: 14px; height: 24px; }
-  .home-ref .honor-award {
-    grid-template-columns: minmax(0, 1fr); gap: 4px;
-  }
-  .home-ref .honor-award > :is(.date, .home-static-date) {
-    grid-column: 1; grid-row: 1; margin-bottom: 0;
-    padding-inline-end: 0; border-inline-end: 0; font-size: var(--text-1);
-  }
-  .home-ref .honor-award > :is(.award-title, .award-static-title) {
-    grid-column: 1; grid-row: 2;
-  }
-  .home-ref .honor-award .honor-issuer {
-    grid-column: 1; grid-row: 3; margin-top: 0;
-  }
+  .home-ref .competition-award time, .home-ref .honor-award > :is(.date, .home-static-date) { font-size: var(--text-1); }
+  .home-ref .honor-award { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+  .home-ref .honor-award .honor-issuer { grid-column: 1; margin: 0; font-size: var(--text-1); }
 }
 @media (max-width: 420px) {
   .home-ref .competition-prize .award-title { font-size: var(--text-1); }
-}
-@media (max-width: 380px) {
-  .home-ref .competition-info > time { font-size: var(--text-1); }
-  .home-ref .competition-award .award-role { padding-inline: 6px; }
-}
-@media (max-width: 480px) {
-  .home-ref .scholarship-list > .scholarship-featured { grid-template-areas: 'date mark' 'title title'; }
-  .home-ref .scholarship-list > li:not(.scholarship-featured) { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Contact keeps its committed profile rows, with shadows removed. */
@@ -389,7 +316,7 @@ body.home-ref .home-stage .contact-social .contact-profile::after { box-shadow: 
   font: var(--font-ui) var(--text-1)/20px var(--sans); overflow-wrap: anywhere;
 }
 
-/* Experience subsections share the Awards group-heading hairline cadence. */
+/* Experience: open rows under a larger group title. */
 .home-ref .pub-group + .pub-group { margin-top: clamp(40px, 4.5vw, 56px); }
 .home-ref .pub-group-title {
   display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4);
