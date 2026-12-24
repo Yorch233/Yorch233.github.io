@@ -94,11 +94,12 @@ dialog), and Tier 3 zero-blur specular controls (body primary buttons,
 certificate frames, and contact actions). Place text and focus above the
 backdrop treatment. Reading-card fills (`0.84` light / `0.90` dark) protect
 ≥ 4.5:1 contrast while letting the 64 px chromatic rim refraction breathe.
-The sky pairs a 180 s distant panorama, a 48 s mid-ground cloud sea, a 34 s
+The homepage sky pairs a 180 s distant panorama, a 48 s mid-ground cloud sea, a 34 s
 anti-phase near-ground mist veil, and a static 150° atmospheric scattering
 layer, syncing their phase to wall-clock time on load so cloud positions carry
 across page reloads, and pausing behind reading topics, in hidden tabs, and
-under reduced motion.
+under reduced motion. The [not-found page](pages/NotFound.md) uses the panorama
+and the cloud sea without the near veil.
 
 | Surface | Treatment |
 | --- | --- |

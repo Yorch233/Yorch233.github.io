@@ -65,8 +65,7 @@ import { homeNavigation } from '@/config/navigation';
 			var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 			var cycles = {
 				'nf-sky-drift': 180000,
-				'nf-cloud-drift': 48000,
-				'nf-mist-drift': 72000
+				'nf-cloud-drift': 48000
 			};
 			var syncPhase = function () {
 				if (reduced && reduced.matches) return;
@@ -97,7 +96,9 @@ import { homeNavigation } from '@/config/navigation';
 		background: #111b2b;
 	}
 
-	/* Full-bleed cinematic atmospheric sky and multi-layer drifting cloud haze. */
+	/* One sky in two moving parts: a distant panorama and the cloud bank in
+	   front of it. Two still layers finish it, the light and the haze that the
+	   text rests on. */
 	.not-found-sky {
 		position: fixed;
 		inset: 0;
@@ -106,32 +107,47 @@ import { homeNavigation } from '@/config/navigation';
 		overflow: clip;
 		--nf-sky-image: url('/backgrounds/sky-day-panorama-v2.webp');
 		--nf-cloud-image: url('/backgrounds/cloud-sky-soft-v2.webp');
-		--nf-day-wash: rgb(255 255 255 / .08);
+		--nf-haze: rgb(246 250 255 / .28);
 		background: #9ec4e5 var(--nf-sky-image) center / cover no-repeat;
 	}
 	:global(html[data-theme="dark"]) .not-found-sky {
 		--nf-sky-image: url('/backgrounds/sky-night-panorama-v2.webp');
 		--nf-cloud-image: url('/backgrounds/cloud-dusk-v2.webp');
+		--nf-haze: rgb(15 26 43 / .48);
 		background-color: #111b2b;
 	}
-	/* Stationary atmospheric light bloom & horizon haze (0 KB, compositor-friendly). */
+	/* Sunlight from the upper left, and air that thickens toward the horizon. */
 	.not-found-sky::before {
 		content: '';
 		position: absolute;
 		inset: 0;
 		z-index: 2;
-		pointer-events: none;
 		background:
-			radial-gradient(ellipse 68% 54% at 16% 10%, rgb(255 253 246 / .36), transparent 68%),
-			radial-gradient(ellipse 60% 52% at 86% 90%, rgb(252 238 214 / .28), transparent 68%),
-			linear-gradient(to bottom, rgb(74 164 250 / .08), transparent 44%),
-			linear-gradient(to top, rgb(242 247 253 / .44), transparent 36%);
+			radial-gradient(ellipse 68% 54% at 16% 8%, rgb(255 253 246 / .3), transparent 68%),
+			linear-gradient(to top, rgb(236 244 253 / .5), transparent 42%);
 	}
 	:global(html[data-theme="dark"]) .not-found-sky::before {
 		background:
-			linear-gradient(to bottom, rgb(6 13 26 / .48), transparent 46%),
-			radial-gradient(ellipse 58% 46% at 84% 12%, rgb(138 184 242 / .20), transparent 66%),
-			radial-gradient(ellipse 64% 48% at 78% 92%, rgb(214 156 112 / .14), transparent 66%);
+			linear-gradient(to bottom, rgb(6 13 26 / .46), transparent 44%),
+			radial-gradient(ellipse 58% 46% at 84% 12%, rgb(138 184 242 / .18), transparent 66%);
+	}
+	/* The haze behind the text. It fills the window and falls off in a bell
+	   curve, so it never draws an edge on the clouds. Browsers dither a gradient
+	   but not a mask, which would leave faint rings here. */
+	.not-found-sky::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background: radial-gradient(ellipse max(420px, 40vw) max(300px, 46vh) at 50% 47%,
+			var(--nf-haze),
+			color-mix(in srgb, var(--nf-haze) 95%, transparent) 14%,
+			color-mix(in srgb, var(--nf-haze) 80%, transparent) 29%,
+			color-mix(in srgb, var(--nf-haze) 57%, transparent) 45%,
+			color-mix(in srgb, var(--nf-haze) 33%, transparent) 61%,
+			color-mix(in srgb, var(--nf-haze) 13%, transparent) 77%,
+			color-mix(in srgb, var(--nf-haze) 3%, transparent) 90%,
+			transparent);
 	}
 	/* Distant drifting panorama. */
 	.not-found-sky-track {
@@ -144,9 +160,6 @@ import { homeNavigation } from '@/config/navigation';
 	}
 	.not-found-sky-track span {
 		flex: 0 0 25%;
-		background: linear-gradient(var(--nf-day-wash), var(--nf-day-wash)), var(--nf-sky-image) center / cover no-repeat;
-	}
-	:global(html[data-theme="dark"]) .not-found-sky-track span {
 		background: var(--nf-sky-image) center / cover no-repeat;
 	}
 	.not-found-sky-track span:nth-child(even) {
@@ -158,21 +171,22 @@ import { homeNavigation } from '@/config/navigation';
 	@keyframes nf-sky-drift {
 		to { transform: translate3d(-50%, 0, 0); }
 	}
-	/* Mid-ground cloud bank. Both ends of the texture hold the same picture, so
-	   tiles that overlap by that joint meet without a line, as on the homepage. */
+	/* The cloud bank rises out of the blue and carries on to the bottom edge.
+	   Both ends of the texture hold the same picture, so tiles that overlap by
+	   that joint meet without a line, as on the homepage. */
 	.not-found-mist {
 		position: absolute;
 		inset: 0;
 		z-index: 1;
-		opacity: .92;
-		mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 68%, rgb(0 0 0 / .48) 86%, transparent 98%);
+		mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / .1) 6%, rgb(0 0 0 / .5) 16%, rgb(0 0 0 / .9) 26%, #000 34%);
 	}
 	:global(html[data-theme="dark"]) .not-found-mist {
-		opacity: .88;
+		opacity: .9;
 	}
+	/* The track is a little taller than the window: it lifts as it drifts. */
 	.not-found-mist-track {
 		position: absolute;
-		inset-block: 0;
+		inset-block: 0 -2%;
 		left: 0;
 		aspect-ratio: 1672 / 941;
 		--nf-joint: 15.79%;
@@ -180,7 +194,7 @@ import { homeNavigation } from '@/config/navigation';
 		will-change: transform;
 	}
 	:global(html[data-theme="dark"]) .not-found-mist-track {
-		filter: brightness(.88) saturate(.82);
+		filter: brightness(.86) saturate(.8);
 	}
 	.not-found-mist-track span {
 		position: absolute;
@@ -197,36 +211,11 @@ import { homeNavigation } from '@/config/navigation';
 		50% { transform: translate3d(calc((-100% + var(--nf-joint)) * .5), -1.2%, 0); }
 		100% { transform: translate3d(calc(-100% + var(--nf-joint)), 0, 0); }
 	}
-	/* Near-ground anti-phase atmospheric mist veil. */
-	.not-found-sky::after {
-		content: '';
-		position: absolute;
-		z-index: 1;
-		inset: auto -14% -10% -14%;
-		height: 66%;
-		background: var(--nf-cloud-image) center 70% / cover no-repeat;
-		mix-blend-mode: screen;
-		opacity: .44;
-		mask-image: linear-gradient(transparent, #000 50%, #000);
-		animation: nf-mist-drift 36s ease-in-out infinite alternate;
-		will-change: transform;
-	}
-	:global(html[data-theme="dark"]) .not-found-sky::after {
-		height: 54%;
-		mix-blend-mode: soft-light;
-		opacity: .34;
-	}
-	@keyframes nf-mist-drift {
-		from { transform: translate3d(-4%, 0, 0) scaleX(-1); }
-		to { transform: translate3d(4%, -1.5%, 0) scaleX(-1); }
-	}
-	:global(html[data-clouds-paused="true"]) .not-found-sky-track,
-	:global(html[data-clouds-paused="true"]) .not-found-mist-track,
-	:global(html[data-clouds-paused="true"]) .not-found-sky::after {
+	:global(html[data-clouds-paused="true"]) :is(.not-found-sky-track, .not-found-mist-track) {
 		animation-play-state: paused;
 	}
 
-	/* Open-sky cinematic stage — no opaque card box, only a feathered atmospheric veil. */
+	/* The text floats in the open sky, with no card behind it. */
 	.not-found {
 		--nf-ink-strong: #113157;
 		--nf-ink: #163352;
@@ -234,7 +223,6 @@ import { homeNavigation } from '@/config/navigation';
 		--nf-accent: #24549e;
 		--nf-accent-deep: #1a407c;
 		--nf-rule: rgb(17 49 87 / .26);
-		--nf-veil: radial-gradient(ellipse 72% 68% at 50% 50%, rgb(246 250 255 / .68) 0%, rgb(240 247 254 / .42) 48%, transparent 78%);
 		--nf-code-gradient: linear-gradient(180deg, rgb(17 49 87 / .90) 8%, rgb(34 86 154 / .52) 66%, rgb(34 86 154 / .16) 100%);
 		--nf-pill-bg: rgb(252 252 253 / .76);
 		--nf-pill-bg-hover: rgb(255 255 255 / .92);
@@ -259,7 +247,6 @@ import { homeNavigation } from '@/config/navigation';
 		--nf-accent: #91baff;
 		--nf-accent-deep: #b8d5ff;
 		--nf-rule: rgb(205 228 255 / .36);
-		--nf-veil: radial-gradient(ellipse 72% 68% at 50% 50%, rgb(17 30 48 / .58) 0%, rgb(19 33 52 / .32) 50%, transparent 78%);
 		--nf-code-gradient: linear-gradient(180deg, rgb(238 246 255 / .94) 10%, rgb(172 206 248 / .56) 68%, rgb(145 186 255 / .16) 100%);
 		--nf-pill-bg: rgb(24 40 61 / .68);
 		--nf-pill-bg-hover: rgb(32 52 78 / .84);
@@ -269,8 +256,6 @@ import { homeNavigation } from '@/config/navigation';
 		color-scheme: dark;
 	}
 	.not-found-stage {
-		position: relative;
-		isolation: isolate;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -279,14 +264,6 @@ import { homeNavigation } from '@/config/navigation';
 		margin-block: auto;
 		padding: 40px 16px 44px;
 		text-align: center;
-	}
-	.not-found-stage::before {
-		content: '';
-		position: absolute;
-		inset: -32px -16px;
-		z-index: -1;
-		pointer-events: none;
-		background: var(--nf-veil);
 	}
 	.not-found-code {
 		margin: 0;
@@ -395,8 +372,7 @@ import { homeNavigation } from '@/config/navigation';
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.not-found-sky-track,
-		.not-found-mist-track,
-		.not-found-sky::after {
+		.not-found-mist-track {
 			animation: none;
 			will-change: auto;
 		}
@@ -418,8 +394,7 @@ import { homeNavigation } from '@/config/navigation';
 		}
 	}
 	@media print, (forced-colors: active) {
-		.not-found-sky,
-		.not-found-stage::before {
+		.not-found-sky {
 			display: none;
 		}
 		.not-found-code {
