@@ -2,6 +2,7 @@
 .home-ref .home-clouds {
   position: fixed;
   inset: 0;
+  width: 100vw;
   z-index: -1;
   pointer-events: none;
   overflow: clip;

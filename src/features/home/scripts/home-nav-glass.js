@@ -12,6 +12,22 @@ let hero = null;
 let portrait, nameSlot, biography;
 let headerFrame = 0;
 
+// A classic scrollbar takes its width only from pages that scroll. The shell
+// keeps that room on every page, so switching sections never moves the buttons.
+// Overlay scrollbars, as on phones, measure zero.
+const probe = document.createElement('div');
+probe.style.cssText = 'position:absolute;visibility:hidden;overflow:scroll;width:60px;height:60px';
+let measuredWidth = 0;
+const measureScrollbar = () => {
+  if (innerWidth === measuredWidth) return;
+  measuredWidth = innerWidth;
+  document.body.append(probe);
+  document.documentElement.style.setProperty('--scrollbar-width', `${probe.offsetWidth - probe.clientWidth}px`);
+  probe.remove();
+};
+measureScrollbar();
+window.addEventListener('resize', measureScrollbar, options);
+
 const clamp = value => Math.max(0, Math.min(1, value));
 const setStyle = (element, property, value) => {
   const next = String(value);

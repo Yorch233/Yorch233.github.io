@@ -24,7 +24,7 @@
     background: linear-gradient(to bottom, rgb(17 27 43 / 0), rgb(17 27 43 / .7) 64%, rgb(17 27 43 / .95));
   }
   .home-ref .topbar .actions-pill {
-    position: fixed; top: auto; right: max(8px, env(safe-area-inset-right, 0px));
+    position: fixed; top: auto; right: calc(max(8px, env(safe-area-inset-right, 0px)) + var(--scrollbar-room));
     bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: max(8px, env(safe-area-inset-left, 0px));
     width: auto; max-width: 600px; margin-inline: auto; min-height: var(--bottom-nav-height);
     padding: 8px 5px; gap: 0; border: 1px solid rgb(130 145 158 / .25); border-radius: 999px;

@@ -1,6 +1,10 @@
 /* Homepage shell layout and core controls.
    Semantic color, type, radius, spacing, and elevation tokens live in tokens.css. */
 body.home-ref {
+  /* Stand in for the scrollbar on pages too short to have one. The percentage
+     is the width beside the scrollbar, wherever this value is used. */
+  --scrollbar-room: max(0px, calc(var(--scrollbar-width, 0px) - 100vw + 100%));
+  padding-inline-end: var(--scrollbar-room);
   isolation: isolate;
   min-height: 100dvh; overflow: visible;
   background-color: var(--bg); color: var(--ink);

@@ -15,6 +15,9 @@ Source: [`src/features/home/HomeShell.astro`](../../../src/features/home/HomeShe
   five links in the fixed frosted bottom bar. Keep equal, 50px-tall cells, 20px
   icons, and complete 10px or 11px labels. Reserve document and safe-area
   clearance. The tinted backdrop fade must pass through pointer events.
+- Keep the header, bottom bar and content still when sections switch. A classic
+  scrollbar appears only on pages that scroll, so the shell reserves its
+  measured width on shorter pages while the sky still fills the window.
 - Center the rounded selection in its cell, with small insets where possible.
   On desktop it overhangs the shell by 6px vertically on each side. Hover adds
   a soft tint, selected and hover ink use the theme's blue, and focus has an
