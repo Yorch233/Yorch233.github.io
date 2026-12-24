@@ -160,6 +160,9 @@ display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin
   flex: 0 0 auto; margin: 0; color: var(--muted);
   font: 380 var(--text-1)/1.5 var(--sans); white-space: nowrap;
 }
+/* Plain text on purpose: agents read the body, not the head or comments. */
+.paper-agent-note { margin: var(--space-2) 0 0; padding-inline: 4px; color: var(--muted); font: 330 var(--text-1)/1.7 var(--sans); }
+.paper-agent-note a { padding-block: 8px; color: var(--accent-deep); text-underline-offset: 3px; }
 .has-resource-heading :is(.rsb-links, .cof-links) { flex: 0 1 auto; flex-wrap: wrap; margin-top: 0; }
 .has-resource-heading :is(.rsb-nav, .cof-nav) { flex-wrap: wrap; gap: var(--space-2); }
 body:is(.rsb-body, .cof-body) .paper-resource-group :is(.rsb-nav-link, .cof-nav-link) {

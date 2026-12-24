@@ -83,6 +83,7 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 		</>}
 		<meta name="description" content={description} />
 		{canonicalUrl && <link rel="canonical" href={canonicalUrl.href} />}
+		<link rel="describedby" href="/llms.txt" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content={siteConfig.name} />
 		{canonicalUrl && <meta property="og:url" content={canonicalUrl.href} />}

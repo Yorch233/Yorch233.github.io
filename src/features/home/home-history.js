@@ -19,7 +19,8 @@ const meta = new Map([
 
 export function homePageMeta(section) {
 	const [title, description] = meta.get(homeHref(section));
-	return { path: homeHref(section), title, description };
+	// The canonical address. GitHub Pages redirects the form without the slash.
+	return { path: section ? `/${section}/` : '/', title, description };
 }
 
 export function copyReadingState(value = {}) {

@@ -4,6 +4,7 @@ import FloatingDemoHeader from '@/features/demo/components/FloatingDemoHeader.as
 import DemoLinks from '@/features/demo/components/DemoLinks.astro';
 import DemoSectionNav from '@/features/demo/components/DemoSectionNav.astro';
 import DemoReturn from '@/features/demo/components/DemoReturn.astro';
+import AgentNote from '@/components/navigation/AgentNote.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import { demoGuides } from '@/features/demo/data/demo-guide';
 import { publications } from '@/data/publications';
@@ -51,6 +52,7 @@ const social = socialPreviews[paper];
   <main class={`${variant}-page`}>
     <article class={`${variant}-article`}>
       <slot />
+      <AgentNote />
     </article>
     <SiteFooter class="demo-footer" />
   </main>

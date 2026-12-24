@@ -1,8 +1,8 @@
 # Pages
 
 [`src/pages/`](../../src/pages) holds the routes. Each route file is a thin
-entry that renders a view owned by a feature, and the tree also serves one
-endpoint. `404.astro` is the one self-contained route. The guides below
+entry that renders a view owned by a feature, and the tree also serves a few
+endpoints. `404.astro` is the one self-contained route. The guides below
 describe each route's layout and content. The views are documented in
 [Features](../features/README.md) and the document in
 [BaseLayout](../layouts/BaseLayout.md).
@@ -24,4 +24,7 @@ The first five routes share the navigation and reading frame described in
 the [homepage](./Homepage.md) guide. The Demos reuse
 [PaperLayout](../features/demo/PaperLayout.md). The
 [CoF CSV endpoint](../../src/pages/CoF/results.csv.js) exports evaluation
-data independently of the CoF page.
+data independently of the CoF page. The `robots.txt`, `sitemap.xml` and
+`llms.txt` endpoints belong to
+[Discovery files](../features/discovery/discovery-files.md); a new page route
+also joins the sitemap there.

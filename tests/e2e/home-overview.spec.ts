@@ -366,7 +366,7 @@ test('contact offers the address, mail action and named research profiles', asyn
   await expect(page.locator('html')).toHaveClass(/is-revealed/);
   await expect(page).toHaveURL(/\/contact$/);
   await expect(page).toHaveTitle('Contact | Qing Yao');
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://yorch233.me/contact');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://yorch233.me/contact/');
   const panel = page.locator('.contact-primary');
   await expect(panel.locator('.contact-location')).toHaveCount(0);
   const mail = panel.getByRole('link', { name: 'Email Qing' });

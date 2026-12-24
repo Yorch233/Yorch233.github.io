@@ -22,3 +22,4 @@ documented with that feature in [Features](../features/README.md). The
 | Component | Responsibility |
 | --- | --- |
 | [SiteFooter](./navigation/SiteFooter.md) | Copyright and footer behavior |
+| [AgentNote](./navigation/AgentNote.md) | Hidden pointer to `llms.txt` for fetching agents |

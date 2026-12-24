@@ -5,7 +5,8 @@ Source: [`src/layouts/BaseLayout.astro`](../../src/layouts/BaseLayout.astro).
 - Own the document head, global styles, canonical URL, Open Graph and X card
   metadata. Resolve artwork URLs against the configured site URL. A page served
   at many addresses, such as the 404, passes `canonicalPath={null}` to omit
-  the canonical link and `og:url`. Homepage
+  the canonical link and `og:url`. Canonical addresses end with a slash, the
+  form GitHub Pages serves without a redirect. Homepage
   defaults to the original profile portrait, and PaperLayout supplies paper-specific
   sharing artwork. Set the saved homepage theme before first paint.
 - Use the same circular Qing portrait for the homepage brand, browser favicon,

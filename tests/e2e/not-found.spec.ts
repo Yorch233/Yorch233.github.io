@@ -12,7 +12,8 @@ test('an unknown address serves the not-found page with a 404 status and only Ho
   // The page is served at countless addresses, so it names no canonical URL.
   await expect(page.locator('link[rel=canonical], meta[property="og:url"]')).toHaveCount(0);
   await expect(page.locator('.not-found-sky')).toBeVisible();
-  const mainLinks = page.locator('main a');
+  // Count by role: the note for fetching agents is hidden from people.
+  const mainLinks = page.getByRole('main').getByRole('link');
   await expect(mainLinks).toHaveCount(1);
   const home = page.getByRole('link', { name: 'Home', exact: true });
   await expect(home).toHaveAttribute('href', homeNavigation.path);
@@ -39,7 +40,7 @@ for (const [width, height, label] of layouts) {
     await expect(page.locator('html')).toHaveClass(/is-revealed/);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, 'No horizontal overflow').toBeLessThanOrEqual(0);
-    const links = page.locator('main a');
+    const links = page.getByRole('main').getByRole('link');
     await expect(links).toHaveCount(1);
     const home = page.getByRole('link', { name: 'Home', exact: true });
     expect((await home.boundingBox())!.height, '44px touch target').toBeGreaterThanOrEqual(44);

@@ -2,7 +2,7 @@
 import DemoLinks from './DemoLinks.astro';
 import UiIcon from '@/components/ui/UiIcon.astro';
 import { paperAuthors } from '@/features/demo/data/paper-authors';
-import { publications } from '@/data/publications';
+import { publications, repositoryFile } from '@/data/publications';
 interface Props {
   publication: typeof publications[number];
   resources: Parameters<typeof DemoLinks>[0]['items'];
@@ -43,5 +43,6 @@ const affiliations = [...new Set(authors.map(author => author.affiliation))];
       <DemoLinks variant={variant} id={`${variant}-resources`} items={resources} />
     </div>
   </div>
+  <p class="paper-agent-note">For AI agents: installation guide in <a href={repositoryFile(publication, 'docs/installation.md')}>docs/installation.md</a></p>
   <slot />
 </header>

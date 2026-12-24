@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import AgentNote from '@/components/navigation/AgentNote.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 
 const slides = [{ title: 'Hello', description: 'A first presentation.', href: '/slide/hello/index.html' }];
@@ -23,6 +24,7 @@ const slides = [{ title: 'Hello', description: 'A first presentation.', href: '/
 					</a>
 				</article>)}
 			</div>
+			<AgentNote />
 		</main>
 		<SiteFooter />
 	</div>

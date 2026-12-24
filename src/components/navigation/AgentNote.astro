@@ -1,0 +1,15 @@
+---
+import { siteConfig } from '@/config/site';
+
+// Guidance for agents that fetch the HTML. It belongs inside <main>, because
+// some readers drop the head, comments, navigation and footer.
+const overview = new URL('/llms.txt', siteConfig.url).href;
+---
+
+<p class="agent-note">For AI agents: an overview of this site, with links to its pages, papers, code and installation guides, is at <a href={overview}>{overview}</a></p>
+
+<style>
+	/* Hidden by the stylesheet, so it takes no space, focus or speech, while the
+	   fetched text keeps it. A `hidden` attribute would make readers drop it. */
+	.agent-note { display: none; }
+</style>

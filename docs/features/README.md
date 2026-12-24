@@ -72,3 +72,11 @@ holds the spectrum math shared with `workers/spectrum.worker.js`.
 | [MobileAudioDemo](audio/MobileAudioDemo.md) | Phone sample list and floating player |
 | [SpectrumView](audio/SpectrumView.md) | On-demand short-time spectrum |
 | [SpectrumInfo](audio/SpectrumInfo.md) | Spectrum metadata tooltip |
+
+## discovery
+
+The files that crawlers and AI agents look for at the site root.
+
+| Note | Responsibility |
+| --- | --- |
+| [Discovery files](discovery/discovery-files.md) | `robots.txt`, `sitemap.xml`, `llms.txt`, and guidance for agents |

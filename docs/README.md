@@ -11,17 +11,19 @@ behavior the component's callers rely on.
 
 - [`src/pages/`](../src/pages/) is Astro's route tree. Route files stay thin:
   each renders a view owned by a feature; the tree also serves endpoints such
-  as the CoF CSV, and `404.astro` holds its own markup because no feature owns
-  the not-found page.
+  as the CoF CSV and `robots.txt`, and `404.astro` holds its own markup because
+  no feature owns the not-found page.
 - [`src/layouts/`](../src/layouts/) holds `BaseLayout.astro`, the base
   document every page renders in.
 - [`src/features/`](../src/features/) holds the business modules: `home/`
   (homepage shell, island, fallback, and reading cards), `yo/` (the mascot
   companion), `demo/` (the CoF and RSB pages and the paper kit they share),
-  and `audio/` (the audio player, visualizations, and Workers). A feature
-  keeps its own components, scripts, styles, data, and logic together.
+  `audio/` (the audio player, visualizations, and Workers), and `discovery/`
+  (`robots.txt`, `sitemap.xml`, and `llms.txt`). A feature keeps its own
+  components, scripts, styles, data, and logic together.
 - [`src/components/`](../src/components/) holds controls reused across
-  features: `ui/` for common controls and `navigation/` for the footer.
+  features: `ui/` for common controls and `navigation/` for the footer and
+  the agent note.
 - [`src/config/`](../src/config/) holds the site identity and the homepage
   navigation.
 - [`src/data/`](../src/data/) holds content used across features. A dataset

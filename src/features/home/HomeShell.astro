@@ -1,5 +1,6 @@
 ---
 import UiIcon from '@/components/ui/UiIcon.astro';
+import AgentNote from '@/components/navigation/AgentNote.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import HomePage from '@/features/home/components/HomePage.jsx';
 import HomeFallback from '@/features/home/components/HomeFallback.astro';
@@ -60,7 +61,7 @@ const navHints: Record<string, string> = {
 				</div>
 			</div>
 		</header>
-		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'experience', 'awards', 'contact'].includes(section) && <HomeFallback section={section} />}</main>
+		<main id="main-content" class="home-stage" tabindex="-1"><HomePage client:load initialSection={section} />{['news', 'publications', 'experience', 'awards', 'contact'].includes(section) && <HomeFallback section={section} />}<AgentNote /></main>
 		<SiteFooter class="home-footer" />
 	</div>
 	<script>

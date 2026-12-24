@@ -14,12 +14,13 @@ src/
 ├── layouts/        BaseLayout, the document every page renders in
 ├── components/     Controls reused across features
 │   ├── ui/         UiIcon, Collapse, CopyButton, DiscreteSlider
-│   └── navigation/ SiteFooter
+│   └── navigation/ SiteFooter, AgentNote
 ├── features/       Business modules
 │   ├── home/       Homepage shell, island, fallback, and reading cards
 │   ├── yo/         The mascot companion
 │   ├── demo/       CoF and RSB pages and the paper kit they share
-│   └── audio/      Audio player, spectrum, and Workers
+│   ├── audio/      Audio player, spectrum, and Workers
+│   └── discovery/  robots.txt, sitemap.xml, and llms.txt
 ├── config/         site.ts and navigation.ts
 ├── data/           Site content: profile.ts and publications.ts
 ├── styles/         Design system and shared materials, loaded by index.css
