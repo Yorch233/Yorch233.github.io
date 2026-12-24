@@ -21,7 +21,11 @@ Source: [`src/features/home/HomeShell.astro`](../../../src/features/home/HomeShe
 - Center the rounded selection in its cell, with small insets where possible.
   On desktop it overhangs the shell by 6px vertically on each side. Hover adds
   a soft tint, selected and hover ink use the theme's blue, and focus has an
-  outline. Compact navigation slides without stretch or overshoot.
+  outline. Compact navigation slides without stretch or overshoot. Its selection
+  is a pale tint, and the icon's second tone sits between that tint and the ink,
+  so outer shapes and inner details both stay visible in either theme. The
+  navigation uses the shared [icons](../../components/ui/UiIcon.md), which fill
+  when their link is current.
 - Default to a daytime sky in light mode and the night panorama in dark mode.
   About Me adds the drifting upper cloud texture with a dissolved seam. Let the
   extra layer drift behind the loader, fade away in reading views, and ease

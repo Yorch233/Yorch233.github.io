@@ -3,7 +3,7 @@ import { uiIcons } from '@/lib/ui-icons.js';
 interface Props {
  id: string;
  state?: 'auto' | 'active' | 'inactive';
- tone?: 'inverse';
+ tone?: 'inverse' | 'muted' | 'text';
  class?: string;
 }
 const { id, state = 'auto', tone, class: className = '' } = Astro.props;

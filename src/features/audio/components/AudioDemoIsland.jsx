@@ -887,7 +887,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 						<div class="wave-canvas-wrap" onMouseEnter={() => setIsPlayheadHover(true)} onMouseLeave={() => setIsPlayheadHover(false)}>
 							<canvas ref={canvasRef} class="wave-canvas" aria-label={`${selectedLabel} waveform compared with ${measurementLabel}`} />
 							{waveformStatus === 'loading' && <div class="canvas-loading wave-loading">Loading...</div>}
-							{statusText && <div class="canvas-loading wave-error" role="status">{statusText}</div>}
+							{statusText && <div class="canvas-loading wave-error" role="status"><UiIcon id="alert" tone="text" />{statusText}</div>}
 						</div>
 						<div class="wave-time-axis" aria-hidden="true">
 							<div class="time-axis-track">
@@ -923,7 +923,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 								duration={duration}
 								comparing={comparing}
 							/>
-							{statusText && <div class="canvas-loading wave-error" role="status">{statusText}</div>}
+							{statusText && <div class="canvas-loading wave-error" role="status"><UiIcon id="alert" tone="text" />{statusText}</div>}
 						</div>
 					</>
 				)}
@@ -1003,7 +1003,7 @@ function WaveCompare({ sampleName, sampleIndex, methods, basePath, budgets, budg
 							<UiIcon id="download" />
 						</a>
 				</div>
-				<p class="audio-playback-error" role="status" aria-live="polite">{playbackError}</p>
+				<p class="audio-playback-error" role="status" aria-live="polite">{playbackError && <><UiIcon id="alert" tone="text" />{playbackError}</>}</p>
 
 				<audio
 					ref={audioRef}

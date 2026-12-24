@@ -1,5 +1,6 @@
 ---
 import DemoLinks from './DemoLinks.astro';
+import UiIcon from '@/components/ui/UiIcon.astro';
 import { paperAuthors } from '@/features/demo/data/paper-authors';
 import { publications } from '@/data/publications';
 interface Props {
@@ -16,7 +17,7 @@ const authors = publication.authors.map(author => ({ ...author, ...paperAuthors[
 const affiliations = [...new Set(authors.map(author => author.affiliation))];
 ---
 <header class={`${variant}-hero ${variant}-fade`}>
-  <a class={`${variant}-home-link`} href="/">← Home</a>
+  <a class={`${variant}-home-link`} href="/"><UiIcon id="arrow-left" />Home</a>
   <p class={`${variant}-kicker`}>{kicker}</p>
   <h1 class={`${variant}-title`} id={`${variant}-title`} data-demo-title tabindex="-1"><span class={`${variant}-title-method`}>{method}</span>{publication.title.slice(method.length)}</h1>
   <p class={`${variant}-publication`}>{publication.venueFull}</p>

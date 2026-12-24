@@ -39,7 +39,7 @@ export default function CitationDialog({ paper, trigger, onClose }) {
     aria-labelledby="citation-title" aria-describedby="citation-paper">
     {close => <>
       <header class="citation-header"><h2 id="citation-title">Cite this paper</h2>
-        <button type="button" class="citation-close" aria-label="Close citations" onClick={close} autoFocus>×</button></header>
+        <button type="button" class="citation-close" aria-label="Close citations" onClick={close} autoFocus><UiIcon id="close" tone="text" /></button></header>
       <p id="citation-paper" class="citation-paper">{paper.title}</p>
       <Tabs id="cite" label="Citation format" items={CITATION_FORMATS} initial="bib" onChange={select}>
         {id => <pre>{formatCitation(paper, id)}</pre>}

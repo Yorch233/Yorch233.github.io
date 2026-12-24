@@ -2,7 +2,6 @@
   margin: 0 0 28px; color: var(--ink); font: var(--font-heading) var(--text-3)/1.3 var(--display);
 }
 .home-ref .news-kind { display: inline-flex; align-items: center; justify-content: center; --ui-icon-inactive: var(--accent-deep); }
-.home-ref .news-kind .ui-icon { width: 19px; height: 19px; }
 .home-ref .timeline-list { margin: 0; padding: 0; list-style: none; }
 .home-ref .home-reading-card .timeline-item {
   position: relative; display: grid; grid-template-columns: 104px 24px minmax(0, 1fr);

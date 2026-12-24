@@ -525,7 +525,9 @@ html.is-loading :is(.rsb-article, .cof-article)::after {
 	}
 }
 
-:is(.rsb-home-link, .cof-home-link) { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: var(--space-3); color: var(--muted); font-size: var(--text-1); text-decoration: none; }
+:is(.rsb-home-link, .cof-home-link) { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; margin-bottom: var(--space-3); color: var(--muted); font-size: var(--text-1); text-decoration: none; }
+
+:is(.rsb-home-link, .cof-home-link) .ui-icon { width: 16px; height: 16px; }
 
 :is(.rsb-home-link, .cof-home-link):hover { color: var(--accent); }
 

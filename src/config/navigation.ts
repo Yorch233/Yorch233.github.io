@@ -1,7 +1,7 @@
 // The homepage destinations in navigation order. Each one is also a standalone
 // route (`src/pages/[section].astro`), a history topic, and a page with its own
 // title and description. Narration copy stays with the header that speaks it.
-// Ids of the navigation artwork in features/home/home-nav-icons.js.
+// Ids of the icon family in src/lib/ui-icon-catalog.js.
 export type HomeNavIconId = 'user' | 'news' | 'file' | 'cap' | 'trophy' | 'mail';
 
 export interface HomeDestination {

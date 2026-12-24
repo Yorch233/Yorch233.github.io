@@ -3,6 +3,7 @@ import { decodeAnalysisAudio, loadOpus } from './AudioDemoShared.jsx';
 import { spectrumFrequencyPosition } from '@/features/audio/spectrum.js';
 import '@/features/audio/styles/spectrum.css';
 import SpectrumInfo from './SpectrumInfo.jsx';
+import UiIcon from '@/components/ui/UiIcon.jsx';
 
 const FREQUENCY_TICKS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
@@ -290,6 +291,6 @@ export default function SpectrumView({ tracks, time = 0, playing = false, audioR
     <canvas ref={canvasRef} class="spectrum-canvas" role="img" aria-label={`Experimental frequency energy spectrum for ${tracks.map(track => track.label).join(' and ')}. Frequency from 20 Hz to 20 kHz on a logarithmic scale, energy in dBFS. Use playback controls to inspect a time.`} />
     <SpectrumInfo metadata={metadata} />
     {status === 'loading' && <p class="spectrum-status" role="status">Loading spectrum...</p>}
-    {status === 'error' && <div class="spectrum-status spectrum-error" role="status"><p>{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Retry spectrum</button></div>}
+    {status === 'error' && <div class="spectrum-status spectrum-error" role="status"><UiIcon id="alert" tone="text" /><p>{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Retry spectrum</button></div>}
   </figure>;
 }

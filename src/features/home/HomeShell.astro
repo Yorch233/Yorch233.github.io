@@ -1,6 +1,5 @@
 ---
 import UiIcon from '@/components/ui/UiIcon.astro';
-import HomeNavIcon from '@/features/home/components/HomeNavIcon.astro';
 import SiteFooter from '@/components/navigation/SiteFooter.astro';
 import HomePage from '@/features/home/components/HomePage.jsx';
 import HomeFallback from '@/features/home/components/HomeFallback.astro';
@@ -44,7 +43,7 @@ const navHints: Record<string, string> = {
 				<a class="brand" href="/" aria-label="Qing Yao, home" data-yo-say="Back to Qing's introduction. Nice to meet you!"><img class="brand-avatar" src={siteConfig.logo.nav} alt="" width="38" height="38" decoding="async" data-image-fallback /><span>{profile.name}</span></a>
 				<nav class="actions-pill" aria-label="Primary" data-yo-say="Choose a section to explore Qing's work. I'll come along!">
 					<div class="home-nav-links" id="home-nav-links">
-						{homeNavigation.destinations.map(item => <a class="toplink" href={item.path} aria-current={activeSection === item.id ? 'location' : undefined} data-yo-say={navHints[item.id]}><HomeNavIcon id={item.icon} /><span class="nav-label">{item.label}</span></a>)}
+						{homeNavigation.destinations.map(item => <a class="toplink" href={item.path} aria-current={activeSection === item.id ? 'location' : undefined} data-yo-say={navHints[item.id]}><UiIcon id={item.icon} /><span class="nav-label">{item.label}</span></a>)}
 						<span class="home-nav-indicator" aria-hidden="true"><span class="home-nav-glass" data-glass-depth="1.4"></span></span>
 					</div>
 				</nav>

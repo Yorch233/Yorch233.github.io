@@ -3,6 +3,8 @@ import YoCloud from './YoCloud.jsx';
 import YoWelcome from './YoWelcome.jsx';
 import YoDialogue from './YoDialogue.jsx';
 import YoActions from './YoActions.jsx';
+import IconGlyph from '@/components/ui/IconGlyph.jsx';
+import { yoIcons } from '@/features/yo/yo-icons.js';
 import { useYoMachine } from '@/features/yo/yo-machine.js';
 import { mascot } from '@/data/mascot';
 
@@ -232,14 +234,7 @@ export default function YoStage({ topic, topicLine, compactScreen, clearSignal }
 				</YoCloud>
 			</div>
 			{dialogueActive && <button type="button" class="yo-dialogue-close" onClick={tuck} aria-label={`Say bye to ${mascot.name}`} aria-controls="home-yo-dialogue">
-				<svg class="yo-bye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-					<g transform="rotate(-12 12 12)">
-						<path d="M15.1 11.6V5.8a1.7 1.7 0 0 0-3.4 0v4.8" />
-						<path d="M11.7 10.9V3.9a1.7 1.7 0 0 0-3.4 0v7" />
-						<path d="M8.3 11.2V6.4a1.7 1.7 0 0 0-3.4 0v8.3" />
-						<path d="M15.1 7.8a1.7 1.7 0 0 1 3.4 0v5.9a6.8 6.8 0 0 1-6.8 6.8h-1c-2.4 0-4-.9-5.2-2.1l-2.6-2.6a1.7 1.7 0 0 1 2.4-2.4l2.8 2.7" />
-					</g>
-				</svg>
+				<IconGlyph {...yoIcons.bye} class="yo-bye-icon" />
 				<span class="yo-bye-label" aria-hidden="true">Bye</span>
 			</button>}
 			<YoActions triggerVisible={dialogueActive} onAction={next => {

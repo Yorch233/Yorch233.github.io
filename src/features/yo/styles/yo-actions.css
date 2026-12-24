@@ -3,7 +3,6 @@
 .yo-companion[data-peeking=true] .yo-actions { pointer-events: none; }
 .yo-actions-trigger { pointer-events: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); cursor: pointer; }
 .home-stage .yo-companion .yo-actions .yo-actions-trigger { position: absolute; right: calc(50% + 2px); top: 0; }
-.yo-actions-trigger svg { width: 18px; height: 18px; }
 .yo-actions-trigger:focus-visible, .yo-actions-panel :is(button, a):focus-visible { outline: 2px solid #2489ff; outline-offset: 2px; }
 .yo-actions-panel {
   position: absolute; bottom: 2px; right: calc(100% + 12px); pointer-events: auto;

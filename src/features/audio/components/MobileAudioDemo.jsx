@@ -56,7 +56,7 @@ function MobileDataset({ group, methods, basePath, budgets, active, playing, loa
               })}
             </div>
             <details class="mobile-method-descriptions">
-              <summary>About these methods</summary>
+              <summary>About these methods<UiIcon id="arrow-down" tone="text" /></summary>
               <dl>{ordered.map(method => <div key={method.key}><dt>{method.label}</dt><dd id={`${panelId}-description-${method.key}`}>{method.description}</dd></div>)}</dl>
             </details>
           </Collapse>
@@ -195,8 +195,8 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
     }
     setViewOpen(true);
   };
-  const control = (id, label, action, extra = {}) => <button type="button" class="mobile-player-button" aria-label={label} title={label} onClick={action} {...extra}><UiIcon id={id} /></button>;
-  const playButton = control(loading ? 'loading' : playing ? 'pause' : 'play', loading ? 'Loading audio' : error ? 'Retry playback' : playing ? 'Pause' : 'Play', onToggle, { class: 'mobile-player-button mobile-player-play', disabled: loading });
+  const control = (id, label, action, { iconState, ...extra } = {}) => <button type="button" class="mobile-player-button" aria-label={label} title={label} onClick={action} {...extra}><UiIcon id={id} state={iconState} /></button>;
+  const playButton = control(loading ? 'loading' : playing ? 'pause' : 'play', loading ? 'Loading audio' : error ? 'Retry playback' : playing ? 'Pause' : 'Play', onToggle, { class: 'mobile-player-button mobile-player-play', iconState: 'active', disabled: loading });
   return createPortal(<aside ref={playerRef} class={`audio-demo-island floating-audio-player${minimized ? ' is-minimized' : ''}`} aria-label="Audio player" data-method={active.method.key} data-sample={active.sample} data-budget={active.budgetLabel}>
     {minimized ? <div class="mobile-player-mini">{playButton}{control('maximize', 'Expand player', () => changeSize(false), { ref: expandRef })}</div> : <>
       <div class="mobile-player-identity">
@@ -222,7 +222,7 @@ function FloatingPlayer({ active, methods, audioRef, playing, loading, error, ti
         </div>
       </div>
     </>}
-    {error && !minimized && <p class="mobile-player-error" role="status">{error} <button type="button" onClick={onToggle}>Try again</button></p>}
+    {error && !minimized && <p class="mobile-player-error" role="status"><UiIcon id="alert" tone="text" />{error} <button type="button" onClick={onToggle}>Try again</button></p>}
   </aside>, document.body);
 }
 

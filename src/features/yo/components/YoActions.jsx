@@ -1,5 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import IconGlyph from '@/components/ui/IconGlyph.jsx';
 import { mascot } from '@/data/mascot';
+import { yoIcons } from '@/features/yo/yo-icons.js';
 
 const actions = [
 	['idle', 'Just relax'], ['thinking', 'Have a thought'], ['studying', 'Read a little'],
@@ -86,12 +88,7 @@ export default function YoActions({ triggerVisible = false, onAction }) {
 	}, [open]);
 	return <div class="yo-actions" ref={root}>
 		{triggerVisible && <button class="yo-actions-trigger" type="button" aria-label={`${mascot.name}'s action menu`} aria-expanded={open} aria-controls={id} onClick={toggle}>
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-				<rect x="3.6" y="3.6" width="7.2" height="7.2" rx="1.8" />
-				<rect x="13.2" y="3.6" width="7.2" height="7.2" rx="1.8" />
-				<rect x="3.6" y="13.2" width="7.2" height="7.2" rx="1.8" />
-				<circle cx="16.8" cy="16.8" r="3.6" />
-			</svg>
+			<IconGlyph {...yoIcons.menu} />
 		</button>}
 		<div class="yo-actions-panel" id={id} hidden={!open}>
 			<p>{mascot.name}’s little day</p>

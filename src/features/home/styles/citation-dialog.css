@@ -21,7 +21,7 @@ html[data-theme=dark] .home-ref .citation-card {
 }
 .home-ref .citation-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .home-ref .citation-header h2 { font: var(--font-heading) var(--text-4)/1.25 var(--display); margin: 0; }
-.home-ref .citation-close { flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); color: var(--ink); font: var(--text-4)/1 var(--sans); cursor: pointer; }
+.home-ref .citation-close { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); color: var(--ink); cursor: pointer; }
 .home-ref .citation-paper { font-size: var(--text-control); line-height: 1.65; color: var(--muted); margin: 18px 0; overflow-wrap: anywhere; }
 .home-ref ui-tabs-list { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: var(--space-1); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 6%, var(--surface)); isolation: isolate; }
 .home-ref ui-tabs-list button { position: relative; z-index: 1; min-height: 44px; padding: 6px 0; border: 0; border-radius: var(--radius-pill); background: transparent; font: var(--font-emphasis) var(--text-control)/1.4 var(--sans); color: var(--muted); cursor: pointer; }
@@ -32,7 +32,6 @@ html[data-theme=dark] .home-ref .citation-card {
 .home-ref .citation-footer { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); }
 .home-ref .citation-status { margin-right: auto; color: var(--muted); font-size: var(--text-1); line-height: 1.5; }
 .home-ref .citation-copy { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); flex-shrink: 0; min-height: 44px; padding: 12px 24px; border: 0; border-radius: var(--radius-pill); background: var(--primary, #2f68c4); color: var(--ink-inverse, #fff); font: var(--font-emphasis) var(--text-control)/1.5 var(--sans); cursor: pointer; }
-.home-ref .citation-copy .ui-icon { width: 18px; height: 18px; color: inherit !important; }
 .home-ref .citation-dialog button:focus-visible, .home-ref ui-tabs-panel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 @keyframes citation-shade { from { background: transparent; } }
 @keyframes citation-unshade { to { background: transparent; } }

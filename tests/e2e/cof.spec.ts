@@ -155,7 +155,7 @@ test.describe('CoF results controls & values', () => {
 			await page.evaluate("document.querySelector('.cof-results-view-options [aria-pressed=false]').focus(); true");
 			await page.keyboard.press('Enter');
 			await waitForExpr(page, "document.querySelector('.cof-results').dataset.view === 'curves'", 'Keyboard Enter never switched to Curves.');
-			await waitForExpr(page, "document.querySelector('.cof-results-metric-control .cof-results-metric-option[aria-pressed=true]').textContent.includes('WER') && document.querySelector('.cof-results').dataset.nfe === '16' && document.querySelector('.cof-results-point') && !document.querySelector('.cof-results-fading') && !document.querySelector('.cof-results-nfe-control, .cof-results-budget-trigger')", 'Keyboard activation of the curve view failed to hide the chart-only selector.');
+			await waitForExpr(page, "document.querySelector('.cof-results-metric-control .cof-results-metric-option[aria-pressed=true]')?.textContent.includes('WER') && document.querySelector('.cof-results').dataset.nfe === '16' && document.querySelector('.cof-results-point') && !document.querySelector('.cof-results-fading') && !document.querySelector('.cof-results-nfe-control, .cof-results-budget-trigger')", 'Keyboard activation of the curve view failed to hide the chart-only selector.');
 			await page.evaluate("[...document.querySelectorAll('.cof-results-point')][0].focus(); true");
 			for (let step = 0; step < 3; step += 1) await page.keyboard.press('Tab');
 				await waitForExpr(page, "document.querySelector('.cof-results').dataset.nfe === '16' && document.activeElement?.dataset?.nfe === '8'", 'Tabbing through curve points never reached NFE 8.');

@@ -35,11 +35,10 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip.ac
 .mobile-methods .method-chip > .ui-icon { flex: 0 0 16px; width: 16px; height: 16px; }
 body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip.active { border-color: var(--method-color) !important; color: #fff; }
 .mobile-methods .method-chip.active > .ui-icon { color: #fff !important; }
-.mobile-methods .method-chip.active > .ui-icon .ui-icon__filled { fill: #fff; }
 .mobile-method-descriptions { margin-top: var(--space-1); color: var(--ink); }
 .mobile-method-descriptions summary { display: flex; align-items: center; min-height: 44px; color: var(--accent-deep); font: 450 13px/1.4 var(--sans); cursor: pointer; }
-.mobile-method-descriptions summary::before { content: '+'; margin-right: 7px; font-size: 18px; }
-.mobile-method-descriptions[open] summary::before { content: '−'; }
+.mobile-method-descriptions summary .ui-icon { width: 16px; height: 16px; margin-left: 6px; transition: transform 180ms; }
+.mobile-method-descriptions[open] summary .ui-icon { transform: rotate(180deg); }
 .mobile-method-descriptions dl { display: grid; gap: var(--space-2); margin: 0; font-size: 15px; line-height: 1.65; }
 .mobile-method-descriptions dt { font-weight: 520; }
 .mobile-method-descriptions dd { margin: 2px 0 0; color: var(--muted); }
@@ -59,9 +58,8 @@ body:is(.rsb-body, .cof-body) .floating-audio-player .mobile-player-button.mobil
 body:is(.rsb-body, .cof-body) .floating-audio-player .mobile-player-button.mobile-player-play::before,
 body:is(.rsb-body, .cof-body) .floating-audio-player .mobile-player-button.mobile-player-play::after { content: none !important; display: none !important; }
 .floating-audio-player .mobile-player-play .ui-icon { color: #fff !important; }
-.floating-audio-player .mobile-player-play .ui-icon__filled [data-icon-tone] { fill: #fff; }
+.floating-audio-player .mobile-player-play .ui-icon { --ui-icon-secondary: rgb(255 255 255 / .35); }
 .mobile-player-button:disabled { opacity: .5; cursor: wait; }
-.mobile-player-button[aria-expanded=true] .ui-icon[data-icon=layers] { --ui-icon-secondary: var(--ui-icon-active); }
 .mobile-player-transport { padding: 2px var(--space-2) var(--space-2); flex-shrink: 0; }
 .mobile-player-progress { min-width: 0; }
 .mobile-progress-bar { appearance: none; display: block; width: 100%; height: 44px; padding: 0; margin: 0; background: transparent; cursor: pointer; border-radius: 8px; }
@@ -155,7 +153,7 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-player-visualization ui
   body.has-mobile-audio-player :is(.rsb-page, .cof-page) { padding-bottom: max(64px, var(--mobile-player-space, 220px)); }
 }
 @media (min-width: 721px) { .floating-audio-player { display: none; } }
-@media (prefers-reduced-motion: reduce) { .floating-audio-player { animation: none; } .mobile-sample-chevron, body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip, body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .floating-audio-player { animation: none; } .mobile-sample-chevron, .mobile-method-descriptions summary .ui-icon, body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip, body:is(.rsb-body, .cof-body) .audio-demo-island .mobile-methods .method-chip::before { transition: none; } }
 @media print { .floating-audio-player { display: none; } }
 /* Keep the shared desktop track/spacing rules from changing phone geometry. */
 .audio-demo-island.floating-audio-player { gap: 0; margin-top: 0; }

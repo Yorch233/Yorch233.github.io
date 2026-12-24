@@ -98,7 +98,7 @@ position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; widt
 }
 
 .rsb-figure-modal-close {
-position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 330 28px/1 var(--sans); cursor: pointer;
+position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-soft); color: var(--accent); cursor: pointer;
 }
 
 .rsb-figure-modal-close:hover {
@@ -176,11 +176,6 @@ display: inline-flex; align-items: center; justify-content: center; width: 44px;
 
 .rsb-figure-nav:hover {
 background: var(--accent-soft); transform: translateY(-1px);
-}
-
-.rsb-figure-nav svg {
-	width: 22px;
-	height: 22px;
 }
 
 .rsb-figure-nav:focus-visible,

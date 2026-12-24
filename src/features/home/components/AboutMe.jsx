@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import profile from '@/data/profile';
+import IconGlyph from '@/components/ui/IconGlyph.jsx';
+import { homeIcons } from '@/features/home/home-icons.js';
 
 const HOLD_DURATION_MS = 5000;
 const MOVE_CANCEL_PX = 16;
@@ -30,41 +32,13 @@ function researchTerm(term, key) {
     }
     const [lead, ...rest] = head.split(' ');
     parts.push(<span key={`${key}-${index}`} class="research-term-head">
-      {index === 0 && entry ? <span class="research-term-lead"><ResearchTermIcon kind={entry.icon} />{lead}</span> : lead}{rest.length ? ' ' + rest.join(' ') : ''}
+      {index === 0 && entry ? <span class="research-term-lead"><IconGlyph {...homeIcons[entry.icon]} tone="text" class="research-term-icon" />{lead}</span> : lead}{rest.length ? ' ' + rest.join(' ') : ''}
     </span>);
     cursor = start + head.length;
   }
   if (cursor < term.length) parts.push(term.slice(cursor));
   return <strong key={key} class="research-term">{parts}</strong>;
 }
-
-function ResearchTermIcon({ kind }) {
-  return <svg class="research-term-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-research-icon={kind}>
-    {kind === 'speech' ? <>
-      <rect x="1.5" y="9" width="3" height="6" rx="1.5" />
-      <rect x="6" y="6" width="3" height="12" rx="1.5" />
-      <rect x="10.5" y="2.75" width="3" height="18.5" rx="1.5" />
-      <rect x="15" y="6" width="3" height="12" rx="1.5" />
-      <rect x="19.5" y="9" width="3" height="6" rx="1.5" />
-    </> : kind === 'diffusion' ? <>
-      <rect x="1.5" y="10" width="4" height="4" rx="1" />
-      <rect x="1.5" y="16" width="4" height="4" rx="1" />
-      <rect x="7" y="4" width="4" height="4" rx="1" />
-      <rect x="7" y="10" width="4" height="4" rx="1" />
-      <rect x="7" y="16" width="4" height="4" rx="1" />
-      <rect x="12.5" y="4" width="4" height="4" rx="1" />
-      <rect x="12.5" y="16" width="4" height="4" rx="1" />
-      <rect x="18" y="4" width="4" height="4" rx="1" />
-      <rect x="18" y="10" width="4" height="4" rx="1" />
-    </> : <>
-      <rect x="2.5" y="2.5" width="8" height="8" rx="2" />
-      <rect x="13.5" y="2.5" width="8" height="8" rx="2" />
-      <rect x="2.5" y="13.5" width="8" height="8" rx="2" />
-      <path fill-rule="evenodd" d="M15.5 13.5h4a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm1 3v2h2v-2h-2Z" />
-    </>}
-  </svg>;
-}
-
 
 const bioHints = [
   'Qing works on making noisy recordings clearer and more natural.',

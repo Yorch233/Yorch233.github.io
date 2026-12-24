@@ -21,7 +21,9 @@ export default defineConfig({
 			})
 		}],
 		optimizeDeps: {
-			include: ['preact/compat']
+			// Both load on demand; naming them here keeps an open dev page from
+			// asking for a bundle that a later optimizer run has dropped.
+			include: ['preact/compat', '@ui-sdk/web/tabs']
 		},
 		worker: {
 			format: 'es'

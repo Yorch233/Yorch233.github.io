@@ -1,7 +1,7 @@
 /* CoF-specific presentation; the reading layout is shared with RSB in paper.css. */
 .cof-body .cof-abstract-wrap { max-width: none; margin-inline: 0; }
 .cof-news { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); padding: var(--space-3); border-radius: var(--radius-m); background: var(--accent-soft); }
-.cof-news .cof-news-icon { width: 30px; height: 30px; }
+.cof-news .cof-news-icon { width: 24px; height: 24px; }
 .cof-news-content { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
 .cof-news-tag { flex-shrink: 0; color: var(--accent-deep); font-size: 13px; font-weight: 520; }
 .cof-news-text { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }

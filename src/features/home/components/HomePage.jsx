@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { copyReadingState, homeHref, homePageMeta, readHomeEntry, withHomeEntry } from '@/features/home/home-history.js';
+import IconGlyph from '@/components/ui/IconGlyph.jsx';
+import { homeIcons } from '@/features/home/home-icons.js';
 import AboutMe from './AboutMe.jsx';
 
 const TOPICS = [
@@ -47,13 +49,6 @@ const loadYo = () => {
 };
 
 const loadContactDialog = () => import('./ContactDialog.jsx');
-
-function ArrowLeftIcon() {
-	return <svg class="ui-icon icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon="arrow-left" data-state="auto">
-		<g class="ui-icon__line"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></g></g>
-		<g class="ui-icon__filled"><path fill="none" stroke="var(--ui-icon-secondary)" stroke-width="2.4" stroke-linecap="round" data-icon-tone="secondary" d="M19 12H7.5" /><path fill="currentColor" d="m4.2 12 7.2-6.8v13.6Z" /></g>
-	</svg>;
-}
 
 export default function HomePage({ initialSection = '' }) {
 	const [topic, setTopic] = useState(initialSection === 'about' ? null : initialSection || null);
@@ -400,7 +395,7 @@ export default function HomePage({ initialSection = '' }) {
 				<article class="home-reading-card" aria-labelledby="section-heading" key={topic} data-yo-say={selected.line}>
 					<header class="home-reading-card-head">
 						<div class="home-reading-card-heading"><h2 id="section-heading" ref={heading} tabIndex={-1}>{selected.title}</h2></div>
-						<a class="home-reading-close" href="/" data-yo-say="Back to Qing's introduction. I'll come along!"><ArrowLeftIcon />Home</a>
+						<a class="home-reading-close" href="/" data-yo-say="Back to Qing's introduction. I'll come along!"><IconGlyph {...homeIcons.back} />Home</a>
 					</header>
 					<div class="card-body" role="region" aria-label={selected.title}>{Card && <Card openDialog={openDialog} expanded={readingState.news} onExpandedChange={news => updateReading(current => ({ ...current, news }))}
 							abstracts={readingState.abstracts} onAbstractChange={(slug, expanded) => updateReading(current => ({ ...current, abstracts: { ...current.abstracts, [slug]: expanded } }))} />}</div>

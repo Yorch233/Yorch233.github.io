@@ -3,7 +3,7 @@ export function getFullTextLinks(publication, { arxivPdf = true } = {}) {
 	return [
 		...(publication.paper ? [{
 			href: publication.paper,
-			icon: 'file',
+			icon: 'ieee',
 			label: 'IEEE',
 			ariaLabel: 'Read the IEEE article',
 			title: 'Read the IEEE article',

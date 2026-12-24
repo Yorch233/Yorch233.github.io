@@ -5,6 +5,7 @@ import PaperSection from '@/features/demo/components/PaperSection.astro';
 import PaperCitation from '@/features/demo/components/PaperCitation.astro';
 import AudioDemoIsland from '@/features/audio/components/AudioDemoIsland.jsx';
 import { publications } from '@/data/publications';
+import UiIcon from '@/components/ui/UiIcon.astro';
 import { getFullTextLinks } from './publication-links.js';
 import { audioBasePath, audioGroups, methodOptions } from '@/features/demo/data/rsb';
 import '@/features/demo/styles/rsb.css';
@@ -175,7 +176,7 @@ const figures = [
 											data-image-fallback
 										/>
 										<span class="rsb-image-loading" aria-hidden="true">Loading figure…</span>
-										<span class="rsb-image-fallback">Figure unavailable</span>
+										<span class="rsb-image-fallback"><UiIcon id="alert" tone="text" />Figure unavailable</span>
 									</button>
 								</div>
 								<figcaption class="rsb-figure-caption">
@@ -190,9 +191,7 @@ const figures = [
 			</div>
 			<div class="rsb-figure-controls">
 				<button class="rsb-figure-nav" type="button" data-figure-previous aria-label="Show previous figure">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
-					</svg>
+					<UiIcon id="arrow-left" />
 				</button>
 				<div class="rsb-figure-dots" aria-label="Choose a figure">
 					{
@@ -210,9 +209,7 @@ const figures = [
 				</div>
 				<span class="rsb-figure-count" data-figure-count aria-live="polite">1 / {figures.length}</span>
 				<button class="rsb-figure-nav" type="button" data-figure-next aria-label="Show next figure">
-					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-						<path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" />
-					</svg>
+					<UiIcon id="arrow-right" />
 				</button>
 			</div>
 		</div>
@@ -221,12 +218,12 @@ const figures = [
 	<dialog class="rsb-figure-modal" data-figure-modal aria-labelledby="rsb-figure-modal-title">
 		<div class="rsb-figure-modal-surface" data-figure-modal-surface>
 			<button class="rsb-figure-modal-close" type="button" data-figure-modal-close aria-label="Close full-screen figure">
-				<span aria-hidden="true">×</span>
+				<UiIcon id="close" tone="text" />
 			</button>
 			<div class="rsb-figure-modal-media">
 				<img data-figure-modal-image alt="" decoding="async" data-image-fallback />
 				<span class="rsb-image-loading" aria-hidden="true">Loading figure…</span>
-				<span class="rsb-image-fallback">Figure unavailable</span>
+				<span class="rsb-image-fallback"><UiIcon id="alert" tone="text" />Figure unavailable</span>
 			</div>
 			<div class="rsb-figure-modal-caption">
 				<span class="rsb-figure-label" data-figure-modal-label></span>

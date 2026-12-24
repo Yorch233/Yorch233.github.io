@@ -9,7 +9,7 @@ guides live in [Pages](../pages/README.md); the dependency rules are in
 
 The homepage: its shell, the reading island, and the cards. `HomeShell.astro`
 is rendered by the root and section routes. `home-history.js` keeps reading
-state in history entries, `home-nav-icons.js` holds the navigation artwork,
+state in history entries, `home-icons.js` holds the few icons of the first screen,
 and `citations.js` formats publication citations.
 
 | Note | Responsibility |
@@ -17,7 +17,6 @@ and `citations.js` formats publication citations.
 | [HomeShell](home/HomeShell.md) | Header, navigation, theme, and sky |
 | [HomePage](home/HomePage.md) | View selection, history, and companion integration |
 | [HomeFallback](home/HomeFallback.md) | Static reading content |
-| [HomeNavIcon](home/HomeNavIcon.md) | Home navigation icon states |
 | [AboutMe](home/AboutMe.md) | Identity, links, and biography |
 | [HomeCards](home/HomeCards.md) | News, Publications, Awards, and Contact cards |
 | [Timeline](home/Timeline.md) | Ordered timeline layout and dates |

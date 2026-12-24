@@ -48,7 +48,7 @@ html[data-theme=dark] .home-ref .home-stage .yo-companion-bubble {
 }
 .home-ref .home-stage .yo-companion-bubble { pointer-events: auto; }
 .home-ref .home-stage .yo-companion > .yo-dialogue-close { position: absolute; z-index: 2; bottom: 6px; left: calc(50% + 2px); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 18px; color: var(--muted); pointer-events: auto; cursor: pointer; transition: width var(--dur-ui) ease; }
-.home-ref .home-stage .yo-dialogue-close .yo-bye-icon { flex: none; width: 18px; height: 18px; transition: transform var(--dur-ui) ease; }
+.home-ref .home-stage .yo-dialogue-close .yo-bye-icon { transition: transform var(--dur-ui) ease; }
 .home-ref .home-stage .yo-bye-label { flex: none; width: 0; overflow: hidden; opacity: 0; color: var(--muted); font: var(--font-emphasis) var(--text-1)/1 var(--sans); white-space: nowrap; transition: width var(--dur-ui) ease, margin-left var(--dur-ui) ease, opacity var(--dur-micro) ease; }
 .home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) { width: 56px; }
 .home-ref .home-stage .yo-dialogue-close:is(:hover, :focus-visible) .yo-bye-label { width: 26px; margin-left: 4px; opacity: 1; }

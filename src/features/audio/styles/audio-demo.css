@@ -181,8 +181,6 @@ background: var(--surface); color: var(--accent-deep); box-shadow: var(--control
 display: inline-flex; align-items: center; justify-content: center; padding-inline: 0;
 }
 
-.audio-nav-btn .ui-icon { width: 18px; height: 18px; }
-
 .audio-show-more {
 background: var(--accent); color: white; box-shadow: 0 3px 0 var(--accent-deep);
 }
@@ -209,7 +207,7 @@ display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--space-2);
 display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-1); font-weight: 380; color: var(--muted);
 }
 
-.segmented-field-label .ui-icon { width: 17px; height: 17px; }
+.segmented-field-label .ui-icon { width: 16px; height: 16px; }
 
 .segmented-toggle {
 position: relative; display: inline-flex; align-items: stretch; padding: 3px; border-radius: 999px; background: var(--accent-soft); isolation: isolate;
@@ -232,7 +230,7 @@ transition: color 160ms ease;
 
 .segmented-option.active { color: var(--accent-deep); }
 
-.segmented-option .ui-icon { width: 17px; height: 17px; }
+.segmented-option .ui-icon { width: 16px; height: 16px; }
 
 @media (max-width: 720px) {
   .segmented-option { min-height: 44px; }
@@ -560,6 +558,9 @@ color: var(--accent); transform: translateY(-1px);
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
+
+/* A failure leads with the alert mark in the color of its message. */
+:is(.audio-playback-error, .wave-error, .mobile-player-error) > .ui-icon { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
 
 /* Load failures render centered over the active canvas view. */
 .wave-error {
@@ -1371,7 +1372,7 @@ position: absolute; bottom: 52px; right: 0; background: var(--surface); border-r
    aria-label="Visualization". Down to 330px the full label still fits. */
 @media (max-width: 330px) {
   .visual-toggle .segmented-field-label { font-size: 0; gap: 0; }
-  .visual-toggle .segmented-field-label .ui-icon { width: 18px; height: 18px; }
+  .visual-toggle .segmented-field-label .ui-icon { width: 20px; height: 20px; }
 }
 
 /* Native SVG controls stay crisp at phone and desktop sizes. */
@@ -1452,7 +1453,7 @@ body:is(.rsb-body, .cof-body) .audio-demo-island .wave-panel .legend-item {
 }
 
 .dataset-task { display: inline-flex; align-items: center; gap: 6px; }
-.dataset-task .ui-icon { width: 18px; height: 18px; }
+.dataset-task .ui-icon { width: 16px; height: 16px; }
 
 /* Keep white method controls distinct from the surrounding card. */
 body:is(.rsb-body, .cof-body) .audio-demo-island .method-chip:not(.active, .playing) {

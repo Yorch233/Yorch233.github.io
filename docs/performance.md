@@ -259,4 +259,4 @@ Ordered by what they cost a visitor.
    continuous keyframe off the compositor.
 8. **Files that ship but nothing references:** `logo/yo-fluffy.svg` (73 KB),
    `profile/profile-refined.webp` (58 KB), `images/yo/fluffy-body.webp` (25 KB)
-   and `icons/manifest.json` (19 KB). `check:assets` lists them for review.
+   and `icons/manifest.json` (16 KB). `check:assets` lists them for review.
