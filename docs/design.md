@@ -139,7 +139,8 @@ and dialogs own their own transitions. Section navigation changes content
 immediately. Keep the reading card entrance independent of the background and
 the loader handoff. Content and focus remain available under reduced motion.
 Continuous motion stays on the compositor and pauses when the page is hidden;
-the budgets are in [Performance](performance.md).
+the budgets are in [Performance](performance.md). The contact card is the one
+surface that follows the pointer as a whole. Keep reading surfaces steady.
 
 Text selection is reserved for reading content. Controls, navigation bars, the
 reading-card header, link cards that act as buttons, chart furniture and the

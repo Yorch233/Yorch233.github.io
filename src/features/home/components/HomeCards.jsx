@@ -314,6 +314,9 @@ export function ContactEmailCard({ headingId } = {}) {
 			if (!point) return;
 			point.target.style.setProperty('--contact-shift-x', `${(point.x - .5) * 12}px`);
 			point.target.style.setProperty('--contact-shift-y', `${(point.y - .5) * 10}px`);
+			point.target.style.setProperty('--contact-light-x', `${(point.x - .5) * 100}%`);
+			point.target.style.setProperty('--contact-light-y', `${(point.y - .5) * 100}%`);
+			point.target.style.setProperty('--contact-rim-turn', `${(point.x - .5) * 90}deg`);
 			point.target.dataset.pointerActive = 'true';
 		});
 	};
@@ -321,11 +324,12 @@ export function ContactEmailCard({ headingId } = {}) {
 		cancelAnimationFrame(pointerFrame.current);
 		pointerFrame.current = 0;
 		pointerPosition.current = null;
+		event.currentTarget.style.removeProperty('--contact-rim-turn');
 		delete event.currentTarget.dataset.pointerActive;
 	};
 	const emailLine = <p class="contact-email" data-yo-say="This is Qing's email address. Send him a note any time.">{profile.contact.email.split('@')[0]}@<wbr />{profile.contact.email.split('@')[1]}</p>;
 	return <div class="contact-primary" onPointerEnter={movePointer} onPointerMove={movePointer} onPointerLeave={leavePointer}>
-		<div class="contact-specks" aria-hidden="true" ref={specks} />
+		<div class="contact-water" aria-hidden="true"><i class="contact-light" /><div class="contact-specks" ref={specks} /></div>
 		<div class="contact-person">
 			<div class="contact-portrait"><img src={profile.avatarSmall} alt="" width="160" height="160" decoding="async" data-image-fallback /></div>
 			<div class="contact-identity">
@@ -336,10 +340,10 @@ export function ContactEmailCard({ headingId } = {}) {
 		</div>
 		<div class="contact-actions">
 			<a class="contact-address" href={'mailto:' + profile.contact.email} data-yo-say="Qing's email address — tap it to open your mail app.">
-				<Icon id="mail" tone="inverse" />Email Qing
+				<Icon id="mail" tone="text" />Email Qing
 			</a>
 			<a class="contact-mascot-email" href={`mailto:${mascot.email}`}>
-				Email {mascot.name}
+				<Icon id="yo" tone="text" />Email {mascot.name}
 			</a>
 		</div>
 	</div>;
@@ -351,9 +355,9 @@ export function ContactCard() {
 		<section class="contact-social" aria-labelledby="contact-profiles-title">
 			<h3 id="contact-profiles-title">Research profiles</h3>
 			<div class="contact-profile-list">
-				<a class="contact-profile" href={profile.contact.github} target="_blank" rel="noopener" data-yo-say="Explore Qing's projects and open-source work on GitHub."><Icon id="github" /><span class="contact-profile-copy"><strong>GitHub</strong><span>{profileHandle(profile.contact.github)}</span></span><Icon id="arrow-right" /></a>
-				<a class="contact-profile" href={profile.contact.huggingFace} target="_blank" rel="noopener" data-yo-say="Visit Qing's Hugging Face profile for models and research resources."><Icon id="huggingface" /><span class="contact-profile-copy"><strong>Hugging Face</strong><span>{profileHandle(profile.contact.huggingFace)}</span></span><Icon id="arrow-right" /></a>
-				<a class="contact-profile" href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener" data-yo-say="You can find Qing's research record through his ORCID."><Icon id="orcid" /><span class="contact-profile-copy"><strong>ORCID</strong></span><Icon id="arrow-right" /></a>
+				<a class="contact-profile" href={profile.contact.github} target="_blank" rel="noopener" data-yo-say="Explore Qing's projects and open-source work on GitHub."><Icon id="github" /><span class="contact-profile-copy"><strong>GitHub</strong><span>{profileHandle(profile.contact.github)}</span></span><Icon id="arrow-up-right" /></a>
+				<a class="contact-profile" href={profile.contact.huggingFace} target="_blank" rel="noopener" data-yo-say="Visit Qing's Hugging Face profile for models and research resources."><Icon id="huggingface" /><span class="contact-profile-copy"><strong>Hugging Face</strong><span>{profileHandle(profile.contact.huggingFace)}</span></span><Icon id="arrow-up-right" /></a>
+				<a class="contact-profile" href={'https://orcid.org/' + profile.contact.orcid} target="_blank" rel="noopener" data-yo-say="You can find Qing's research record through his ORCID."><Icon id="orcid" /><span class="contact-profile-copy"><strong>ORCID</strong></span><Icon id="arrow-up-right" /></a>
 			</div>
 		</section>
 	</div>;

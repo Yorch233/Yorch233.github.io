@@ -38,7 +38,15 @@ export default function FlightDialog({ trigger, onClose, onClosing, contact = fa
     const node = dialog.current;
     const state = lifecycle.current;
     const oldOverflow = document.documentElement.style.overflow;
+    const keyboard = trigger?.matches(':focus-visible');
     node.showModal();
+    // Safari outlines the button a dialog focuses even after a tap, so the
+    // focus ring waits unless the keyboard opened the dialog.
+    if (!keyboard) {
+      const first = document.activeElement;
+      first?.blur();
+      first?.focus({ preventScroll: true, focusVisible: false });
+    }
     document.documentElement.style.overflow = 'hidden';
     if (!reduced() && trigger?.isConnected) {
       state.animation = flight.current.animate([
@@ -59,8 +67,10 @@ export default function FlightDialog({ trigger, onClose, onClosing, contact = fa
     const rect = flight.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width * 2 - 1;
     const y = (event.clientY - rect.top) / rect.height * 2 - 1;
-    const strength = contact ? 4 : 5;
-    const weight = Math.max(0, (Math.min(Math.abs(x), Math.abs(y)) - .45) / .55);
+    // The contact card follows the pointer. The citation card holds still for
+    // reading and tips only near its corners.
+    const strength = contact ? 6 : 5;
+    const weight = contact ? 1 : Math.max(0, (Math.min(Math.abs(x), Math.abs(y)) - .45) / .55);
     cancelAnimationFrame(lifecycle.current.frame);
     lifecycle.current.frame = requestAnimationFrame(() => {
       card.current?.style.setProperty('--tilt-x', `${y * weight * strength}deg`);

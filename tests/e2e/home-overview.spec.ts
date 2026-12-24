@@ -414,7 +414,7 @@ test('contact reacts to mouse movement and respects reduced motion', async ({ pa
   const shift = () => panel.evaluate(element => parseFloat(element.style.getPropertyValue('--contact-shift-x')));
   await expect.poll(shift).toBeCloseTo(-3.6, 0);
   const portrait = panel.locator('.contact-portrait');
-  const backgroundTransform = () => panel.evaluate(element => getComputedStyle(element, '::after').transform);
+  const backgroundTransform = () => panel.locator('.contact-water').evaluate(element => getComputedStyle(element, '::after').transform);
   await expect.poll(backgroundTransform).not.toBe('none');
   await expect(portrait).toHaveCSS('transform', 'none');
   await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .7);
@@ -428,6 +428,45 @@ test('contact reacts to mouse movement and respects reduced motion', async ({ pa
   await expect(panel).not.toHaveAttribute('data-pointer-active');
   await expect(portrait).toHaveCSS('transform', 'none');
   await expect.poll(backgroundTransform).toBe('none');
+});
+
+test('the contact dialog leans toward the mouse and lies flat with reduced motion', async ({ page }) => {
+  await seenWelcome(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/awards');
+  await expect(page.locator('html')).toHaveClass(/is-revealed/);
+  const flight = page.locator('.contact-dialog-flight');
+  const card = page.locator('.contact-dialog-card');
+  const close = page.locator('.contact-dialog-close');
+  const ringed = () => close.evaluate(element => element.matches(':focus-visible'));
+  await page.locator('.contact-trigger:visible').first().click();
+  await expect(card).toBeVisible();
+  // A click hands the focus over quietly; the keyboard brings its ring along.
+  await expect(close).toBeFocused();
+  expect(await ringed()).toBe(false);
+  await flight.evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
+  });
+  const tilt = () => card.evaluate(element => ['--tilt-x', '--tilt-y'].map(name => parseFloat(getComputedStyle(element).getPropertyValue(name))));
+  const bounds = (await flight.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .3);
+  await expect.poll(tilt).toEqual([expect.closeTo(-2.4, 1), expect.closeTo(-3.6, 1)]);
+  // The motes must not inherit pointer values: restyling them drops frames.
+  const mote = page.locator('.contact-dialog .contact-specks > i').first();
+  await expect(page.locator('.contact-dialog .contact-primary')).toHaveAttribute('data-pointer-active', 'true');
+  expect(await mote.evaluate(element => getComputedStyle(element).getPropertyValue('--contact-shift-x'))).toBe('0px');
+  await page.mouse.move(2, 2);
+  await expect.poll(tilt).toEqual([0, 0]);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .3);
+  await expect(card).toHaveCSS('transform', 'none');
+  expect(await tilt()).toEqual([0, 0]);
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(close).toBeFocused();
+  expect(await ringed()).toBe(true);
 });
 
 test('homepage sky and loader respect reduced motion', async ({ page }) => {

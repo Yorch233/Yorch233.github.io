@@ -1,3 +1,6 @@
+/* The tilt changes every frame and concerns the card alone, not its contents. */
+@property --tilt-x { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --tilt-y { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .home-ref .citation-dialog {
   position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none;
   margin: 0; padding: var(--space-2); border: 0; background: transparent; color: var(--ink);
@@ -59,43 +62,53 @@ html[data-theme=dark] .home-ref .citation-card {
   .home-ref ui-tabs-panel { margin-block: var(--space-1); padding: var(--space-1) var(--space-2); }
 }
 
-/* Contact modal renders a standalone deep-blue business-card layout with
-   CitationDialog's 3D flight, backdrop, and subtle corner-tilt physics. */
+/* The contact card flies in like CitationDialog, then leans toward the pointer.
+   Keep it flat: preserve-3d would render the leaning text at half detail. */
 .home-ref .contact-dialog-flight { width: min(562px, 100%); }
 .home-ref .contact-dialog-card {
   position: relative;
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform var(--dur-ui) ease-out; transform-style: preserve-3d;
+  transition: transform 480ms var(--ease-enter);
 }
+.home-ref .contact-dialog-card:has([data-pointer-active]) { transition-duration: 160ms; }
 .home-ref .home-main:has(~ .contact-dialog[open]) { filter: blur(10px); }
 .home-ref .contact-dialog .contact-primary {
-  border-radius: 28px; box-shadow: inset 0 1px 0 rgb(230 248 255 / .36), var(--shadow-dialog);
+  border-radius: var(--panel-corner); box-shadow: inset 0 1px 0 rgb(230 248 255 / .36), var(--shadow-dialog);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .home-ref .contact-dialog :is(.contact-portrait, .contact-identity > *, .contact-actions > *) {
+    animation: contact-rise 560ms var(--ease-enter) calc(200ms + var(--step, 0) * 50ms) backwards;
+  }
+  .home-ref .contact-dialog .contact-identity > :nth-child(1) { --step: 1; }
+  .home-ref .contact-dialog .contact-identity > :nth-child(2) { --step: 2; }
+  .home-ref .contact-dialog .contact-identity > :nth-child(3) { --step: 3; }
+  .home-ref .contact-dialog .contact-address { --step: 4; }
+  .home-ref .contact-dialog .contact-mascot-email { --step: 5; }
+}
+/* On touch the portrait goes on to float from where its entrance ends. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .home-ref .contact-dialog .contact-portrait {
+    animation: contact-rise 560ms var(--ease-enter) 200ms backwards, contact-float 4.5s ease-in-out 760ms infinite alternate;
+  }
+}
+@keyframes contact-rise { from { opacity: 0; translate: 0 16px; } }
 @media (max-height: 480px) and (orientation: landscape) {
-  .home-ref .contact-dialog .contact-primary { padding: 12px; gap: 6px; }
+  .home-ref .contact-dialog .contact-primary { padding: var(--space-2); gap: var(--space-2); }
   .home-ref .contact-dialog .contact-person { gap: var(--space-1); }
   .home-ref .contact-dialog .contact-portrait { width: 62px; }
   .home-ref .contact-dialog .contact-identity h3 { font-size: 27px; }
   .home-ref .contact-dialog .contact-actions a { min-height: 44px; padding: 5px 14px; }
 }
 body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close {
-  position: absolute; top: -8px; right: -8px; z-index: 3;
-  display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
-  border: 1.5px solid rgb(255 255 255 / .28); border-radius: 50%;
-  background: #11161f; color: #fff; cursor: pointer;
-  box-shadow: 0 6px 16px rgb(3 10 20 / .48);
-  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-micro) var(--ease-enter);
+  position: absolute; top: var(--space-2); right: var(--space-2); z-index: 3;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgb(214 238 255 / .24); border-radius: 50%;
+  background: rgb(206 233 255 / .12); color: #fff; cursor: pointer;
+  transition: background-color var(--dur-ui) ease, transform var(--dur-ui) var(--ease-enter);
 }
-body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:hover {
-  background: #1d2430; border-color: rgb(255 255 255 / .44); transform: scale(1.05);
-}
-body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:active {
-  background: #0a0d12; transform: scale(.96);
-}
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:hover { background: rgb(206 233 255 / .26); transform: rotate(90deg); }
+body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:active { transform: rotate(90deg) scale(.94); }
 body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close:focus-visible { outline: 2px solid #f0faff; outline-offset: 2px; }
-@media (max-width: 720px) {
-  body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close { top: -6px; right: -6px; width: 34px; height: 34px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .home-ref .contact-dialog-card, .home-ref .contact-dialog-close { transition: none; transform: none; }
+  body.home-ref .contact-dialog .contact-dialog-card, body.home-ref .contact-dialog .contact-dialog-card > .contact-dialog-close { transition: none; transform: none; }
 }

@@ -16,4 +16,7 @@ Source: [`src/features/home/components/CitationDialog.jsx`](../../../src/feature
   provide manual-copy guidance on failure. Ignore stale copy responses after
   changing format or closing.
 - Mouse movement near a corner can tip the surface subtly. Keep central reading,
-  touch, and reduced motion steady.
+  touch, and reduced motion steady. The [contact card](../../pages/Contact.md)
+  shares the flight and leans over its whole surface.
+- Focus starts on the close button. Its ring shows when the keyboard opened the
+  dialog and stays hidden after a click or tap.

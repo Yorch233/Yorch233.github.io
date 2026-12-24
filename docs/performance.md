@@ -21,6 +21,11 @@ guide describes how fast it must be.
 - Continuous motion runs on the compositor: `transform` and `opacity` only.
   Nothing moves per frame from JavaScript. Motion pauses in hidden tabs and
   under `prefers-reduced-motion`.
+- Values that follow the pointer are written once per frame, as registered
+  custom properties that do not inherit (`@property`, `inherits: false`). Only
+  the layers that move read them. An inherited value restyles the whole subtree
+  on every move, which cost the contact card and its 256 motes half their
+  frame time.
 - A visitor's device and network are unknown. Budgets are checked in the lab
   with mobile emulation and Slow 4G.
 
