@@ -8,8 +8,9 @@ Source: [`src/features/home/HomeShell.astro`](../../../src/features/home/HomeShe
   targets `#main-content`.
 - From first paint, the active route has `aria-current`. Above 960px keep the
   brand and all five links in one sticky glass capsule, with the theme control
-  in a separate capsule. From 1440px align header and footer with the reading
-  column. The identity remains at the left through section switches.
+  in a separate capsule. All five links share one width, set by the longest
+  label, and narrow together when the header runs short of room. From 1440px
+  align header and footer with the reading column. The identity remains at the left through section switches.
 - At 960px and below, keep the brand and appearance control at the top and all
   five links in the fixed frosted bottom bar. Keep equal, 50px-tall cells, 20px
   icons, and complete 10px or 11px labels. Reserve document and safe-area

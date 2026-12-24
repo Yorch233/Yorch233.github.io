@@ -14,3 +14,5 @@ teaching records (education milestones live in the [News](./News.md) timeline).
 - List university course teaching assistantships as open editorial rows with
   year rail, prominent `Course | Teaching Assistant` badge plus institution on
   the lead line, and the course title directly beneath.
+- Numerals and years share one rail width, so both groups start on the same
+  text edge at every screen size.

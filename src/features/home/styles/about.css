@@ -474,6 +474,10 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
     column-gap: var(--about-portrait-gap);
     row-gap: 0;
   }
+  @media (min-width: 1440px) {
+    /* The columns start on the same line as the header capsule. */
+    body.home-ref .home-overview .home-hero { justify-content: start; }
+  }
   .home-ref .home-hero .about-intro { display: contents; }
   /* The portrait starts on the name's line and stays beside the biography
      while a short screen scrolls through it. */
@@ -481,7 +485,9 @@ html[data-theme=dark] .home-ref .about-links img[src$="/github.svg"] { filter: i
     grid-area: portrait; align-self: start; justify-self: start;
     position: sticky;
     top: calc(var(--home-header-gap) + var(--home-header-row) + 24px);
-    width: 100%; margin-block: 0;
+    /* The disc is inset by 5% of its frame; hang the frame out by that much so
+       the disc, rather than the empty frame, sits on the column edge. */
+    width: 100%; margin: 0 0 0 -5%;
   }
   .home-ref .about-identity { grid-area: identity; justify-items: start; max-width: none; text-align: left; }
   /* The name is the one display-size line on the page. */

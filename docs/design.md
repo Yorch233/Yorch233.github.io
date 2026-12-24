@@ -33,7 +33,9 @@ and 18px on phones (`--reading-gutter`). Derive an inset surface's radius by sub
 from the parent radius. Match the rim and fill to the host corner shape.
 Squircle surfaces use `--panel-corner` and `--nested-corner`, which scale those
 radii by 1.8 so the flatter curve looks as round as the circular arcs that
-browsers without squircle support draw. Preserve natural document scrolling
+browsers without squircle support draw. Static homepage tags come in two families of
+one 24px height: a bordered pill names a role, and a soft 6px rectangle labels a
+venue, a summary or a topic. Preserve natural document scrolling
 and let each card end at its content. Scope homepage styling under `.home-ref`.
 The demos share the [paper layout](./features/demo/PaperLayout.md) and its scoped styles.
 

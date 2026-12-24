@@ -65,7 +65,7 @@ import { homeNavigation } from '@/config/navigation';
 			var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
 			var cycles = {
 				'nf-sky-drift': 180000,
-				'nf-cloud-drift': 96000,
+				'nf-cloud-drift': 48000,
 				'nf-mist-drift': 72000
 			};
 			var syncPhase = function () {
@@ -104,14 +104,14 @@ import { homeNavigation } from '@/config/navigation';
 		z-index: -1;
 		pointer-events: none;
 		overflow: clip;
-		--nf-sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
-		--nf-cloud-image: url('/backgrounds/cloud-sky-soft-v1.webp');
+		--nf-sky-image: url('/backgrounds/sky-day-panorama-v2.webp');
+		--nf-cloud-image: url('/backgrounds/cloud-sky-soft-v2.webp');
 		--nf-day-wash: rgb(255 255 255 / .08);
 		background: #9ec4e5 var(--nf-sky-image) center / cover no-repeat;
 	}
 	:global(html[data-theme="dark"]) .not-found-sky {
-		--nf-sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
-		--nf-cloud-image: url('/backgrounds/cloud-dusk-v1.webp');
+		--nf-sky-image: url('/backgrounds/sky-night-panorama-v2.webp');
+		--nf-cloud-image: url('/backgrounds/cloud-dusk-v2.webp');
 		background-color: #111b2b;
 	}
 	/* Stationary atmospheric light bloom & horizon haze (0 KB, compositor-friendly). */
@@ -158,7 +158,8 @@ import { homeNavigation } from '@/config/navigation';
 	@keyframes nf-sky-drift {
 		to { transform: translate3d(-50%, 0, 0); }
 	}
-	/* Mid-ground atmospheric cloud bank with mirrored seamless tiles (zero vertical seam). */
+	/* Mid-ground cloud bank. Both ends of the texture hold the same picture, so
+	   tiles that overlap by that joint meet without a line, as on the homepage. */
 	.not-found-mist {
 		position: absolute;
 		inset: 0;
@@ -173,30 +174,28 @@ import { homeNavigation } from '@/config/navigation';
 		position: absolute;
 		inset-block: 0;
 		left: 0;
-		display: flex;
-		width: max-content;
-		animation: nf-cloud-drift 96s linear infinite;
+		aspect-ratio: 1672 / 941;
+		--nf-joint: 15.79%;
+		animation: nf-cloud-drift 48s linear infinite;
 		will-change: transform;
 	}
 	:global(html[data-theme="dark"]) .not-found-mist-track {
 		filter: brightness(.88) saturate(.82);
 	}
 	.not-found-mist-track span {
-		flex: none;
-		height: 100%;
-		aspect-ratio: 1672 / 941;
-		background: var(--nf-cloud-image) center / cover no-repeat;
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		width: 100%;
+		background: var(--nf-cloud-image) 0 0 / 100% 100% no-repeat;
 	}
-	.not-found-mist-track span:nth-child(even) {
-		transform: scaleX(-1);
-	}
-	.not-found-mist-track span + span {
-		margin-inline-start: -1px;
-	}
+	.not-found-mist-track span:nth-child(2) { left: calc(100% - var(--nf-joint)); }
+	.not-found-mist-track span:nth-child(3) { left: calc(200% - 2 * var(--nf-joint)); }
+	.not-found-mist-track span:nth-child(4) { left: calc(300% - 3 * var(--nf-joint)); }
 	@keyframes nf-cloud-drift {
 		0% { transform: translate3d(0, 0, 0); }
-		50% { transform: translate3d(-25%, -1.2%, 0); }
-		100% { transform: translate3d(-50%, 0, 0); }
+		50% { transform: translate3d(calc((-100% + var(--nf-joint)) * .5), -1.2%, 0); }
+		100% { transform: translate3d(calc(-100% + var(--nf-joint)), 0, 0); }
 	}
 	/* Near-ground anti-phase atmospheric mist veil. */
 	.not-found-sky::after {

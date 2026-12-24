@@ -5,12 +5,12 @@
   z-index: -1;
   pointer-events: none;
   overflow: clip;
-  --sky-image: url('/backgrounds/sky-day-panorama-v1.webp');
+  --sky-image: url('/backgrounds/sky-day-panorama-v2.webp');
   --day-sky-wash: rgb(255 255 255 / .16);
   background: #9ec4e5 var(--sky-image) center / cover no-repeat;
 }
 html[data-theme=dark] .home-ref .home-clouds {
-  --sky-image: url('/backgrounds/sky-night-panorama-v1.webp');
+  --sky-image: url('/backgrounds/sky-night-panorama-v2.webp');
   background-color: #111b2b;
 }
 /* Static 150° atmospheric scattering: subtle daylight sun-bloom & horizon lift
@@ -44,17 +44,16 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
   /* Let the returning clouds rise gently while they emerge. */
   transition: opacity 2s cubic-bezier(.4, 0, .2, 1), transform 2s cubic-bezier(.4, 0, .2, 1);
   pointer-events: none;
-  --foreground-cloud: url('/backgrounds/cloud-sky-soft-v1.webp');
+  --foreground-cloud: url('/backgrounds/cloud-sky-soft-v2.webp');
   --foreground-grade: none;
-  /* The joint is sized with the texture, which scales with the viewport height. */
-  --mist-blend: 28vh;
+  /* The joint is the texture's repeated edge: 264 of its 1672 pixels. */
+  --mist-blend: 15.79%;
   mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 66%, rgb(0 0 0 / .5) 84%, transparent 97%);
 }
 /* Keep the complete texture above the biography with its original grade. The
    track is one texture wide, so every tile repeats the image end to end and the
-   loop advances by one tile. Each tile fades in across the last part of the tile
-   before it; the texture's own light leads its shade, so the joint follows cloud
-   shapes instead of a line. */
+   loop advances by one tile. Both ends of the texture hold the same picture for
+   the width of the joint, so overlapping tiles meet without a line. */
 .home-ref .home-clouds-mist-track {
   position: absolute;
   inset-block: 0;
@@ -70,11 +69,6 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
   left: calc(-1 * var(--mist-blend));
   width: 100%;
   background: var(--foreground-cloud) 0 0 / 100% 100% no-repeat;
-  mask-image: linear-gradient(to right, transparent, #000 calc(var(--mist-blend) / 4)), var(--foreground-cloud), linear-gradient(to right, transparent, #000 var(--mist-blend));
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  mask-mode: match-source, luminance, match-source;
-  mask-composite: intersect, add, add;
 }
 .home-ref .home-clouds-mist-track span:nth-child(2) { left: calc(100% - 2 * var(--mist-blend)); }
 .home-ref .home-clouds-mist-track span:nth-child(3) { left: calc(200% - 3 * var(--mist-blend)); }
@@ -86,7 +80,7 @@ html:not([data-theme=dark]) .home-ref:has(.home-hero) .home-clouds {
 }
 html[data-theme=dark] .home-ref .home-clouds-mist {
   opacity: .9;
-  --foreground-cloud: url('/backgrounds/cloud-dusk-v1.webp');
+  --foreground-cloud: url('/backgrounds/cloud-dusk-v2.webp');
   --foreground-grade: brightness(.85) saturate(.78);
 }
 /* Keep the drifting layer visible behind the loader, even on a section link. */
@@ -108,7 +102,7 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
   z-index: 1;
   inset: auto -14% -10% -14%;
   height: 66%;
-  background: url('/backgrounds/cloud-sky-soft-v1.webp') center 70% / cover no-repeat;
+  background: url('/backgrounds/cloud-sky-soft-v2.webp') center 70% / cover no-repeat;
   mix-blend-mode: screen;
   opacity: .42;
   mask-image: linear-gradient(transparent, #000 50%, #000);
@@ -122,7 +116,7 @@ html:not(.is-loading) .home-ref:has(.home-main[data-view='section']) .home-cloud
 }
 html[data-theme=dark] .home-ref .home-clouds::after {
   height: 54%;
-  background-image: url('/backgrounds/cloud-dusk-v1.webp');
+  background-image: url('/backgrounds/cloud-dusk-v2.webp');
   mix-blend-mode: soft-light;
   filter: brightness(.92) saturate(.84);
   opacity: .36;

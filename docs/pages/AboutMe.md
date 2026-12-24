@@ -7,7 +7,8 @@ and the research quickly. Publications stays available in the navigation.
 - Read down from the portrait to the name, academic role, email, three profile
   links, and biography. On desktop the portrait sits beside the identity and
   opening research paragraph. Its upper silhouette extends beyond the circular
-  backdrop. The name is the sole display-size line, and the role, links, and
+  backdrop. From 1440px the backdrop's left edge lines up with the header
+  capsule. The name is the sole display-size line, and the role, links, and
   biography share its text edge. The links form one row where space permits.
 - On narrow screens, stack portrait and identity, then let links wrap in reading
   order. The compact brand appears as the hero scrolls away. A new scroll

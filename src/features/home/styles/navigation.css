@@ -51,8 +51,12 @@
   .home-ref .topbar .toplink:hover:not([aria-current])::before { opacity: 1; }
 }
 @media (min-width: 961px) {
-  .home-ref .home-nav-links { position: relative; min-height: 52px; padding: 4px 6px; border-radius: 999px; background: transparent; gap: 0; margin: 0; }
-  .home-ref .toplink { min-height: 44px; padding-inline: 14px; }
+  /* Every destination takes the width of the longest label. When the header
+     runs short of room, the cells narrow together and stay equal. */
+  .home-ref .topbar .identity-nav { flex-shrink: 1; }
+  .home-ref .brand { flex-shrink: 0; }
+  .home-ref .home-nav-links { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 52px; padding: 4px 6px; border-radius: 999px; background: transparent; gap: 0; margin: 0; }
+  .home-ref .toplink { justify-content: center; min-height: 44px; padding-inline: 14px; white-space: nowrap; }
   .home-ref .home-nav-indicator { top: -13px; height: 78px; background: transparent; box-shadow: none; transition: none; z-index: 0; }
   .home-ref .home-nav-glass {
     display: block; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; clip-path: inset(0 round 999px); pointer-events: none;

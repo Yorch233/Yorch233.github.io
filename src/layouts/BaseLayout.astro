@@ -104,13 +104,13 @@ const socialImageUrl = new URL(socialImage.src, Astro.site ?? siteConfig.url);
 				var background = document.createElement('link');
 				background.rel = 'preload';
 				background.as = 'image';
-				background.href = '/backgrounds/sky-' + (dark ? 'night' : 'day') + '-panorama-v1.webp';
+				background.href = '/backgrounds/sky-' + (dark ? 'night' : 'day') + '-panorama-v2.webp';
 				background.setAttribute('fetchpriority', 'high');
 				document.head.appendChild(background);
 				var haze = document.createElement('link');
 				haze.rel = 'preload';
 				haze.as = 'image';
-				haze.href = dark ? '/backgrounds/cloud-dusk-v1.webp' : '/backgrounds/cloud-sky-soft-v1.webp';
+				haze.href = dark ? '/backgrounds/cloud-dusk-v2.webp' : '/backgrounds/cloud-sky-soft-v2.webp';
 				document.head.appendChild(haze);
 			})();
 		</script>}

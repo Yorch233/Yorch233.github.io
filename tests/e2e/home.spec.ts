@@ -219,8 +219,8 @@ test.describe('Homepage layout, glass, theme & contact', () => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/publications');
 		await waitForExpr(page, "location.pathname === '/publications' && !!document.querySelector('.home-reading-card') && !document.documentElement.classList.contains('is-loading')", 'The homepage never finished loading.');
-		expect(requests.filter(url => /\/backgrounds\/sky-.*-panorama-v1\.webp$/.test(url)).every(url => url.endsWith('/sky-day-panorama-v1.webp'))).toBe(true);
-		expect(requests.some(url => url.endsWith('/sky-day-panorama-v1.webp')), 'Homepage did not load the current panorama.').toBe(true);
+		expect(requests.filter(url => /\/backgrounds\/sky-.*-panorama-v2\.webp$/.test(url)).every(url => url.endsWith('/sky-day-panorama-v2.webp'))).toBe(true);
+		expect(requests.some(url => url.endsWith('/sky-day-panorama-v2.webp')), 'Homepage did not load the current panorama.').toBe(true);
 		await check(page, "document.querySelector('.home-clouds').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.querySelector('.home-clouds')).pointerEvents === 'none' && getComputedStyle(document.querySelector('.home-clouds')).position === 'fixed'", 'Decorative clouds block content or scroll with the page.');
 		const trackX = () => page.locator('.home-clouds-track').evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
 		// A reading topic holds the backdrop still; it drifts again on About Me.

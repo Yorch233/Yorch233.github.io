@@ -17,7 +17,7 @@
 .yo-actions-panel p {
   margin: 0 -14px 10px; padding: 21px 22px;
   font: 550 21px/1.25 var(--display); letter-spacing: -.026em;
-  background: linear-gradient(90deg, #eef8ffbf, transparent), url('/backgrounds/cloud-sky-soft-v1.webp') center 37% / cover;
+  background: linear-gradient(90deg, #eef8ffbf, transparent), url('/backgrounds/cloud-sky-soft-v2.webp') center 37% / cover;
 }
 .yo-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .yo-actions-grid :is(button, a) {

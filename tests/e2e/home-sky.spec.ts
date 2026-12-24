@@ -7,8 +7,8 @@ test('appearance controls the sky and the additional clouds follow the page', as
   const mist = page.locator('.home-clouds-mist');
   await expect(root).toHaveClass(/is-revealed/);
   await expect(mist).toHaveCSS('opacity', '1');
-  await expect(mist.locator('.home-clouds-mist-track span').first()).toHaveCSS('background-image', /cloud-sky-soft-v1\.webp/);
-  await expect(page.locator('link[rel="preload"][href*="cloud-"]')).toHaveAttribute('href', '/backgrounds/cloud-sky-soft-v1.webp');
+  await expect(mist.locator('.home-clouds-mist-track span').first()).toHaveCSS('background-image', /cloud-sky-soft-v2\.webp/);
+  await expect(page.locator('link[rel="preload"][href*="cloud-"]')).toHaveAttribute('href', '/backgrounds/cloud-sky-soft-v2.webp');
 
   await page.getByRole('link', { name: 'News', exact: true }).first().click();
   await expect(mist).toHaveCSS('opacity', '0');
@@ -16,7 +16,7 @@ test('appearance controls the sky and the additional clouds follow the page', as
 
   await page.locator('.theme-toggle').click();
   await expect(root).toHaveAttribute('data-theme', 'dark');
-  await expect.poll(() => mist.locator('.home-clouds-mist-track span').first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain('cloud-dusk-v1.webp');
+  await expect.poll(() => mist.locator('.home-clouds-mist-track span').first().evaluate(element => getComputedStyle(element).backgroundImage)).toContain('cloud-dusk-v2.webp');
 });
 
 test('the phone theme switch updates the contact sky', async ({ page }) => {
@@ -34,7 +34,7 @@ test('the phone theme switch updates the contact sky', async ({ page }) => {
   const sky = await page.locator('.home-clouds').evaluate(node =>
     getComputedStyle(node).getPropertyValue('--sky-image')
   );
-  expect(sky).toContain('sky-night-panorama-v1.webp');
+  expect(sky).toContain('sky-night-panorama-v2.webp');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
@@ -47,12 +47,26 @@ test('upper clouds repeat with a soft joint and loop without a jump', async ({ p
   const layout = await track.evaluate(element => [...element.children].map(tile => {
     const box = tile.getBoundingClientRect();
     const style = getComputedStyle(tile);
-    return { left: box.left, right: box.right, mask: style.maskImage, mode: style.maskMode };
+    return { left: box.left, right: box.right, image: style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)![1] };
   }));
   expect(layout).toHaveLength(4);
-  for (const tile of layout) {
-    expect(tile.mask).toContain('linear-gradient');
-    expect(tile.mode).toContain('luminance');
+  // Tiles overlap by one joint, so both ends of each texture must hold the same picture.
+  const joint = (layout[0].right - layout[1].left) / (layout[0].right - layout[0].left);
+  for (const source of [layout[0].image, '/backgrounds/cloud-dusk-v2.webp']) {
+    const difference = await page.evaluate(async ({ source, joint }) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const { naturalWidth: width, naturalHeight: height } = image;
+      const canvas = Object.assign(document.createElement('canvas'), { width, height });
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      context.drawImage(image, 0, 0);
+      const overlap = Math.round(width * joint);
+      const start = context.getImageData(0, 0, overlap, height).data;
+      const end = context.getImageData(width - overlap, 0, overlap, height).data;
+      return start.reduce((total, value, index) => total + Math.abs(value - end[index]), 0) / start.length;
+    }, { source, joint });
+    expect(difference, `${source} shows a line where two tiles meet.`).toBeLessThan(2);
   }
   // The track starts one joint ahead of the screen and travels exactly one tile.
   const travel = await track.evaluate(async element => {

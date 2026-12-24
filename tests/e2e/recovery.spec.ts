@@ -196,7 +196,7 @@ test.describe('Reading and audio recovery', () => {
 		test(`cold ${theme} visits preload only the ${expected} panorama`, async ({ page }) => {
 			const textures: string[] = [];
 			page.on('request', request => {
-				if (/\/backgrounds\/sky-.*-panorama-v1\.webp$/.test(request.url())) textures.push(request.url());
+				if (/\/backgrounds\/sky-.*-panorama-v2\.webp$/.test(request.url())) textures.push(request.url());
 			});
 			await seenWelcome(page);
 			await page.addInitScript(({ theme }) => {
@@ -206,7 +206,7 @@ test.describe('Reading and audio recovery', () => {
 			await page.goto('/');
 			await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 			await expect(page.locator('html')).toHaveClass(/is-revealed/);
-			const asset = `sky-${expected}-panorama-v1.webp`;
+			const asset = `sky-${expected}-panorama-v2.webp`;
 			await expect.poll(() => textures.length).toBeGreaterThan(0);
 			expect(textures.every(url => url.endsWith(asset))).toBe(true);
 			await expect(page.locator('link[rel="preload"][as="image"][href*="panorama"]')).toHaveAttribute('href', `/backgrounds/${asset}`);
