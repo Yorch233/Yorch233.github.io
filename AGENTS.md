@@ -104,7 +104,7 @@ work on optional indexing or delegate merely to locate files.
 
 ## Versioning
 
-Current project version: `26.1224.6`.
+Current project version: `26.1226.1`.
 
 Use CalVer `vYY.MMDD.R` for official releases. Use the release date in
 AOE (UTC−12) and a two-digit year, two-digit month and two-digit day.
