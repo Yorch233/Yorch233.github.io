@@ -106,16 +106,31 @@ work on optional indexing or delegate merely to locate files.
 
 Current project version: `26.1224.6`.
 
-Before creating each commit, increment the patch number by one. Update the
-current version above, `package.json`, and both project version entries in
-`package-lock.json` in the same commit.
+Use CalVer `vYY.MMDD.R` for official releases. Use the release date in
+AOE (UTC−12) and a two-digit year, two-digit month and two-digit day.
+Start R at 1 each day and increment it only for another successful production
+release that day, including a hotfix. For example, after 100 internal builds
+the first release on December 25, 2026 is `v26.1225.1`. A second release that
+day is `v26.1225.2`.
 
-Before each commit, keep the footer's repository and version information
-consistent with the project. Its last-commit date is read from Git at build
-time in AOE (UTC−12), so build the committed revision to publish the correct
-date rather than entering a date by hand.
+The one-time migration numbered each historical commit by its original Git
+committer timestamp in AOE, starting at 1 each day. Ties follow topological
+order with parents first. This migration ended at `v26.1224.6`. Only official
+releases advance the version from then on.
 
-For a small feature release, recommend incrementing the minor number and
-resetting the patch number to zero. For a major change, recommend incrementing
-the major number and resetting both lower numbers to zero. Use a minor or major
-bump in place of the default patch bump when the user approves it.
+Keep the current version for development commits, local builds, previews,
+tests and Gitea pushes. Before an authorized GitHub Pages deployment, check
+successful production deployments for the release day and prepare the next
+version in the release commit. Failed or cancelled deployments consume no
+number. Reuse the candidate on retry if the date and latest release are
+unchanged. Recheck before pushing and follow the deployment approval rules above.
+
+Update the current version here, `package.json` and both root version entries
+in `package-lock.json` together. Omit the leading `v` in these files. Keep
+MMDD padded here and in release labels. npm requires numeric components
+without leading zeros, so store `26.105.1` for `v26.0105.1` in both JSON files.
+Leave dependency versions untouched.
+
+Keep the footer repository and version consistent with the project. Its
+last-commit date comes from Git at build time in AOE (UTC−12). Build the
+committed revision and leave that date independent of the release date.
